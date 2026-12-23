@@ -1,0 +1,68 @@
+@media (max-width: 800px) {
+  #workspace {
+    display: block;
+  }
+  aside {
+    position: static;
+    height: auto;
+    padding: 14px;
+    gap: 8px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    font-size: 1.2rem;
+    margin: 6px 0 12px;
+    padding: 0;
+  }
+  .brand img {
+    width: 28px;
+  }
+  nav,
+  footer,
+  #sources {
+    display: flex;
+    overflow: auto;
+    gap: 5px;
+  }
+  aside h3 {
+    display: none;
+  }
+  aside button {
+    width: auto;
+    white-space: nowrap;
+    font-size: 0.88rem;
+    padding: 10px;
+  }
+  .feed {
+    padding-top: 26px;
+  }
+  footer {
+    border: 0;
+    padding: 0;
+    justify-content: space-between;
+  }
+  #sources:empty {
+    display: none;
+  }
+  .preferences {
+    inset-block-start: 12px;
+    font-size: 0.85rem;
+  }
+  .preferences button {
+    padding-inline: 8px;
+  }
+  .avatar {
+    display: none;
+  }
+  .preview {
+    gap: 6px;
+    padding: 14px 10px;
+  }
+  time {
+    font-size: 0.73rem;
+  }
+  .entry {
+    padding-inline-end: 2px;
+  }
+}

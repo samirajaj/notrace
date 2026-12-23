@@ -1,0 +1,97 @@
+.preferences {
+  position: absolute;
+  inset-block-start: 18px;
+  inset-inline-end: 3%;
+  display: flex;
+  gap: 4px;
+  z-index: 1;
+}
+#welcome {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 90px 20px;
+}
+.panel,
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+#login {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 420px);
+  padding: clamp(24px, 5vw, 44px);
+}
+#login img {
+  margin-bottom: 8px;
+}
+#login p {
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+#login label {
+  font-weight: 600;
+}
+#login small {
+  text-align: center;
+  margin-top: 10px;
+}
+#alert {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 14px 26px;
+}
+dialog {
+  width: min(94vw, 560px);
+  padding: 26px;
+  max-height: 88dvh;
+}
+dialog::backdrop {
+  background: rgb(20 24 39 / 0.45);
+}
+dialog section {
+  display: grid;
+  gap: 18px;
+  padding-top: 12px;
+}
+dialog p {
+  white-space: pre-wrap;
+}
+dialog button {
+  min-width: 46px;
+}
+dialog strong {
+  font-size: 1.3rem;
+  letter-spacing: 2px;
+  direction: ltr;
+}
+dialog .line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+#title {
+  overflow-wrap: anywhere;
+}
+#close {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.device {
+  display: grid;
+  gap: 8px;
+}
+dialog b {
+  overflow-wrap: anywhere;
+}

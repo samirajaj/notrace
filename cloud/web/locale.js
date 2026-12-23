@@ -1,0 +1,91 @@
+const words = {
+  welcome: [
+    'Sign in to your private notification archive.',
+    'سجّل الدخول إلى أرشيف إشعاراتك الخاص.',
+  ],
+  key: ['Owner key', 'مفتاح المالك'],
+  private: [
+    'Only paired phones can sync previews.',
+    'تتم المزامنة من الهواتف المرتبطة فقط.',
+  ],
+  login: ['Sign in', 'تسجيل الدخول'],
+  logout: ['Sign out', 'تسجيل الخروج'],
+  theme: ['Appearance', 'المظهر'],
+  all: ['All notifications', 'كل الإشعارات'],
+  stars: ['Favorites', 'المفضلة'],
+  apps: ['Applications', 'التطبيقات'],
+  devices: ['Linked phones', 'الهواتف المرتبطة'],
+  refresh: ['Refresh', 'تحديث'],
+  search: ['Search the archive', 'ابحث في الأرشيف'],
+  day: ['Filter by date', 'تصفية حسب التاريخ'],
+  clear: ['Reset', 'إعادة ضبط'],
+  more: ['Load more', 'عرض المزيد'],
+  close: ['Close', 'إغلاق'],
+  empty: ['Nothing here yet', 'الأرشيف فارغ'],
+  noResults: ['No matching notifications', 'لا توجد إشعارات مطابقة'],
+  waiting: [
+    'Pair your Android phone to see saved previews here.',
+    'اربط هاتف أندرويد لعرض الإشعارات المحفوظة هنا.',
+  ],
+  pair: ['Pair a phone', 'ربط هاتف'],
+  instructions: [
+    'In Notrace, open Settings → Cloud sync and enter this address and one-time code. The code expires after five minutes.',
+    'في تطبيق Notrace افتح الإعدادات ثم المزامنة السحابية وأدخل هذا العنوان والرمز المؤقت. ينتهي الرمز بعد خمس دقائق.',
+  ],
+  phone: ['Phone', 'الهاتف'],
+  never: ['Waiting for first sync', 'بانتظار المزامنة الأولى'],
+  remove: ['Delete', 'حذف'],
+  removeConfirm: [
+    'Delete this preview from the website and the paired phone at next sync?',
+    'حذف هذه المعاينة من الموقع والهاتف المرتبط عند المزامنة التالية؟',
+  ],
+  forget: ['Unlink & erase cloud copy', 'إلغاء الربط ومسح النسخة السحابية'],
+  forgetConfirm: [
+    'Stop this phone from syncing and erase its cloud archive? The phone keeps its local records.',
+    'هل تريد إيقاف مزامنة هذا الهاتف ومسح نسخته السحابية؟ ستبقى السجلات المحلية على الهاتف.',
+  ],
+  star: ['Add to favorites', 'إضافة إلى المفضلة'],
+  unstar: ['Remove favorite', 'إزالة من المفضلة'],
+  missing: ['No preview text', 'لا يتوفر نص للمعاينة'],
+  loading: ['Loading…', 'جارٍ التحميل…'],
+  expired: [
+    'Sign in again or check the owner key.',
+    'سجّل الدخول مجددًا أو تحقق من مفتاح المالك.',
+  ],
+  error: ['Request failed. Try again.', 'تعذّر تنفيذ الطلب. حاول مجددًا.'],
+  limited: ['Too many attempts. Wait a minute.', 'محاولات كثيرة. انتظر دقيقة.'],
+};
+export const el = id => document.getElementById(id);
+export const lang =
+  localStorage.lang || (navigator.language.startsWith('ar') ? 'ar' : 'en');
+export const t = key => words[key][lang === 'ar' ? 1 : 0];
+
+function applyTheme(value) {
+  document.documentElement.dataset.theme = value;
+}
+export function localize() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  applyTheme(
+    localStorage.theme ||
+      (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'),
+  );
+  el('theme').onclick = () => {
+    localStorage.theme =
+      document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(localStorage.theme);
+  };
+  el('language').textContent = lang === 'ar' ? 'English' : 'العربية';
+  el('language').onclick = () => {
+    localStorage.lang = lang === 'ar' ? 'en' : 'ar';
+    location.reload();
+  };
+  document.querySelectorAll('[data-t]').forEach(node => {
+    node.textContent = t(node.dataset.t);
+  });
+  document.querySelectorAll('[data-label]').forEach(node => {
+    node.setAttribute('aria-label', t(node.dataset.label));
+    if (node instanceof HTMLInputElement)
+      node.placeholder = t(node.dataset.label);
+  });
+}

@@ -1,0 +1,98 @@
+#workspace {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  inset-block-start: 0;
+  height: 100dvh;
+  overflow: auto;
+  padding: 28px 18px;
+  gap: 18px;
+  background: var(--paper);
+  border-inline-end: 1px solid var(--line);
+}
+.brand {
+  font-size: 1.48rem;
+  font-weight: 740;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 12px;
+  margin-bottom: 16px;
+}
+aside button {
+  background: transparent;
+  justify-content: flex-start;
+  text-align: start;
+  width: 100%;
+  margin-block: 3px;
+}
+aside button img {
+  width: 22px;
+  opacity: 0.68;
+}
+[data-theme='dark'] aside button img {
+  filter: invert(1);
+}
+#stars span:first-child {
+  font-size: 1.43rem;
+  line-height: 1;
+}
+aside b {
+  margin-inline-start: auto;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+aside button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent);
+}
+aside h3 {
+  margin: 12px 14px 0;
+}
+#sources {
+  overflow: auto;
+  max-height: 45vh;
+}
+#sources span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+footer {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+#logout {
+  color: var(--muted);
+}
+.feed {
+  width: min(100%, 1050px);
+  padding: 90px clamp(16px, 5vw, 74px) 50px;
+  margin-inline: auto;
+}
+header,
+.filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.filters {
+  flex-wrap: wrap;
+}
+#search {
+  flex: 1 1 200px;
+}
+#day {
+  width: 168px;
+}
+#results h3 {
+  margin: 26px 0 12px;
+}

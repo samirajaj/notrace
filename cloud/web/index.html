@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notrace</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/base.css" />
+    <link rel="stylesheet" href="/dashboard.css" />
+    <link rel="stylesheet" href="/dialogs.css" />
+    <link rel="stylesheet" href="/entries.css" />
+    <link rel="stylesheet" href="/compact.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="preferences">
+      <button id="language" class="plain"></button>
+      <button id="theme" class="plain" data-t="theme"></button>
+    </div>
+    <main id="welcome">
+      <form id="login" class="panel">
+        <img src="/mark.svg" width="68" height="68" alt="" />
+        <h1>Notrace</h1>
+        <p data-t="welcome"></p>
+        <label for="key" data-t="key"></label>
+        <input
+          id="key"
+          type="password"
+          required
+          autocomplete="current-password"
+          maxlength="128"
+        />
+        <button class="primary" data-t="login"></button>
+        <small data-t="private"></small>
+      </form>
+    </main>
+    <main id="workspace" hidden>
+      <aside>
+        <div class="brand">
+          <img src="/mark.svg" width="38" alt="" /> Notrace
+        </div>
+        <nav>
+          <button id="all">
+            <img src="/icons/archive.png" alt="" /><span data-t="all"></span
+            ><b></b>
+          </button>
+          <button id="stars">
+            <span aria-hidden="true">☆</span><span data-t="stars"></span><b></b>
+          </button>
+        </nav>
+        <h3 data-t="apps"></h3>
+        <div id="sources"></div>
+        <footer>
+          <button id="devices">
+            <img src="/icons/apps.png" alt="" /><span data-t="devices"></span>
+          </button>
+          <button id="logout" data-t="logout"></button>
+        </footer>
+      </aside>
+      <section class="feed">
+        <header>
+          <h1 id="heading"></h1>
+          <button id="refresh" data-t="refresh"></button>
+        </header>
+        <div class="filters">
+          <input
+            type="search"
+            maxlength="128"
+            id="search"
+            data-label="search"
+          />
+          <input type="date" id="day" data-label="day" />
+          <button id="clear" data-t="clear" hidden></button>
+        </div>
+        <div id="results" aria-live="polite"></div>
+        <button id="more" data-t="more" hidden></button>
+      </section>
+    </main>
+    <dialog id="modal">
+      <header>
+        <h2 id="title"></h2>
+        <button id="close" data-label="close">×</button>
+      </header>
+      <section id="content"></section>
+    </dialog>
+    <div role="alert" id="alert" hidden></div>
+  </body>
+</html>

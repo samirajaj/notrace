@@ -1,0 +1,78 @@
+import { el, localize } from './locale.js';
+import { api, run } from './ui.js';
+import { render } from './entries.js';
+import { phones } from './devices.js';
+import { bind, filters, navigation, reset } from './filters.js';
+
+localize();
+let entries = [];
+let request = 0;
+const refresh = () => load(false);
+const link = () => phones(refresh);
+
+async function load(next) {
+  const serial = ++request;
+  const last = next && entries.at(-1);
+  const cursor = last ? { before: last.posted, beforeId: last.id } : {};
+  const data = await api('list', { ...filters(), ...cursor });
+  if (serial !== request) return;
+  entries = next ? entries.concat(data.entries) : data.entries;
+  el('alert').hidden = true;
+  el('welcome').hidden = true;
+  el('workspace').hidden = false;
+  el('more').hidden = !data.more;
+  const filtered = navigation(data, refresh);
+  render(entries, refresh, link, filtered);
+}
+
+function lock() {
+  ++request;
+  entries = [];
+  reset();
+  el('modal').close();
+  el('login').reset();
+  el('workspace').hidden = true;
+  el('welcome').hidden = false;
+  for (const id of ['sources', 'results', 'heading', 'content', 'title'])
+    el(id).replaceChildren();
+  for (const id of ['all', 'stars']) el(id).querySelector('b').textContent = '';
+}
+
+document.addEventListener('signedout', lock);
+el('login').onsubmit = event => {
+  event.preventDefault();
+  run(async () => {
+    const key = el('key').value.trim();
+    el('key').value = '';
+    await api('login', { key });
+    await refresh();
+  }, event.submitter);
+};
+el('logout').onclick = () =>
+  run(async () => {
+    await api('logout');
+    lock();
+  }, el('logout'));
+el('refresh').onclick = () => run(refresh, el('refresh'));
+el('more').onclick = () => run(() => load(true), el('more'));
+el('devices').onclick = () => run(link, el('devices'));
+bind(refresh);
+function update() {
+  if (
+    document.hidden ||
+    el('workspace').hidden ||
+    el('modal').open ||
+    entries.length > 30
+  )
+    return;
+  run(refresh);
+}
+setInterval(update, 20000);
+document.addEventListener('visibilitychange', update);
+run(async () => {
+  try {
+    await refresh();
+  } catch (error) {
+    if (error.status !== 401) throw error;
+  }
+});
