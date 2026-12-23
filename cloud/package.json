@@ -1,0 +1,9 @@
+{
+  "name": "notrace-cloud",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.ts",
+    "test": "node --test tests/*.test.ts"
+  }
+}
