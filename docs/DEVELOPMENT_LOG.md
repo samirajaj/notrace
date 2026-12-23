@@ -7,3 +7,20 @@ Reviewed the request, official kit, workspace, authenticated accounts, registry 
 ## 2026-12-23 · Android foundation
 
 Discovery committed as f01481c. Adapted the 0.89.1 Android template, app registration, strict TypeScript, brand tokens, npm lockfile, backup exclusions and development instructions. Debug has a distinct application ID. The JDK and SDK tools passed vendor digest verification. npm format, lint, typecheck and the entry-screen mount test passed. SDK provisioning and native compilation remain pending. Next add CI and bind the kit to the app.
+
+## 2026-12-23 · Implementation and verification
+
+| Commits | Objective and principal files | Verification and follow-up |
+| --- | --- | --- |
+| 11cbcbc, 547d0a8, 9aed31a | Android scaffold, shared rules and Android workflow | Reviewed npm lock and workflow permissions. Hosted run pending. |
+| bf7bfa4, b86a363 | Launcher, splash, theme and translation tables | Matched official Android resources and tested theme and language selection. |
+| 140bc64 | ArchiveStore, ArchiveSchema and synthetic database tests | Verified rollback, migration, duplicates, pagination, retention and image cleanup. Isolated test files from the app archive. |
+| 2ac729e, bd0314f | ArchiveListener and NativeArchive module | Generated Kotlin-facing spec and verified the notification parser and component grant. |
+| 59dbdea, 70ef545, d3ec99e, 334dc7c, 0659073 | Consent, apps, archive, detail, settings, statistics and navigation in src | Checked visible controls, filtering, favorite state and permission refresh. |
+| fdbaa10, 795d239, dd9217f | Emulator fixture, standalone preview, release signature checks and workflow | Validated local APKs, parsed both workflows and syntax-checked the signing script. No production key used. |
+| 2f4bcdb, ed4dcb7, 7ffaded | Corrected Arabic text alignment, removed runtime SVG parser dependencies and tested package selection | Clean npm install, formatting, ESLint, strict type checking, five Jest tests and production dependency audit passed. |
+| 5447685 | README, synthetic screenshots and unreleased changelog | Reviewed screenshots and resolved local documentation links. |
+
+Two JVM tests and six Android instrumentation tests passed on the final build. The API 35 emulator received four child notifications after closing the UI, skipped a group summary and ignored the sender before selection. Details left the original notifications present. Search and favorites worked. Disabling access showed the paused state. Individual and bulk deletion reduced the count from four to three to zero. A replacement install with the same preview key preserved settings and favorites. This was a same-version installation, not a production upgrade.
+
+The standalone preview verified with its development key. The release input remained unsigned. Both APKs passed 16 KiB zip alignment, SHA-256 verification and manifest inspection. Lint reported zero errors, ten debug warnings and six release warnings covering tool version, Android resources and a Kotlin API suggestion. AGP reported deprecated template settings. Physical-device testing, broader accessibility checks, production signing, hosted CI and publication remain outstanding.
