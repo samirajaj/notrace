@@ -1,0 +1,47 @@
+export const tokens = {
+  light: {
+    background: '#F8FAFC',
+    surface: '#FFFFFF',
+    surfaceMuted: '#F1F2F8',
+    text: '#171B32',
+    textSecondary: '#62677D',
+    border: '#E2E5EF',
+    primary: '#4F46E5',
+    onPrimary: '#FFFFFF',
+    selected: '#EDE9FE',
+    selectedText: '#4338CA',
+  },
+  dark: {
+    background: '#141827',
+    surface: '#1E2436',
+    surfaceMuted: '#262C40',
+    text: '#F8FAFC',
+    textSecondary: '#B5BBD0',
+    border: '#343B50',
+    primary: '#A78BFA',
+    onPrimary: '#17112D',
+    selected: '#332A54',
+    selectedText: '#DDD6FE',
+  },
+  brand: {
+    indigo: '#4F46E5',
+    violet: '#8B5CF6',
+    lavender: '#EDE9FE',
+  },
+  spacing: [4, 8, 12, 16, 20, 24, 32, 40, 48],
+  radius: {
+    small: 8,
+    medium: 12,
+    large: 16,
+    pill: 999,
+  },
+  typography: {
+    family: 'system',
+    body: 16,
+    caption: 12,
+    title: 24,
+    weights: [400, 500, 600, 700],
+  },
+  minTouchTarget: 48,
+} as const;
+export type ThemeName = 'light' | 'dark';
