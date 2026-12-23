@@ -1,16 +1,17 @@
 package me.samirajaj.notrace
 
 import android.content.Context
+import me.samirajaj.notrace.cloud.installCloudSchema
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 internal class ArchiveSchema(context: Context, name: String = "archive.db") :
-    SQLiteOpenHelper(context, name, null, 2) {
+    SQLiteOpenHelper(context, name, null, 3) {
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
     }
 
-    override fun onCreate(db: SQLiteDatabase) = onUpgrade(db, 0, 2)
+    override fun onCreate(db: SQLiteDatabase) = onUpgrade(db, 0, 3)
 
     // SQLiteOpenHelper runs the complete upgrade in one transaction.
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -44,5 +45,6 @@ internal class ArchiveSchema(context: Context, name: String = "archive.db") :
                 parent INTEGER PRIMARY KEY REFERENCES notifications(id) ON DELETE CASCADE,
                 filename TEXT UNIQUE NOT NULL, bytes INTEGER NOT NULL)""")
         }
+        if (oldVersion < 3 && newVersion >= 3) installCloudSchema(db)
     }
 }

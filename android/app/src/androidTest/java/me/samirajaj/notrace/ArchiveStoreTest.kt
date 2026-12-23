@@ -70,11 +70,16 @@ class ArchiveStoreTest {
     @Test fun upgradePreservesHistory() {
         store.save(item)
         helper.writableDatabase.apply {
+            execSQL("DROP TRIGGER cloud_created")
+            execSQL("DROP TRIGGER cloud_changed")
+            execSQL("DROP TRIGGER cloud_removed")
+            execSQL("DROP TABLE cloud_items")
+            execSQL("DROP TABLE cloud_link")
             execSQL("DROP TABLE attachments")
             version = 1
         }
         helper.close()
         assertEquals(item.body, store.detail(1)["body"])
-        assertEquals(2, helper.readableDatabase.version)
+        assertEquals(3, helper.readableDatabase.version)
     }
 }

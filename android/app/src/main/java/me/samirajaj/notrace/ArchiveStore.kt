@@ -1,6 +1,7 @@
 package me.samirajaj.notrace
 
 import android.content.ContentValues
+import me.samirajaj.notrace.cloud.CloudQueue
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
@@ -16,6 +17,7 @@ internal class ArchiveStore(
     private val helper: ArchiveSchema = ArchiveSchema(context),
 ) {
     private val db get() = helper.writableDatabase
+    val cloud = CloudQueue { db }
     private val images = File(context.filesDir, helper.databaseName + "-pictures")
     private var swept = false
 
@@ -215,7 +217,7 @@ internal class ArchiveStore(
         if (!swept || deleted) sweep()
     }
 
-    private fun sweep() {
+    internal fun sweep() {
         val kept = query("SELECT filename FROM attachments").map { it["filename"] }.toHashSet()
         images.listFiles()?.filterNot { it.name in kept }?.forEach { it.delete() }
         swept = true
