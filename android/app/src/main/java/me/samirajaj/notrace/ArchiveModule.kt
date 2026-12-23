@@ -1,0 +1,148 @@
+package me.samirajaj.notrace
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.PersistableBundle
+import android.provider.Settings
+import android.util.Base64
+import com.facebook.react.BaseReactPackage
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.NativeModule
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.module.model.ReactModuleInfo
+import com.facebook.react.module.model.ReactModuleInfoProvider
+import java.io.ByteArrayOutputStream
+import java.util.Locale
+import java.util.concurrent.RejectedExecutionException
+
+internal class ArchivePackage : BaseReactPackage() {
+    override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? =
+        if (name == NativeArchiveSpec.NAME) ArchiveModule(reactContext) else null
+
+    override fun getReactModuleInfoProvider() = ReactModuleInfoProvider {
+        val name = NativeArchiveSpec.NAME
+        mapOf(name to ReactModuleInfo(name, ArchiveModule::class.java.name, false, false, false, true))
+    }
+}
+
+@Suppress("DEPRECATION") // Legacy PackageManager overloads support API 27.
+internal class ArchiveModule(private val context: ReactApplicationContext) : NativeArchiveSpec(context) {
+    private val runtime = (context.applicationContext as MainApplication).archive
+    private val manager = context.packageManager
+
+    private fun runQuery(promise: Promise, action: ArchiveStore.() -> Any) {
+        try {
+            runtime.worker.execute {
+                try {
+                    val result = runtime.store.action()
+                    promise.resolve(when (result) {
+                        is List<*> -> Arguments.makeNativeArray(result)
+                        is Map<*, *> -> {
+                            @Suppress("UNCHECKED_CAST")
+                            Arguments.makeNativeMap(result as Row)
+                        }
+                        is Unit -> true
+                        else -> result
+                    })
+                } catch (_: Exception) {
+                    promise.reject("ARCHIVE_ERROR", "Local operation failed")
+                }
+            }
+        } catch (_: RejectedExecutionException) {
+            promise.reject("ARCHIVE_BUSY", "Try again")
+        }
+    }
+
+    override fun status(promise: Promise) = runQuery(promise) {
+        mapOf("granted" to runtime.granted(), "connected" to runtime.connected,
+            "failed" to runtime.failed, "revision" to runtime.revision)
+    }
+
+    override fun openSettings(promise: Promise) {
+        try {
+            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            promise.resolve(true)
+        } catch (_: Exception) {
+            promise.reject("SETTINGS_UNAVAILABLE", "Notification settings unavailable")
+        }
+    }
+
+    override fun config(promise: Promise) = runQuery(promise) {
+        cleanup()
+        val prefs = preferences()
+        mapOf(
+            "theme" to (prefs["theme"] ?: "system"),
+            "language" to (prefs["language"] ?: if (Locale.getDefault().language == "ar") "ar" else "en"),
+            "onboarded" to (prefs["onboarded"] == "yes"),
+            "retention" to (prefs["retention"]?.toIntOrNull() ?: 0),
+            "version" to BuildConfig.VERSION_NAME,
+            "sources" to sources(),
+        )
+    }
+
+    private fun installedApps(): Map<String, String> {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return manager.queryIntentActivities(intent, 0)
+            .filter { it.activityInfo.packageName != context.packageName }
+            .associate {
+                val pkg = it.activityInfo.packageName
+                pkg to (runCatching { it.activityInfo.applicationInfo.loadLabel(manager).bounded(120) }
+                    .getOrNull() ?: pkg)
+            }
+    }
+
+    override fun installed(promise: Promise) = runQuery(promise) {
+        val selected = sources().filter { it["enabled"] == 1.0 }
+            .associate { it["packageName"] as String to it["label"] as String }
+        (selected + installedApps()).map { (pkg, name) ->
+            mapOf("packageName" to pkg, "label" to name, "enabled" to if (pkg in selected) 1 else 0)
+        }.sortedBy { it["label"].toString().lowercase() }
+    }
+
+    override fun icon(packageName: String, promise: Promise) = runQuery(promise) {
+        runCatching {
+            val icon = manager.getApplicationIcon(packageName)
+            val bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
+            icon.setBounds(0, 0, 96, 96)
+            icon.draw(Canvas(bitmap))
+            val stream = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+            "data:image/png;base64," + Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
+        }.getOrDefault("")
+    }
+
+    override fun monitor(packageName: String, enabled: Boolean, promise: Promise) = runQuery(promise) {
+        require(packageName != context.packageName)
+        val label = if (enabled) installedApps().getValue(packageName)
+            else sources().first { it["packageName"] == packageName }["label"] as String
+        monitor(packageName, label, enabled)
+    }
+
+    override fun preference(key: String, value: String, promise: Promise) =
+        runQuery(promise) { preference(key, value) }
+
+    override fun page(query: String, source: String, favorites: Boolean, start: Double, end: Double,
+        before: Double, beforeId: Double, promise: Promise) = runQuery(promise) {
+        page(Filter(query, source, favorites, start.toLong(), end.toLong(), before.toLong(), beforeId.toLong()))
+    }
+
+    override fun detail(id: Double, promise: Promise) = runQuery(promise) { detail(id.toLong()) }
+    override fun star(id: Double, favorite: Boolean, promise: Promise) =
+        runQuery(promise) { star(id.toLong(), favorite) }
+    override fun remove(id: Double, promise: Promise) = runQuery(promise) { delete(id.toLong()) }
+    override fun clear(promise: Promise) = runQuery(promise) { delete(null) }
+    override fun stats(promise: Promise) = runQuery(promise) { stats() }
+
+    override fun copyText(value: String, promise: Promise) = runQuery(promise) {
+        val clip = ClipData.newPlainText("Notrace", value.bounded(65536).orEmpty())
+        clip.description.extras = PersistableBundle().apply {
+            putBoolean("android.content.extra.IS_SENSITIVE", true)
+        }
+        checkNotNull(context.getSystemService(ClipboardManager::class.java)).setPrimaryClip(clip)
+    }
+}

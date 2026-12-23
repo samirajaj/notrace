@@ -1,0 +1,85 @@
+import type { TurboModule } from 'react-native';
+import { TurboModuleRegistry } from 'react-native';
+
+export type Source = { packageName: string; label: string; enabled: number };
+export type Status = {
+  granted: boolean;
+  connected: boolean;
+  failed: boolean;
+  revision: number;
+};
+export type Config = {
+  theme: string;
+  language: string;
+  onboarded: boolean;
+  retention: number;
+  version: string;
+  sources: Source[];
+};
+export type Entry = {
+  id: number;
+  packageName: string;
+  label: string;
+  posted: number;
+  favorite: number;
+  title: string | null;
+  body: string | null;
+};
+export type Chat = { sender: string | null; body: string | null; sent: number };
+export type Detail = {
+  id: number;
+  packageName: string;
+  label: string;
+  posted: number;
+  favorite: number;
+  title: string | null;
+  body: string | null;
+  notificationId: number;
+  tag: string | null;
+  captured: number;
+  updated: number;
+  systemKey: string;
+  channel: string | null;
+  category: string | null;
+  conversation: string | null;
+  expanded: string | null;
+  subtext: string | null;
+  summary: string | null;
+  flags: number;
+  groupKey: string | null;
+  picture: string | null;
+  messages: Chat[];
+};
+export type Counts = {
+  total: number;
+  bytes: number;
+  apps: { packageName: string; label: string; total: number }[];
+  days: { day: string; total: number }[];
+};
+
+export interface Spec extends TurboModule {
+  status(): Promise<Status>;
+  openSettings(): Promise<boolean>;
+  config(): Promise<Config>;
+  installed(): Promise<Source[]>;
+  icon(packageName: string): Promise<string>;
+  monitor(packageName: string, enabled: boolean): Promise<boolean>;
+  preference(key: string, value: string): Promise<boolean>;
+  page(
+    query: string,
+    source: string,
+    favorites: boolean,
+    start: number,
+    end: number,
+    before: number,
+    beforeId: number,
+  ): Promise<Entry[]>;
+  detail(id: number): Promise<Detail>;
+  star(id: number, favorite: boolean): Promise<boolean>;
+  remove(id: number): Promise<boolean>;
+  clear(): Promise<boolean>;
+  copyText(value: string): Promise<boolean>;
+  stats(): Promise<Counts>;
+}
+
+export default TurboModuleRegistry.getEnforcing<Spec>('NativeArchive');
