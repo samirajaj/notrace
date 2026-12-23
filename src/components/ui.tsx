@@ -22,7 +22,9 @@ export const s = StyleSheet.create({
   fill: { flex: 1 },
   rtl: { direction: 'rtl' },
   ltr: { direction: 'ltr' },
-  arabic: { textAlign: 'right', writingDirection: 'rtl' },
+  // Android Fabric mirrors Text alignment with the container direction.
+  arabic: { textAlign: 'left', writingDirection: 'rtl' },
+  arabicInput: { textAlign: 'right', writingDirection: 'rtl' },
   english: { textAlign: 'left', writingDirection: 'ltr' },
   grow: { flexGrow: 1 },
   wrap: { flexWrap: 'wrap' },
@@ -185,7 +187,7 @@ export function Search({
         style={[
           s.fill,
           s.body,
-          rtl ? s.arabic : s.english,
+          rtl ? s.arabicInput : s.english,
           { color: colors.text },
         ]}
         accessibilityLabel={placeholder}
