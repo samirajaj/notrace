@@ -1,6 +1,8 @@
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
 import { Switch } from 'react-native';
+import Cloud from '../src/native/NativeCloud';
+import { CloudSettings } from '../src/features/cloud/CloudSettings';
 import { Apps } from '../src/features/applications/Apps';
 import { Action, Search } from '../src/components/ui';
 import App from '../src/app/App';
@@ -10,6 +12,11 @@ jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,
 );
+jest.mock('../src/native/NativeCloud', () => ({
+  state: jest.fn(async () => ({ origin: '' })),
+  pair: jest.fn(),
+  sync: jest.fn(),
+}));
 jest.mock('../src/native/NativeArchive', () => ({
   config: jest.fn(async () => ({
     theme: 'system',
@@ -73,3 +80,19 @@ test('app selection starts empty and sends only the matching package', async () 
   expect(refresh).toHaveBeenCalledTimes(1);
   await act(() => app.unmount());
 }, 15000);
+
+test('cloud sync and historical uploads require explicit opt-in', async () => {
+  let app!: ReactTestRenderer;
+  await act(async () => {
+    app = create(<CloudSettings />);
+  });
+  expect(app.root.findAllByType(Switch)).toHaveLength(0);
+  await act(async () => {
+    app.root.findByType(Action).props.onPress();
+  });
+  expect(app.root.findByType(Switch).props.value).toBe(false);
+  expect(app.root.findAllByType(Action)[0]!.props.disabled).toBe(true);
+  expect(Cloud.pair).not.toHaveBeenCalled();
+  expect(Cloud.sync).not.toHaveBeenCalled();
+  await act(() => app.unmount());
+});

@@ -7,7 +7,7 @@ export const en = {
   consent:
     'Android grants access to all notifications. Notrace saves previews, senders, times and supported pictures only from apps you select. Nothing is selected yet.',
   privacy:
-    'Your archive stays on this device. Reading a saved preview won’t open the source app or dismiss its notification.',
+    'The archive stays on your phone unless you pair a private server. Reading a saved preview won’t open the source app or dismiss its notification.',
   limits:
     'Android may hide sensitive content or pause delivery. Missing messages cannot be recovered. Revoke access anytime in Android settings.',
   allow: 'Open notification access',
@@ -53,7 +53,8 @@ export const en = {
   favorite: 'Add to favorites',
   unfavorite: 'Remove favorite',
   remove: 'Delete',
-  removeOne: 'Delete this saved notification and its picture?',
+  removeOne:
+    'Delete this saved notification, picture and linked cloud copy at next sync?',
   cancel: 'Cancel',
   total: 'Saved notifications',
   daily: 'Last 7 active days',
@@ -94,7 +95,7 @@ export const ar: Strings = {
   consent:
     'يتيح أندرويد الوصول إلى كل الإشعارات. يحفظ التطبيق المعاينات والمرسلين والأوقات والصور المدعومة للتطبيقات التي تختارها فقط. لم تحدد أي تطبيق بعد.',
   privacy:
-    'يبقى الأرشيف على هذا الجهاز. قراءة المعاينة المحفوظة لا تفتح التطبيق الأصلي ولا تزيل إشعاره.',
+    'يبقى الأرشيف على هاتفك ما لم تربطه بخادم خاص. قراءة المعاينة المحفوظة لا تفتح التطبيق الأصلي ولا تزيل إشعاره.',
   limits:
     'قد يخفي أندرويد المحتوى الحساس أو يوقف تسليم الإشعارات. لا يمكن استعادة الرسائل المفقودة. يمكنك إلغاء الوصول في أي وقت من إعدادات أندرويد.',
   allow: 'فتح إعدادات الوصول للإشعارات',
@@ -140,7 +141,7 @@ export const ar: Strings = {
   favorite: 'إضافة إلى المفضلة',
   unfavorite: 'إزالة من المفضلة',
   remove: 'حذف',
-  removeOne: 'حذف هذا الإشعار المحفوظ وصورته؟',
+  removeOne: 'حذف الإشعار وصورته ونسخته السحابية المرتبطة عند المزامنة؟',
   cancel: 'إلغاء',
   total: 'الإشعارات المحفوظة',
   daily: 'آخر ٧ أيام نشطة',

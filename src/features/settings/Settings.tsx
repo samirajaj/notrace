@@ -10,6 +10,7 @@ import {
   useResource,
   useTask,
 } from '../../components/ui';
+import { CloudSettings } from '../cloud/CloudSettings';
 import { Access } from '../permissions/Access';
 import { formatSize } from '../statistics/Statistics';
 
@@ -35,7 +36,11 @@ export function Settings({
     });
   }
   return (
-    <ScrollView contentContainerStyle={s.inset}>
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={s.inset}
+    >
+      <CloudSettings />
       <Card>
         <Label style={s.heading}>{t.theme}</Label>
         <View style={[s.row, s.wrap]}>
