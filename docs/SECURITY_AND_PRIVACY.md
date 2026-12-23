@@ -1,0 +1,7 @@
+# Threat model and privacy
+
+Notification access is broad. Android can deliver previews from apps outside the allowlist. Reject them before parsing or saving. A malicious sender may post malformed, enormous or misleading content. Treat all fields as untrusted plain text, bound extractions and never follow links, content URIs or pending intents. Exclude other profiles. Do not log payloads or include them in crash analytics.
+
+Keep storage in the application sandbox. Exclude both cloud backup and direct transfer through explicit [backup rules](https://developer.android.com/identity/data/autobackup). Strip internet access from release builds. Debug tooling may communicate with Metro. Test only with synthetic data. Explicit copy puts text outside the archive. Mark it [sensitive](https://developer.android.com/privacy-and-security/risks/secure-clipboard-handling). Clipboard managers, keyboards or other users with device access could still see it.
+
+The baseline relies on Android device encryption and sandboxing. SQLite and images have no additional passphrase. Root, a compromised OS, an unlocked shared device and forensic recovery after deletion remain risks. SQLCipher and Keystore-wrapped keys could improve offline extraction resistance, with migration, key loss and locked-device delivery costs. Biometric gating of the UI alone would not secure background storage. Defer until a key recovery and availability policy is approved.

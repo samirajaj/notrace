@@ -1,0 +1,13 @@
+# Acceptance criteria
+
+| Area | Observable result |
+| --- | --- |
+| Consent | Explain local storage and broad Android access. Show current grant, open Settings on request and recheck on resume. Start with no monitored apps. |
+| Selection | Find launcher-visible apps by name or package, switch individually and see enabled sources. Deselecting stops future writes and preserves history. |
+| Capture | Persist only eligible posts without JavaScript. Handle sparse, grouped, repeated, updated, Arabic, emoji and oversized posts. Continue on subsequent posts after a malformed one. |
+| History | Show newest first by date, app and time. Page results, combine text, date, package and favorite filters. Handle loading, empty, revoked and failure states. |
+| Detail | Show captured fields, messages, metadata and supported inline artwork. Copy by explicit choice. Delete one or clear history with confirmation. No source launch or read action. |
+| Controls | Report daily activity, totals, monitored count, storage and per-app counts. Persist retention, system/light/dark and English/Arabic preferences. Show version, GitHub and privacy information. |
+| Quality | Support LTR/RTL, scalable text, TalkBack and touch targets. Build via npm lockfile and Gradle wrapper. Check offline behavior, upgrades and signatures before distribution. |
+
+Out of scope for this iteration are account sync, complete message recovery, exports, biometrics and Play distribution. Export would require explicit destination and disclosure. App locking needs separate handling for unattended capture.
