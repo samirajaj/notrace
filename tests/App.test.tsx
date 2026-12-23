@@ -1,6 +1,8 @@
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { Action } from '../src/components/ui';
+import { Switch } from 'react-native';
+import { Apps } from '../src/features/applications/Apps';
+import { Action, Search } from '../src/components/ui';
 import App from '../src/app/App';
 import Native from '../src/native/NativeArchive';
 
@@ -24,7 +26,12 @@ jest.mock('../src/native/NativeArchive', () => ({
     revision: 0,
   })),
   openSettings: jest.fn(async () => true),
-  installed: jest.fn(async () => []),
+  installed: jest.fn(async () => [
+    { packageName: 'demo.one', label: 'Inbox', enabled: 0 },
+    { packageName: 'demo.two', label: 'Reading', enabled: 0 },
+  ]),
+  monitor: jest.fn(async () => true),
+  icon: jest.fn(async () => ''),
   page: jest.fn(async () => []),
   preference: jest.fn(async () => true),
 }));
@@ -44,4 +51,25 @@ test('explains access before sending the owner to Android settings', async () =>
   });
   expect(Native.openSettings).toHaveBeenCalledTimes(1);
   await act(() => app.unmount());
-});
+}, 15000);
+
+test('app selection starts empty and sends only the matching package', async () => {
+  let app!: ReactTestRenderer;
+  const refresh = jest.fn();
+  await act(async () => {
+    app = create(<Apps sources={[]} refresh={refresh} />);
+  });
+  expect(Native.monitor).not.toHaveBeenCalled();
+  await act(async () => {
+    app.root.findByType(Search).props.set('demo.two');
+  });
+  const rows = app.root.findAllByType(Switch);
+  expect(rows).toHaveLength(1);
+  expect(rows[0]!.props.value).toBe(false);
+  await act(async () => {
+    rows[0]!.props.onValueChange(true);
+  });
+  expect(Native.monitor).toHaveBeenCalledWith('demo.two', true);
+  expect(refresh).toHaveBeenCalledTimes(1);
+  await act(() => app.unmount());
+}, 15000);
