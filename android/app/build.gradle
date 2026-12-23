@@ -28,7 +28,16 @@ android {
         release {
             minifyEnabled false
         }
+        preview {
+            initWith release
+            applicationIdSuffix ".preview"
+            versionNameSuffix "-preview"
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ["release"]
+        }
     }
+
+    sourceSets.preview.manifest.srcFile "src/release/AndroidManifest.xml"
 }
 
 dependencies {
