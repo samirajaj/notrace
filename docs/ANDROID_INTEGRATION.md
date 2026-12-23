@@ -19,3 +19,11 @@ Callbacks arrive on the main thread. Defer parsing and disk work. Wait for conne
 Use [Notification extras](https://developer.android.com/reference/android/app/Notification) and MessagingStyle where available. Skip group summaries to avoid double counts. Preserve child group keys. Custom RemoteViews, attachment URIs, private text and removed media may be unavailable. [Android 15](https://developer.android.com/about/versions/15/behavior-changes-all#otp-redaction) can redact one-time codes. Never infer hidden content.
 
 Use [intent visibility](https://developer.android.com/training/package-visibility/declaring) for MAIN/LAUNCHER and PackageManager labels and icons. Apps without a visible launcher entry may be absent. No QUERY_ALL_PACKAGES permission.
+
+## Runtime boundaries
+
+ArchiveRuntime uses a single worker and a queue of 128 operations. Saturation or malformed delivery raises an in-memory warning. On connection only active keys are reconciled. Dismissal marks a stored key inactive. Process death can lose queued work. Access, profile, summary and self checks run before storage. Source filters are checked again on save.
+
+NotificationParser limits ordinary text to 4,096 UTF-16 units and expanded text to 16,384. Up to 25 messages are decoded on API 30 and later through [getMessagesFromBundleArray](https://developer.android.com/reference/android/app/Notification.MessagingStyle.Message#getMessagesFromBundleArray(android.os.Parcelable%5B%5D)). Earlier devices retain the ordinary preview. Only EXTRA_PICTURE bitmaps up to 2048 pixels per side and 8 MiB decoded are considered for JPEG encoding. Unsupported media never triggers a provider request.
+
+The UI calls NativeArchive through generated methods. Android owns package discovery, icons, grant state, preferences and database updates. While active, the UI checks the lightweight revision and connection state every five seconds and refreshes on resume.

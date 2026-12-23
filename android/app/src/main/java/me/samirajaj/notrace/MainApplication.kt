@@ -9,6 +9,8 @@ import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 
 class MainApplication : Application(), ReactApplication {
 
+  internal val archive by lazy { ArchiveRuntime(this) }
+
   override val reactHost: ReactHost by lazy {
     getDefaultReactHost(
       context = applicationContext,
