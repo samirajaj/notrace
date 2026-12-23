@@ -6,9 +6,9 @@
     "android": "react-native run-android",
     "start": "react-native start",
     "lint": "eslint index.js src tests --ext .ts,.tsx,.js --max-warnings=0",
-    "typecheck": "tsc --noEmit",
-    "test": "jest --runInBand",
-    "format": "prettier --check src tests design index.js",
+    "typecheck": "tsc --noEmit && tsc -p cloud",
+    "test": "jest --runInBand && npm --prefix cloud test",
+    "format": "prettier --check src tests design index.js cloud/server cloud/web cloud/tests",
     "check": "npm run format && npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {

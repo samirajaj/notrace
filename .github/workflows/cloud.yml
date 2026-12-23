@@ -1,0 +1,34 @@
+name: Private dashboard
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run API and SQLite tests in the runtime image
+        run: docker build -f cloud/Dockerfile --target tests .
+      - name: Check HTTPS configuration without requesting a certificate
+        env:
+          NOTRACE_DOMAIN: archive.example.org
+        run: |
+          docker compose -f compose.yaml -f compose.https.yaml config --quiet
+          docker compose -f compose.yaml -f compose.https.yaml run --rm --no-deps proxy caddy validate --config /etc/caddy/Caddyfile
+      - name: Check local startup and static assets
+        run: |
+          docker compose up --build --wait --wait-timeout 60
+          curl --fail --silent http://localhost:8787/health | grep -q ok
+          curl --fail --silent http://localhost:8787/ | grep -q 'app.js'
+          curl --fail --silent http://localhost:8787/mark.svg > /dev/null
+      - if: always()
+        run: docker compose down
