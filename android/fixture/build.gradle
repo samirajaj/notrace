@@ -1,0 +1,14 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+
+android {
+    namespace "me.samirajaj.notrace.fixture"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "me.samirajaj.notrace.fixture"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1"
+    }
+}
