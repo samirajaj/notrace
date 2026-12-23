@@ -1,0 +1,14 @@
+**
+!cloud/
+!cloud/server/
+!cloud/server/**
+!cloud/tests/
+!cloud/tests/**
+!cloud/web/
+!cloud/web/**
+!cloud/package.json
+!assets/
+!assets/branding/
+!assets/branding/app-icon.svg
+!assets/branding/ui/
+!assets/branding/ui/*.png

@@ -1,0 +1,23 @@
+services:
+  archive:
+    environment:
+      PUBLIC_ORIGIN: https://${NOTRACE_DOMAIN:?Provide a DNS hostname}
+    ports: !reset []
+  proxy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    depends_on:
+      archive:
+        condition: service_healthy
+    environment:
+      NOTRACE_DOMAIN: ${NOTRACE_DOMAIN:?Provide a DNS hostname}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./cloud/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy-config:/config
+volumes:
+  certificates:
+  caddy-config:

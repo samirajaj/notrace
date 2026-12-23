@@ -1,0 +1,28 @@
+name: notrace
+services:
+  archive:
+    build:
+      context: .
+      dockerfile: cloud/Dockerfile
+      target: service
+    environment:
+      PUBLIC_ORIGIN: http://localhost:8787
+    ports:
+      - "127.0.0.1:8787:8787"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - archive-data:/data
+      - owner:/vault
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+volumes:
+  archive-data:
+  owner:
