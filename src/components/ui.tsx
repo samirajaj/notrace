@@ -10,7 +10,6 @@ import {
   Alert,
 } from 'react-native';
 import type { TextProps, ViewProps } from 'react-native';
-import { SvgXml } from 'react-native-svg';
 import { tokens } from '../../design/tokens';
 import { appearance, layout } from '../theme/theme';
 import { icons } from '../theme/icons';
@@ -101,12 +100,11 @@ export function Glyph({
 }) {
   const { rtl, colors } = useTheme();
   return (
-    <SvgXml
-      xml={icons[name]}
-      color={color ?? colors.primary}
-      width={size}
-      height={size}
-      style={rtl && name === 'back' ? s.flip : undefined}
+    <Image
+      source={icons[name]}
+      accessible={false}
+      tintColor={color ?? colors.primary}
+      style={[{ width: size, height: size }, rtl && name === 'back' && s.flip]}
     />
   );
 }
