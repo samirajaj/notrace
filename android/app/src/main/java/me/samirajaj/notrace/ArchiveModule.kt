@@ -18,14 +18,21 @@ import com.facebook.react.module.model.ReactModuleInfoProvider
 import java.io.ByteArrayOutputStream
 import java.util.Locale
 import java.util.concurrent.RejectedExecutionException
+import me.samirajaj.notrace.cloud.CloudModule
 
 internal class ArchivePackage : BaseReactPackage() {
     override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? =
-        if (name == NativeArchiveSpec.NAME) ArchiveModule(reactContext) else null
+        when (name) {
+            NativeArchiveSpec.NAME -> ArchiveModule(reactContext)
+            NativeCloudSpec.NAME -> CloudModule(reactContext)
+            else -> null
+        }
 
     override fun getReactModuleInfoProvider() = ReactModuleInfoProvider {
-        val name = NativeArchiveSpec.NAME
-        mapOf(name to ReactModuleInfo(name, ArchiveModule::class.java.name, false, false, false, true))
+        mapOf(
+            NativeArchiveSpec.NAME to ArchiveModule::class.java.name,
+            NativeCloudSpec.NAME to CloudModule::class.java.name,
+        ).mapValues { (name, type) -> ReactModuleInfo(name, type, false, false, false, true) }
     }
 }
 
@@ -124,7 +131,10 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
     }
 
     override fun preference(key: String, value: String, promise: Promise) =
-        runQuery(promise) { preference(key, value) }
+        runQuery(promise) {
+            preference(key, value)
+            runtime.cloud.changed()
+        }
 
     override fun page(query: String, source: String, favorites: Boolean, start: Double, end: Double,
         before: Double, beforeId: Double, promise: Promise) = runQuery(promise) {
@@ -133,9 +143,18 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
 
     override fun detail(id: Double, promise: Promise) = runQuery(promise) { detail(id.toLong()) }
     override fun star(id: Double, favorite: Boolean, promise: Promise) =
-        runQuery(promise) { star(id.toLong(), favorite) }
-    override fun remove(id: Double, promise: Promise) = runQuery(promise) { delete(id.toLong()) }
-    override fun clear(promise: Promise) = runQuery(promise) { delete(null) }
+        runQuery(promise) {
+            star(id.toLong(), favorite)
+            runtime.cloud.changed()
+        }
+    override fun remove(id: Double, promise: Promise) = runQuery(promise) {
+        delete(id.toLong())
+        runtime.cloud.changed()
+    }
+    override fun clear(promise: Promise) = runQuery(promise) {
+        delete(null)
+        runtime.cloud.changed()
+    }
     override fun stats(promise: Promise) = runQuery(promise) { stats() }
 
     override fun copyText(value: String, promise: Promise) = runQuery(promise) {

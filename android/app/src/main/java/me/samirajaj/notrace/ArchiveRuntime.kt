@@ -1,6 +1,7 @@
 package me.samirajaj.notrace
 
 import android.app.NotificationManager
+import me.samirajaj.notrace.cloud.CloudSync
 import android.content.ComponentName
 import android.content.Context
 import java.util.concurrent.ArrayBlockingQueue
@@ -9,6 +10,7 @@ import java.util.concurrent.TimeUnit
 
 internal class ArchiveRuntime(context: Context) {
     val store = ArchiveStore(context)
+    val cloud by lazy { CloudSync(context, this) }
     val worker = ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, ArrayBlockingQueue(128))
     @Volatile var connected = false
     @Volatile var failed = false

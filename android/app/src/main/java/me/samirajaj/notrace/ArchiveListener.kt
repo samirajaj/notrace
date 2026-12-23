@@ -44,6 +44,7 @@ class ArchiveListener : NotificationListenerService() {
                 save(snapshot)
                 runtime.revision++
                 cleanup()
+                runtime.cloud.changed()
             }
         }
     }
