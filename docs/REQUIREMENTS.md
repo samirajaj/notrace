@@ -9,5 +9,6 @@
 | Detail | Show captured fields, messages, metadata and supported inline artwork. Copy by explicit choice. Delete one or clear history with confirmation. No source launch or read action. |
 | Controls | Report daily activity, totals, monitored count, storage and per-app counts. Persist retention, system/light/dark and English/Arabic preferences. Show version, GitHub and privacy information. |
 | Quality | Support LTR/RTL, scalable text, TalkBack and touch targets. Build via npm lockfile and Gradle wrapper. Check offline behavior, upgrades and signatures before distribution. |
+| Dashboard | Owner-only sign-in, expiring phone pairing, optional historical upload, search, favorites, deletion, revocation and persistent SQLite under Docker Compose. Test offline recovery and TLS configuration. |
 
-Out of scope for this iteration are account sync, complete message recovery, exports, biometrics and Play distribution. Export would require explicit destination and disclosure. App locking needs separate handling for unattended capture.
+Out of scope for this iteration are multi-user accounts, complete message recovery, exports, biometrics and Play distribution. Export would require explicit destination and disclosure. App locking needs separate handling for unattended capture.

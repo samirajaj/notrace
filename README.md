@@ -4,7 +4,7 @@
 
 # Notrace
 
-A private notification archive for Android. Choose the apps you want to remember, then search their saved previews without opening the original apps. No account, server, ads or analytics.
+A private notification archive for Android. Choose the apps you want to remember, then search their saved previews without opening the original apps. Use it offline or pair it with your own private dashboard. No ads or analytics.
 
 <p align="center">
   <img src="assets/screenshots/archive.png" width="30%" alt="Light archive showing four synthetic notifications">
@@ -12,7 +12,7 @@ A private notification archive for Android. Choose the apps you want to remember
   <img src="assets/screenshots/detail.png" width="30%" alt="Local saved preview with timestamps and favorite controls">
 </p>
 
-Screenshots use the separate Demo Inbox emulator fixture. All names and messages are synthetic.
+Android screenshots use the separate Demo Inbox emulator fixture. All names and messages are synthetic.
 
 ## What you can do
 
@@ -32,9 +32,41 @@ Requires Android 8.1 (API 27) or later. The current build targets API 37.
 3. Read the access explanation, tap **Open notification access** and enable Notrace in Android settings. Return to the app and choose the apps to archive. If device policy blocks access, capture stays unavailable.
 4. To stop, switch off an app or revoke notification access in Android settings. Existing records remain until deleted or expired.
 
+## Private dashboard
+
+<p align="center">
+  <img src="assets/screenshots/dashboard.png" width="73%" alt="English desktop dashboard with app filters and synthetic previews">
+  <img src="assets/screenshots/dashboard-ar.png" width="21%" alt="Arabic phone layout with dark appearance and synthetic previews">
+</p>
+
+The optional single-owner website and API run in one Docker container with SQLite. A second container handles public HTTPS when enabled. The Android listener stays on the phone.
+
+```sh
+docker compose up --build --wait
+docker compose exec -T archive cat /vault/owner-key
+```
+
+Open [localhost:8787](http://localhost:8787) on this computer. Read the generated owner key only in a private terminal and save it in a password manager. Never paste it into the phone, a ticket or a repository. The local address does not reach other devices.
+
+For access away from home, point a dedicated DNS name at a trusted Docker host with persistent, encrypted storage. Allow inbound TCP 80 and 443. On that host, set `NOTRACE_DOMAIN` to the hostname alone in a private `.env` file, then run the following with a current Docker Compose v2 that supports `!reset`.
+
+```sh
+docker compose -f compose.yaml -f compose.https.yaml up --build --wait
+docker compose -f compose.yaml -f compose.https.yaml exec -T archive cat /vault/owner-key
+```
+
+Use the same two files for subsequent operations on that host. Caddy handles TLS and forwards requests to the internal archive. Each host starts with its own archive and owner key. Keep the data, owner and TLS volumes. For a minimal deployment archive, see [packaging](docs/DEVELOPMENT.md#dashboard-checks-and-packaging). Use `docker compose stop` to pause a local stack. Removing volumes erases data.
+
+1. Sign in at the configured HTTPS address. In **Linked phones**, choose **Pair a phone**.
+2. On Android open **Settings → Cloud sync → Pair phone**. Enter that HTTPS address and the single-use code within five minutes. Optionally include existing records. Review the destination and confirm.
+3. Search by date, app or text, star a preview or delete it. Changes apply to the paired archive at the next sync. Use **Sync now** to request a refresh. The first page refreshes every 20 seconds while visible.
+4. Disconnect on the phone to stop transfers. To revoke its token and remove the server copy, choose **Unlink & erase cloud copy** on the website. This preserves the phone's local history.
+
+For a local preview on an isolated Android test device, run `adb reverse tcp:8787 tcp:8787` and use `http://127.0.0.1:8787` in the preview app. Use synthetic data only. The production APK requires HTTPS.
+
 ## Privacy and limitations
 
-Android grants broad notification access. Notrace checks the selected package before saving content. Preview and release builds omit internet permission. Captured data is stored in private SQLite tables and files with backup exclusions. There is no additional database passphrase or biometric gate. Anyone able to use your unlocked device may read the archive. Copying text transfers it to the system clipboard.
+Android grants broad notification access. Notrace checks the selected package before saving content. Cloud sync is disabled until you pair. The server can read synced app labels and packages, titles, preview text, times and favorites. Pictures and structured message history remain local. Use only a host you trust. Captured data is stored in private SQLite tables and files with backup exclusions. There is no additional database passphrase or biometric gate. Anyone able to use your unlocked device may read the archive. Copying text transfers it to the system clipboard.
 
 Opening a record does not launch a source activity, invoke an action or cancel the source notification. The archive cannot recover hidden text, deleted history or unavailable attachments. Android may redact sensitive information, restrict work profiles or delay the listener. Force-stop and process interruptions can create gaps. Retention runs during use and capture, including favorites. See [privacy details](docs/SECURITY_AND_PRIVACY.md).
 

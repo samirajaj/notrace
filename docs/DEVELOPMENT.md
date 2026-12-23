@@ -2,13 +2,17 @@
 
 Use Node 26.13, npm 12, JDK 17, Android SDK platform 37, build tools 37.0.0, platform-tools, NDK 28.2.13676358 and CMake 3.22.1. Set ANDROID_HOME and JAVA_HOME. Prefer a short Windows checkout path for CMake. Run `npm ci` and `npm run check` at the root. For an unlocked test device use `npm start` and `npm run android` in separate terminals. Debug uses Metro and a separate .debug application ID. Never use personal notifications for development.
 
-From android run `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` or `.\gradlew.bat` with the same arguments in PowerShell. Check the wrapper digest against [Gradle releases](https://gradle.org/release-checksums/). The Android-only project uses selected files from the official community CLI template, with local signing defaults removed from release. Ignored .local includes no project inputs.
+From android run `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` or `.\gradlew.bat` with the same arguments in PowerShell. Check the wrapper digest against [Gradle releases](https://gradle.org/release-checksums/). The Android app uses selected files from the official community CLI template, with local signing defaults removed from release. Ignored .local includes no project inputs.
+
+## Dashboard checks and packaging
+
+Run `docker build --target tests -f cloud/Dockerfile .` to test the server in the pinned runtime image. Root `npm run check` includes the cloud TypeScript check, formatting and Node tests. Run `node scripts/package-dashboard.mjs` at the root to build a deployment ZIP in `dist` from the current Git commit. The package contains the runtime source, two icons, branding and Compose configuration. Extract into a new directory and follow the [dashboard setup](../README.md#private-dashboard). On upgrades preserve the Compose project and named volumes. Keep backups outside the repository.
 
 ## Windows paths and variants
 
 Keep GRADLE_USER_HOME short, for example a dedicated subfolder under the temporary directory. Ninja 1.10 can reject a React Native header when the absolute path exceeds 260 characters. After moving a cache, stale .ninja_deps can reference the previous path. Regenerate native build intermediates in a clean checkout. Do not modify global Windows long-path policy.
 
-Run `./gradlew :app:assemblePreview` for a standalone, development-signed application without Metro. The preview shares the offline release manifest and adds .preview to the package. Use :app:assembleRelease for unsigned distribution input. Build tools 36.0.0 may also be installed by library subprojects. The template opts out of built-in Kotlin and the new Android Gradle DSL for plugin compatibility. Revisit those settings before upgrading to AGP 10.
+Run `./gradlew :app:assemblePreview` for a standalone, development-signed application without Metro. The preview adds .preview to the package and permits the loopback test address described in the README. Use :app:assembleRelease for unsigned distribution input. Build tools 36.0.0 may also be installed by library subprojects. The template opts out of built-in Kotlin and the new Android Gradle DSL for plugin compatibility. Revisit those settings before upgrading to AGP 10.
 
 ## Integration checks
 

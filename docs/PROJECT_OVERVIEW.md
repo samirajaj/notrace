@@ -1,6 +1,6 @@
 # Notrace
 
-Samir Ajaj's Android application archives the notification previews that a device owner chooses to retain. The archive lives on that device. Reading a record does not send an action to its source. A notification is a snapshot and may differ from the conversation in the source app.
+Samir Ajaj's Android application archives the notification previews that a device owner chooses to retain. The archive lives on that device by default. The owner can explicitly pair a private server for synchronized text previews. Reading a record does not send an action to its source. A notification is a snapshot and may differ from the conversation in the source app.
 
 ## Discovery on 2026-12-23
 

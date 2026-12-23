@@ -26,4 +26,6 @@ ArchiveRuntime uses a single worker and a queue of 128 operations. Saturation or
 
 NotificationParser limits ordinary text to 4,096 UTF-16 units and expanded text to 16,384. Up to 25 messages are decoded on API 30 and later through [getMessagesFromBundleArray](https://developer.android.com/reference/android/app/Notification.MessagingStyle.Message#getMessagesFromBundleArray(android.os.Parcelable%5B%5D)). Earlier devices retain the ordinary preview. Only EXTRA_PICTURE bitmaps up to 2048 pixels per side and 8 MiB decoded are considered for JPEG encoding. Unsupported media never triggers a provider request.
 
+When paired, NativeCloud schedules network-constrained work using JobScheduler. A change requests a one-off job and a periodic job checks for remote edits. The 15-minute period is a scheduling request. Android can defer execution. RECEIVE_BOOT_COMPLETED allows persisted jobs. There is no custom boot receiver. Each request sends at most ten records and reads at most fifty changes. The user may also request a manual sync.
+
 The UI calls NativeArchive through generated methods. Android owns package discovery, icons, grant state, preferences and database updates. While active, the UI checks the lightweight revision and connection state every five seconds and refreshes on resume.
