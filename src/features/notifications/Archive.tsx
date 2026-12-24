@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useRef } from 'react';
 import { View, FlatList, ScrollView, Pressable } from 'react-native';
 import {
   Action,
@@ -12,9 +12,10 @@ import {
   Search,
   useTheme,
 } from '../../components/ui';
-import Native, { Entry, Source, Status } from '../../native/NativeArchive';
+import { Entry, Source, Status } from '../../native/NativeArchive';
 import { Access } from '../permissions/Access';
-import { ranges, Range, interval, dayLabel } from './dates';
+import { ranges, Range, dayLabel } from './dates';
+import { useArchivePages } from './useArchivePages';
 
 export function Archive({
   status,
@@ -35,54 +36,18 @@ export function Archive({
   const [favorites, star] = useState(false);
   const [range, setRange] = useState<Range>('anytime');
   const [filters, expand] = useState(false);
-  const [items, setItems] = useState<Entry[]>([]);
-  const [busy, loading] = useState(true);
-  const [more, hasMore] = useState(false);
-  const [error, fail] = useState(false);
-  const request = useRef(0);
-  const invalidate = useCallback(() => {
-    request.current++;
-  }, []);
-  const load = useCallback(
-    async (cursor?: Entry) => {
-      const id = ++request.current;
-      loading(true);
-      fail(false);
-      const [start, end] = interval(range);
-      try {
-        const page = await Native.page(
-          query,
-          source,
-          favorites,
-          start,
-          end,
-          cursor?.posted ?? 0,
-          cursor?.id ?? 0,
-          cursor?.ordinal ?? -1,
-        );
-        if (request.current !== id) return;
-        setItems(prev => (cursor ? [...prev, ...page] : page));
-        hasMore(page.length === 40);
-      } catch {
-        if (request.current === id) fail(true);
-      } finally {
-        if (request.current === id) loading(false);
-      }
-    },
-    [query, source, favorites, range],
-  );
-  useEffect(() => {
-    const timer = setTimeout(
-      () => {
-        load();
-      },
-      query ? 250 : 0,
+  const list = useRef<FlatList<Entry>>(null);
+  const { items, busy, more, error, browsing, pending, refresh, retry, older } =
+    useArchivePages(
+      { query, source, favorites, range },
+      revision,
+      status.revision,
     );
-    return () => {
-      clearTimeout(timer);
-      invalidate();
-    };
-  }, [load, query, revision, invalidate]);
+  function newest() {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+    browsing.current = false;
+    refresh();
+  }
   const filtered = Boolean(query || source || favorites || range !== 'anytime');
   const reset = () => {
     setQuery('');
@@ -151,13 +116,21 @@ export function Archive({
           </ScrollView>
         </View>
       )}
+      {pending && <Action label={t.showLatest} onPress={newest} />}
       <FlatList
+        ref={list}
         data={items}
         keyExtractor={item => `${item.id}/${item.ordinal}`}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.stack}
-        refreshing={busy && items.length > 0}
-        onRefresh={() => load()}
+        refreshing={busy && items.length > 0 && !more}
+        onScroll={event => {
+          browsing.current = event.nativeEvent.contentOffset.y > 24;
+        }}
+        scrollEventThrottle={100}
+        onEndReached={!error && more && !busy ? older : undefined}
+        onEndReachedThreshold={0.45}
+        onRefresh={newest}
         ListHeaderComponent={
           !status.granted || !status.connected || status.failed ? (
             <Access status={status} />
@@ -184,11 +157,11 @@ export function Archive({
         }
         ListFooterComponent={
           error ? (
-            <Failure retry={() => load()} />
+            <Failure retry={retry} />
           ) : busy ? (
             <Busy />
           ) : more ? (
-            <Action label={t.more} onPress={() => load(items.at(-1))} />
+            <Action label={t.more} onPress={older} />
           ) : undefined
         }
         renderItem={({ item, index }) => {

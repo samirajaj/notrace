@@ -201,7 +201,7 @@ function Root() {
             <Archive
               status={status}
               sources={config.sources}
-              revision={revision + status.revision}
+              revision={revision}
               open={open}
               choose={choose}
             />

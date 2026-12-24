@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Native, { Entry } from '../../native/NativeArchive';
+import { interval, Range } from './dates';
+
+type Filters = {
+  query: string;
+  source: string;
+  favorites: boolean;
+  range: Range;
+};
+
+export function useArchivePages(
+  { query, source, favorites, range }: Filters,
+  revision: number,
+  incoming: number,
+) {
+  const [items, setItems] = useState<Entry[]>([]);
+  const [busy, setBusy] = useState(true);
+  const [more, setMore] = useState(false);
+  const [error, setError] = useState(false);
+  const [pending, setPending] = useState(false);
+  const request = useRef(0);
+  const paging = useRef(false);
+  const browsing = useRef(false);
+  const previous = useRef(incoming);
+  const invalidate = useCallback(() => {
+    request.current++;
+  }, []);
+  const load = useCallback(
+    async (cursor?: Entry) => {
+      if (cursor && paging.current) return;
+      const id = ++request.current;
+      paging.current = Boolean(cursor);
+      if (!cursor) {
+        setPending(false);
+        setMore(false);
+      }
+      setBusy(true);
+      setError(false);
+      const [start, end] = interval(range);
+      try {
+        const page = await Native.page(
+          query,
+          source,
+          favorites,
+          start,
+          end,
+          cursor?.posted ?? 0,
+          cursor?.id ?? 0,
+          cursor?.ordinal ?? -1,
+        );
+        if (request.current !== id) return;
+        setItems(prev => (cursor ? [...prev, ...page] : page));
+        setMore(page.length === 40);
+      } catch {
+        if (request.current === id) setError(true);
+      } finally {
+        if (request.current === id) {
+          paging.current = false;
+          setBusy(false);
+        }
+      }
+    },
+    [query, source, favorites, range],
+  );
+
+  useEffect(() => {
+    browsing.current = false;
+    setMore(false);
+    setItems([]);
+    setBusy(true);
+    setPending(false);
+    setError(false);
+    const timer = setTimeout(() => load(), query ? 250 : 0);
+    return () => {
+      clearTimeout(timer);
+      invalidate();
+    };
+  }, [load, query, revision, invalidate]);
+
+  useEffect(() => {
+    if (previous.current === incoming) return;
+    previous.current = incoming;
+    // Do not discard older pages or cancel their request while reading history.
+    if (browsing.current || paging.current) setPending(true);
+    else load();
+  }, [incoming, load]);
+
+  function older() {
+    if (!more || busy) return;
+    browsing.current = true;
+    return load(items.at(-1));
+  }
+
+  return {
+    items,
+    busy,
+    more,
+    pending,
+    error,
+    browsing,
+    refresh: () => load(),
+    retry: more ? older : () => load(),
+    older,
+  };
+}
