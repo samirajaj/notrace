@@ -24,10 +24,12 @@ import Native from '../../native/NativeArchive';
 const styles = StyleSheet.create({ picture: { width: '100%', height: 240 } });
 export function DetailView({
   id,
+  ordinal,
   back,
   changed,
 }: {
   id: number;
+  ordinal: number;
   back: () => void;
   changed: () => void;
 }) {
@@ -37,29 +39,28 @@ export function DetailView({
     value: n,
     error,
     refresh,
-  } = useResource(useCallback(() => Native.detail(id), [id]));
+  } = useResource(useCallback(() => Native.detail(id, ordinal), [id, ordinal]));
   if (error) return <Failure retry={refresh} />;
   if (!n) return <Busy />;
+  const message = n.messages[0];
   const text = [
     ...new Set(
-      [
-        n.conversation,
-        n.title,
-        n.body,
-        n.expanded,
-        n.subtext,
-        n.summary,
-      ].filter(Boolean),
+      (message
+        ? [n.conversation, message.sender, message.body]
+        : [n.conversation, n.title, n.body, n.expanded, n.subtext, n.summary]
+      ).filter(Boolean),
     ),
   ];
-  const copy = [
-    ...text,
-    ...n.messages.map(m => [m.sender, m.body].filter(Boolean).join(' · ')),
-  ].join('\n');
+  const copy = text.join('\n');
+  const preview = message
+    ? [...new Set([n.title, n.body, n.expanded, n.subtext, n.summary])].filter(
+        line => line && !text.includes(line),
+      )
+    : [];
   const time = (ms: number) => new Date(ms).toLocaleString(locale);
   const metadata = [
-    [t.posted, time(n.posted)],
-    [t.captured, time(n.captured)],
+    [t.posted, time(message?.sent ?? n.posted)],
+    [t.captured, time(message?.captured ?? n.captured)],
     [t.updated, time(n.updated)],
     [t.channel, n.channel],
     [t.category, n.category],
@@ -86,29 +87,13 @@ export function DetailView({
             {line}
           </Label>
         ))}
-        {n.picture && (
-          <Image
-            source={{ uri: n.picture }}
-            accessibilityLabel={t.picture}
-            resizeMode="contain"
-            style={styles.picture}
-          />
+        {message && (
+          <Label muted style={s.caption}>
+            {time(message.sent)}
+          </Label>
         )}
       </Card>
-      {n.messages.length > 0 && (
-        <Card>
-          <Label style={s.heading}>{t.messages}</Label>
-          {n.messages.map((m, i) => (
-            <View key={String(i)}>
-              <Label style={s.bold}>{m.sender}</Label>
-              <Label>{m.body}</Label>
-              <Label muted style={s.caption}>
-                {time(m.sent)}
-              </Label>
-            </View>
-          ))}
-        </Card>
-      )}
+      {message && <Label muted>{t.messageScope}</Label>}
       <Action
         selected={Boolean(n.favorite)}
         label={n.favorite ? t.unfavorite : t.favorite}
@@ -130,6 +115,22 @@ export function DetailView({
           })
         }
       />
+      {(preview.length > 0 || n.picture) && (
+        <Card>
+          {message && <Label style={s.heading}>{t.latestPreview}</Label>}
+          {preview.map(line => (
+            <Label key={line}>{line}</Label>
+          ))}
+          {n.picture && (
+            <Image
+              source={{ uri: n.picture }}
+              accessibilityLabel={t.picture}
+              resizeMode="contain"
+              style={styles.picture}
+            />
+          )}
+        </Card>
+      )}
       <Card>
         {metadata.map(([key, value]) =>
           value ? (
@@ -146,7 +147,7 @@ export function DetailView({
         icon="trash"
         label={t.remove}
         onPress={() =>
-          Alert.alert(t.remove, t.removeOne, [
+          Alert.alert(t.remove, message ? t.removeChat : t.removeOne, [
             { text: t.cancel },
             {
               text: t.remove,

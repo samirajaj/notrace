@@ -68,18 +68,17 @@ class ArchiveStoreTest {
     }
 
     @Test fun upgradePreservesHistory() {
-        store.save(item)
-        helper.writableDatabase.apply {
-            execSQL("DROP TRIGGER cloud_created")
-            execSQL("DROP TRIGGER cloud_changed")
-            execSQL("DROP TRIGGER cloud_removed")
-            execSQL("DROP TABLE cloud_items")
-            execSQL("DROP TABLE cloud_link")
-            execSQL("DROP TABLE attachments")
-            version = 1
-        }
         helper.close()
+        context.deleteDatabase("synthetic.db")
+        context.openOrCreateDatabase("synthetic.db", 0, null).use { db ->
+            helper.onUpgrade(db, 0, 1)
+            db.execSQL("INSERT INTO applications VALUES('demo.one','Example',1)")
+            db.execSQL("""INSERT INTO notifications(packageName,systemKey,notificationId,body,flags,
+                posted,captured,updated,fingerprint) VALUES('demo.one','a',1,?,0,100,100,100,'test')""",
+                arrayOf(item.body))
+            db.version = 1
+        }
         assertEquals(item.body, store.detail(1)["body"])
-        assertEquals(3, helper.readableDatabase.version)
+        assertEquals(4, helper.readableDatabase.version)
     }
 }

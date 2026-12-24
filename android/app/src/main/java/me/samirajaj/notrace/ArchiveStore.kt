@@ -3,7 +3,6 @@ package me.samirajaj.notrace
 import android.content.ContentValues
 import me.samirajaj.notrace.cloud.CloudQueue
 import android.content.Context
-import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.util.Base64
 import java.io.File
@@ -30,24 +29,7 @@ internal class ArchiveStore(
         }
     }
 
-    private fun query(sql: String, vararg args: String): List<Row> =
-        db.rawQuery(sql, args).use { cursor ->
-            val names = cursor.columnNames
-            buildList {
-                while (cursor.moveToNext()) {
-                    val row = mutableMapOf<String, Any?>()
-                    names.forEachIndexed { i, column ->
-                        row[column] = when (cursor.getType(i)) {
-                            Cursor.FIELD_TYPE_NULL -> null
-                            Cursor.FIELD_TYPE_INTEGER -> cursor.getDouble(i)
-                            Cursor.FIELD_TYPE_FLOAT -> cursor.getDouble(i)
-                            else -> cursor.getString(i)
-                        }
-                    }
-                    add(row)
-                }
-            }
-        }
+    private fun query(sql: String, vararg args: String) = db.rows(sql, *args)
 
     fun sources() = query("SELECT packageName,label,enabled FROM applications ORDER BY label COLLATE NOCASE")
 
@@ -104,12 +86,14 @@ internal class ArchiveStore(
         digest.update(n.copy(picture = null).toString().toByteArray())
         n.picture?.let { digest.update(it) }
         val fingerprint = Base64.encodeToString(digest.digest(), Base64.NO_WRAP)
-        val previous = query("""SELECT id,fingerprint,posted,filename FROM notifications
+        val previous = query("""SELECT id,fingerprint,posted,filename,conversation FROM notifications
             LEFT JOIN attachments ON parent=id WHERE packageName=? AND systemKey=? AND active=1""",
             n.packageName, n.systemKey).firstOrNull()
         if (previous?.get("fingerprint") == fingerprint ||
             (previous != null && previous["posted"] as Double > n.posted)) return
 
+        val previousChat = previous?.get("conversation") as? String
+        val changedChat = previousChat != null && n.conversation != null && previousChat != n.conversation
         val file = n.picture?.takeIf { it.size in 1..524288 }?.let { bytes ->
             images.mkdirs()
             val target = File(images, UUID.randomUUID().toString() + ".jpg")
@@ -136,21 +120,18 @@ internal class ArchiveStore(
                     put("updated", now)
                     put("fingerprint", fingerprint)
                 }
-                val id = if (previous == null) {
+                if (changedChat) removed(n.packageName, n.systemKey)
+                val id = if (previous == null || changedChat) {
                     values.put("captured", now)
                     db.insertOrThrow("notifications", null, values)
                 } else {
                     val id = (previous["id"] as Double).toLong()
                     val where = arrayOf(id.toString())
                     db.update("notifications", values, "id=?", where)
-                    db.delete("messages", "parent=?", where)
                     db.delete("attachments", "parent=?", where)
                     id
                 }
-                n.messages.forEachIndexed { index, message ->
-                    db.execSQL("INSERT INTO messages VALUES(?,?,?,?,?)",
-                        arrayOf<Any?>(id, index, message.sender, message.body, message.sent))
-                }
+                db.appendMessages(id, n, now)
                 file?.let {
                     db.execSQL("INSERT INTO attachments VALUES(?,?,?)", arrayOf<Any>(id, it.name, it.length()))
                 }
@@ -159,43 +140,23 @@ internal class ArchiveStore(
             file?.delete()
             throw error
         }
-        (previous?.get("filename") as? String)?.let { File(images, it).delete() }
+        if (!changedChat) {
+            (previous?.get("filename") as? String)?.let { File(images, it).delete() }
+        }
     }
 
-    fun page(filter: Filter): List<Row> {
-        val conditions = mutableListOf("1")
-        val args = mutableListOf<String>()
-        fun add(expression: String, vararg values: Any) {
-            conditions.add(expression)
-            args.addAll(values.map { it.toString() })
-        }
-        if (filter.favorites) add("favorite=1")
-        if (filter.source.isNotBlank()) add("packageName=?", filter.source)
-        if (filter.start > 0) add("posted>=?", filter.start)
-        if (filter.end > 0) add("posted<?", filter.end)
-        if (filter.beforeId > 0) add("(posted<? OR (posted=? AND id<?))",
-            filter.before, filter.before, filter.beforeId)
-        filter.query.bounded(128)?.let { q ->
-            val literal = "%" + q.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
-            val fields = listOf("label", "title", "body", "expanded", "summary", "subtext", "conversation")
-            val like = fields.joinToString(" OR ") { "$it LIKE ? ESCAPE '!'" }
-            add("($like OR EXISTS(SELECT 1 FROM messages WHERE parent=id AND " +
-                "(sender LIKE ? ESCAPE '!' OR body LIKE ? ESCAPE '!')))",
-                *Array(fields.size + 2) { literal })
-        }
-        return query("""SELECT id,packageName,label,posted,favorite,substr(title,1,180) AS title,
-            substr(coalesce(body,expanded,summary),1,320) AS body FROM notifications
-            JOIN applications USING(packageName) WHERE ${conditions.joinToString(" AND ")}
-            ORDER BY posted DESC,id DESC LIMIT 40""", *args.toTypedArray())
-    }
+    fun page(filter: Filter) = db.timeline(filter)
 
-    fun detail(id: Long): Row {
+    fun detail(id: Long, ordinal: Long = -1): Row {
         val key = id.toString()
         val row = query("""SELECT notifications.*,label,filename FROM notifications JOIN applications
             USING(packageName) LEFT JOIN attachments ON parent=id WHERE id=?""", key).single()
         val picture = (row["filename"] as? String)?.let { File(images, it) }?.takeIf { it.exists() }
+        val messages = if (ordinal < 0) emptyList() else query(
+            "SELECT sender,body,sent,captured FROM messages WHERE parent=? AND ordinal=?", key, ordinal.toString()
+        ).also { check(it.size == 1) }
         return row.minus(listOf("filename", "fingerprint", "active")) + mapOf(
-            "messages" to query("SELECT sender,body,sent FROM messages WHERE parent=? ORDER BY ordinal", key),
+            "messages" to messages,
             "picture" to picture?.toURI()?.toString(),
         )
     }
@@ -212,8 +173,11 @@ internal class ArchiveStore(
 
     fun cleanup(now: Long = System.currentTimeMillis()) {
         val days = preferences()["retention"]?.toLongOrNull() ?: 0
-        val deleted = days > 0 && db.delete("notifications", "updated<?",
-            arrayOf((now - days * 86400000L).toString())) > 0
+        val deleted = days > 0 && transaction {
+            val cutoff = arrayOf((now - days * 86400000L).toString())
+            db.delete("messages", "captured<?", cutoff)
+            db.delete("notifications", "updated<?", cutoff) > 0
+        }
         if (!swept || deleted) sweep()
     }
 

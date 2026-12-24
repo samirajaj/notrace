@@ -137,11 +137,14 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         }
 
     override fun page(query: String, source: String, favorites: Boolean, start: Double, end: Double,
-        before: Double, beforeId: Double, promise: Promise) = runQuery(promise) {
-        page(Filter(query, source, favorites, start.toLong(), end.toLong(), before.toLong(), beforeId.toLong()))
+        before: Double, beforeId: Double, beforeOrdinal: Double, promise: Promise) = runQuery(promise) {
+        page(Filter(query, source, favorites, start.toLong(), end.toLong(),
+            before.toLong(), beforeId.toLong(), beforeOrdinal.toLong()))
     }
 
-    override fun detail(id: Double, promise: Promise) = runQuery(promise) { detail(id.toLong()) }
+    override fun detail(id: Double, ordinal: Double, promise: Promise) = runQuery(promise) {
+        detail(id.toLong(), ordinal.toLong())
+    }
     override fun star(id: Double, favorite: Boolean, promise: Promise) =
         runQuery(promise) {
             star(id.toLong(), favorite)

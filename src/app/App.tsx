@@ -9,7 +9,7 @@ import {
   StyleSheet,
   useColorScheme,
 } from 'react-native';
-import Native, { Status } from '../native/NativeArchive';
+import Native, { Entry, Status } from '../native/NativeArchive';
 import {
   Action,
   Busy,
@@ -96,7 +96,8 @@ function Root() {
   const [status, setStatus] = useState<Status>();
   const [failed, fail] = useState(false);
   const [tab, navigate] = useState<Tab>('archive');
-  const [id, open] = useState<number>();
+  const [entry, open] = useState<Entry>();
+  const id = entry?.id;
   const [revision, changed] = useReducer((n: number) => n + 1, 0);
   const [active, setActive] = useState(AppState.currentState === 'active');
   const theme = appearance(
@@ -206,8 +207,13 @@ function Root() {
             />
           </View>
         )}
-        {id !== undefined && (
-          <DetailView id={id} back={back} changed={changed} />
+        {entry && (
+          <DetailView
+            id={entry.id}
+            ordinal={entry.ordinal}
+            back={back}
+            changed={changed}
+          />
         )}
         {tab === 'apps' && <Apps sources={config.sources} refresh={refresh} />}
         {tab === 'stats' && (

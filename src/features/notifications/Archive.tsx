@@ -25,7 +25,7 @@ export function Archive({
 }: {
   status: Status;
   sources: Source[];
-  open: (id: number) => void;
+  open: (entry: Entry) => void;
   choose: () => void;
   revision: number;
 }) {
@@ -58,6 +58,7 @@ export function Archive({
           end,
           cursor?.posted ?? 0,
           cursor?.id ?? 0,
+          cursor?.ordinal ?? -1,
         );
         if (request.current !== id) return;
         setItems(prev => (cursor ? [...prev, ...page] : page));
@@ -152,7 +153,7 @@ export function Archive({
       )}
       <FlatList
         data={items}
-        keyExtractor={item => String(item.id)}
+        keyExtractor={item => `${item.id}/${item.ordinal}`}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.stack}
         refreshing={busy && items.length > 0}
@@ -193,6 +194,13 @@ export function Archive({
         renderItem={({ item, index }) => {
           const day = dayLabel(item.posted, locale, t),
             previous = items[index - 1];
+          const title =
+            item.ordinal < 0
+              ? item.title
+              : [
+                  ...new Set([item.conversation, item.sender].filter(Boolean)),
+                ].join(' · ') || item.title;
+          const body = item.ordinal < 0 ? item.body : item.messageBody;
           return (
             <View style={s.stack}>
               {(!previous || day !== dayLabel(previous.posted, locale, t)) && (
@@ -202,7 +210,7 @@ export function Archive({
               )}
               <Pressable
                 accessibilityRole="button"
-                onPress={() => open(item.id)}
+                onPress={() => open(item)}
                 style={({ pressed }) => pressed && s.faded}
               >
                 <Card style={s.row}>
@@ -227,11 +235,9 @@ export function Archive({
                         })}
                       </Label>
                     </View>
-                    {item.title && (
-                      <Label numberOfLines={1}>{item.title}</Label>
-                    )}
+                    {Boolean(title) && <Label numberOfLines={1}>{title}</Label>}
                     <Label muted numberOfLines={2}>
-                      {item.body || t.noContent}
+                      {body || t.noContent}
                     </Label>
                   </View>
                 </Card>

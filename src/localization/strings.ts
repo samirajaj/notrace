@@ -47,6 +47,11 @@ export const en = {
   category: 'Category',
   group: 'Group',
   messages: 'Messages',
+  messageScope:
+    'Copy saves this message. Favorites and deletion apply to the entire saved notification.',
+  latestPreview: 'Latest notification preview',
+  removeChat:
+    'Delete this notification, all its saved messages and picture, and its linked cloud copy at the next sync?',
   picture: 'Saved picture',
   copy: 'Copy text',
   copied: 'Copied',
@@ -67,7 +72,7 @@ export const en = {
   language: 'Language',
   retention: 'Keep notifications for',
   retentionHint:
-    'Older entries, including favorites, are removed based on their last update.',
+    'Messages expire from the time they were saved. Notifications expire from their last update. This includes favorites.',
   forever: 'Forever',
   days: 'days',
   clear: 'Clear archive',
@@ -135,6 +140,11 @@ export const ar: Strings = {
   category: 'الفئة',
   group: 'المجموعة',
   messages: 'الرسائل',
+  messageScope:
+    'النسخ يخصّ هذه الرسالة وحدها. المفضلة والحذف يشملان الإشعار بكل رسائله المحفوظة.',
+  latestPreview: 'آخر معاينة للإشعار',
+  removeChat:
+    'حذف الإشعار بكل رسائله المحفوظة وصورته وحذف نسخته السحابية المرتبطة عند المزامنة التالية؟',
   picture: 'الصورة المحفوظة',
   copy: 'نسخ النص',
   copied: 'تم النسخ',
@@ -153,7 +163,8 @@ export const ar: Strings = {
   light: 'فاتح',
   language: 'اللغة',
   retention: 'مدة الاحتفاظ بالإشعارات',
-  retentionHint: 'تُحذف الإشعارات الأقدم، بما فيها المفضلة، حسب وقت آخر تحديث.',
+  retentionHint:
+    'تُحتسب المدة من وقت حفظ الرسالة، ومن آخر تحديث للإشعار. يشمل الحذف المفضلة.',
   forever: 'دائمًا',
   days: 'يومًا',
   clear: 'مسح الأرشيف',

@@ -11,15 +11,11 @@ class CloudQueueTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val helper = ArchiveSchema(context, "queue-test.db")
         try {
-            val db = helper.writableDatabase
-            db.execSQL("DROP TRIGGER cloud_created")
-            db.execSQL("DROP TRIGGER cloud_changed")
-            db.execSQL("DROP TRIGGER cloud_removed")
-            db.execSQL("DROP TABLE cloud_items")
-            db.execSQL("DROP TABLE cloud_link")
-            db.execSQL("INSERT INTO applications VALUES('demo','Demo',1)")
-            db.version = 2
-            helper.close()
+            context.openOrCreateDatabase("queue-test.db", 0, null).use { db ->
+                helper.onUpgrade(db, 0, 2)
+                db.execSQL("INSERT INTO applications VALUES('demo','Demo',1)")
+                db.version = 2
+            }
             val store = ArchiveStore(context, helper)
             val item = Snapshot("demo", "local-key", 1, 100, body = "مرحبا")
             store.save(item)

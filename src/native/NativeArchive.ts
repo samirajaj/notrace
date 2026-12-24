@@ -18,6 +18,10 @@ export type Config = {
 };
 export type Entry = {
   id: number;
+  ordinal: number;
+  conversation: string | null;
+  sender: string | null;
+  messageBody: string | null;
   packageName: string;
   label: string;
   posted: number;
@@ -25,7 +29,12 @@ export type Entry = {
   title: string | null;
   body: string | null;
 };
-export type Chat = { sender: string | null; body: string | null; sent: number };
+export type Chat = {
+  sender: string | null;
+  body: string | null;
+  sent: number;
+  captured: number;
+};
 export type Detail = {
   id: number;
   packageName: string;
@@ -73,8 +82,9 @@ export interface Spec extends TurboModule {
     end: number,
     before: number,
     beforeId: number,
+    beforeOrdinal: number,
   ): Promise<Entry[]>;
-  detail(id: number): Promise<Detail>;
+  detail(id: number, ordinal: number): Promise<Detail>;
   star(id: number, favorite: boolean): Promise<boolean>;
   remove(id: number): Promise<boolean>;
   clear(): Promise<boolean>;

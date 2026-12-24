@@ -6,12 +6,12 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 internal class ArchiveSchema(context: Context, name: String = "archive.db") :
-    SQLiteOpenHelper(context, name, null, 3) {
+    SQLiteOpenHelper(context, name, null, 4) {
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
     }
 
-    override fun onCreate(db: SQLiteDatabase) = onUpgrade(db, 0, 3)
+    override fun onCreate(db: SQLiteDatabase) = onUpgrade(db, 0, 4)
 
     // SQLiteOpenHelper runs the complete upgrade in one transaction.
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -46,5 +46,6 @@ internal class ArchiveSchema(context: Context, name: String = "archive.db") :
                 filename TEXT UNIQUE NOT NULL, bytes INTEGER NOT NULL)""")
         }
         if (oldVersion < 3 && newVersion >= 3) installCloudSchema(db)
+        if (oldVersion < 4 && newVersion >= 4) installMessageHistory(db)
     }
 }
