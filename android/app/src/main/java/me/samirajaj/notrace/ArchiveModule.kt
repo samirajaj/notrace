@@ -88,6 +88,7 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         cleanup()
         val prefs = preferences()
         mapOf(
+            "autoRead" to (prefs["autoRead"] == "yes"),
             "appLock" to ScreenLock.enabled(context),
             "expireCodes" to (prefs["expireCodes"] == "yes"),
             "categories" to (prefs["categories"] != "no"),
@@ -183,8 +184,21 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
     override fun saveMessage(id: Double, ordinal: Double, saved: Boolean, promise: Promise) =
         runQuery(promise) { collections.favorite(ItemKey(id.toLong(),ordinal.toLong()),saved) }
 
-    override fun threads(source: String, query: String, offset: Double, promise: Promise) =
-        runQuery(promise) { threads(source, query, offset.toInt()) }
+    override fun threads(source: String, query: String, offset: Double, filter: String, promise: Promise) =
+        runQuery(promise) { threads(source, query, offset.toInt(), filter) }
+
+    override fun thumbnail(key: String, promise: Promise) = runQuery(promise) { thumbnailUri(key) }
+
+    override fun readThread(pkg: String, thread: String, promise: Promise) = runQuery(promise) {
+        readThread(pkg, thread)
+    }
+
+    override fun mark(items: ReadableArray, read: Boolean, promise: Promise) = runQuery(promise) {
+        mark((0 until items.size()).map { i ->
+            val item = requireNotNull(items.getMap(i))
+            ItemKey(item.getDouble("id").toLong(), item.getDouble("ordinal").toLong())
+        }, read)
+    }
 
     override fun threadOption(pkg: String, thread: String, field: String, value: Boolean, promise: Promise) =
         runQuery(promise) { threadOption(pkg, thread, field, value) }

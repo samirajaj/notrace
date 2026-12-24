@@ -14,6 +14,7 @@ export type Status = {
   revision: number;
 };
 export type Config = {
+  autoRead?: boolean;
   theme: string;
   categories?: boolean;
   expireCodes?: boolean;
@@ -28,6 +29,15 @@ export type Config = {
   sources: Source[];
 };
 export type Thread = {
+  appIcon?: string | null;
+  largeIcon?: string | null;
+  smallIcon?: string | null;
+  isGroup?: number;
+  unread?: number;
+  portrait?: string | null;
+  sender?: string | null;
+  alert?: number;
+  firstUnread?: number | null;
   kind: string;
   packageName: string;
   thread: string;
@@ -50,6 +60,13 @@ export type Options = {
   score: number;
 };
 export type Entry = {
+  appIcon?: string | null;
+  largeIcon?: string | null;
+  smallIcon?: string | null;
+  isGroup?: number;
+  unread?: number;
+  portrait?: string | null;
+  mime?: string | null;
   kind?: string;
   score?: number;
   matches?: number;
@@ -66,6 +83,9 @@ export type Entry = {
   body: string | null;
 };
 export type Chat = {
+  unread: number;
+  portrait?: string | null;
+  mime?: string | null;
   starred: number;
   sender: string | null;
   body: string | null;
@@ -73,6 +93,13 @@ export type Chat = {
   captured: number;
 };
 export type Detail = {
+  appIcon?: string | null;
+  largeIcon?: string | null;
+  smallIcon?: string | null;
+  isGroup?: number;
+  unread?: number;
+  portrait?: string | null;
+  metadata?: string | null;
   id: number;
   packageName: string;
   label: string;
@@ -99,7 +126,22 @@ export type Detail = {
 export type Counts = {
   total: number;
   bytes: number;
-  apps: { packageName: string; label: string; total: number }[];
+  threads: number;
+  messages: number;
+  unread: number;
+  pictures: number;
+  icons: number;
+  iconBytes: number;
+  databaseBytes: number;
+  pictureBytes: number;
+  freeBytes: number;
+  apps: {
+    packageName: string;
+    label: string;
+    total: number;
+    appIcon?: string | null;
+    unread: number;
+  }[];
   days: { day: string; total: number }[];
 };
 
@@ -134,7 +176,15 @@ export interface Spec extends TurboModule {
     beforeOrdinal: number,
     options: Options,
   ): Promise<Entry[]>;
-  threads(source: string, query: string, offset: number): Promise<Thread[]>;
+  threads(
+    source: string,
+    query: string,
+    offset: number,
+    filter: string,
+  ): Promise<Thread[]>;
+  thumbnail(key: string): Promise<string>;
+  mark(items: ItemKey[], read: boolean): Promise<boolean>;
+  readThread(pkg: string, thread: string): Promise<boolean>;
   threadOption(
     pkg: string,
     thread: string,

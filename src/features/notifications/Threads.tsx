@@ -40,7 +40,7 @@ export function Threads({
     fail(false);
     const timer = setTimeout(
       () => {
-        Native.threads(source, query, offset)
+        Native.threads(source, query, offset, 'chats')
           .then(page => {
             if (!live) return;
             setItems(prev =>
