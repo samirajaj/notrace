@@ -1,20 +1,31 @@
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
-import { transaction } from './database.ts';
+import { fold, transaction } from './database.ts';
 import { type Data, integer, RequestError, text } from './input.ts';
 import { removeEntry } from './sync.ts';
 
 export function browse(db: DatabaseSync, data: Data) {
   const filters = ['1'];
   const args: SQLInputValue[] = [];
-  const query = text(data.query ?? '', 128).trim();
+  const query = fold(text(data.query ?? '', 128));
+  const oldest = data.sort === 'oldest';
+  const ranked = data.sort === 'relevant' && Boolean(query);
   if (query) {
-    const literal = '%' + query.replace(/[!%_]/g, '!$&') + '%';
     const fields = ['title', 'body', 'expanded', 'label', 'package'];
     filters.push(
-      '(' + fields.map(f => f + " LIKE ? ESCAPE '!'").join(' OR ') + ')',
+      '(' +
+        fields.map(field => 'instr(fold(' + field + '),?)>0').join(' OR ') +
+        ')',
     );
-    args.push(...fields.map(() => literal));
+    args.push(...fields.map(() => query));
   }
+  if (data.content === 'links')
+    filters.push(
+      "(body LIKE '%http://%' OR body LIKE '%https://%' OR expanded LIKE '%http://%' OR expanded LIKE '%https://%')",
+    );
+  if (data.content === 'numbers')
+    filters.push(
+      "(fold(body) GLOB '*[0-9]*' OR fold(expanded) GLOB '*[0-9]*')",
+    );
   if (data.source) {
     filters.push('package=?');
     args.push(text(data.source, 255));
@@ -24,16 +35,34 @@ export function browse(db: DatabaseSync, data: Data) {
     filters.push('posted>=? AND posted<?');
     args.push(integer(data.start), integer(data.end));
   }
+  const matches = db
+    .prepare(
+      'SELECT count(*) AS total FROM entries WHERE ' + filters.join(' AND '),
+    )
+    .get(...args)?.total;
+  const direction = oldest ? 'ASC' : 'DESC';
+  const score = ranked
+    ? 'CASE WHEN instr(fold(body),?)=1 THEN 2 WHEN instr(fold(body),?)>0 THEN 1 ELSE 0 END'
+    : '0';
+  if (ranked) args.unshift(query, query);
+  let cursor = '';
   if (data.before) {
-    filters.push('(posted,id)<(?,?)');
+    cursor = ranked
+      ? 'WHERE (score,posted,id)<(?,?,?)'
+      : oldest
+      ? 'WHERE (posted,id)>(?,?)'
+      : 'WHERE (posted,id)<(?,?)';
+    if (ranked) args.push(integer(data.beforeScore));
     args.push(integer(data.before), integer(data.beforeId, 1));
   }
   const entries = db
     .prepare(
       `
-    SELECT id,posted,label,package,title,substr(body,1,320) AS body,favorite
-    FROM entries WHERE ${filters.join(' AND ')}
-    ORDER BY posted DESC,id DESC LIMIT 31
+    SELECT * FROM (SELECT id,posted,label,package,title,substr(body,1,320) AS body,
+                  favorite,${score} AS score FROM entries WHERE ${filters.join(
+        ' AND ',
+      )})
+    ${cursor} ORDER BY score DESC,posted ${direction},id ${direction} LIMIT 31
   `,
     )
     .all(...args);
@@ -55,6 +84,7 @@ export function browse(db: DatabaseSync, data: Data) {
   return {
     entries: entries.slice(0, 30),
     more: entries.length > 30,
+    matches,
     sources,
     counts,
   };

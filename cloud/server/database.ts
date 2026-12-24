@@ -1,7 +1,20 @@
 import { DatabaseSync } from 'node:sqlite';
 
+export function fold(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[ـً-ٰٟ]/gu, '')
+    .replace(/[أإآٱ]/gu, 'ا')
+    .replace(/[٠-٩۰-۹]/gu, c => String(c.charCodeAt(0) % 16))
+    .trim()
+    .replace(/\s+/gu, ' ');
+}
+
 export function openArchive(file: string) {
   const db = new DatabaseSync(file);
+  db.function('fold', { deterministic: true }, value =>
+    fold(String(value ?? '')),
+  );
   db.exec(
     'PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;',
   );

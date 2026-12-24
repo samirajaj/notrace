@@ -69,9 +69,29 @@
             id="search"
             data-label="search"
           />
-          <input type="date" id="day" data-label="day" />
+          <select id="sort" data-label="sort">
+            <option value="newest" data-t="newest"></option>
+            <option value="oldest" data-t="oldest"></option>
+            <option value="relevant" data-t="relevant"></option>
+          </select>
+          <select id="kind" data-label="kind">
+            <option value="" data-t="kind"></option>
+            <option value="links" data-t="links"></option>
+            <option value="numbers" data-t="numbers"></option>
+          </select>
+          <div class="range">
+            <label
+              ><span data-t="from"></span
+              ><input type="date" id="day" data-label="day"
+            /></label>
+            <label
+              ><span data-t="through"></span
+              ><input type="date" id="through" data-label="through"
+            /></label>
+          </div>
           <button id="clear" data-t="clear" hidden></button>
         </div>
+        <small id="matches" role="status"></small>
         <div id="results" aria-live="polite"></div>
         <button id="more" data-t="more" hidden></button>
       </section>

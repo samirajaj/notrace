@@ -96,3 +96,36 @@ header,
 #results h3 {
   margin: 26px 0 12px;
 }
+.filters select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  max-width: 100%;
+}
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.range label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.range input {
+  width: 168px;
+}
+mark {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 700;
+  border-radius: 4px;
+}

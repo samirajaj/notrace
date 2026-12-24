@@ -1,3 +1,4 @@
+import { emphasize, sensitive } from './highlight.js';
 import { el, t, lang } from './locale.js';
 import { node, button, dialog, api } from './ui.js';
 
@@ -15,6 +16,7 @@ async function change(entry, action, refresh) {
 function previewText(tag, text, style) {
   const item = node(tag, text, style);
   item.dir = 'auto';
+  emphasize(item, el('search').value);
   return item;
 }
 
@@ -42,11 +44,15 @@ function card(entry, refresh) {
   const item = node('article', undefined, 'entry');
   const preview = button('', () => detail(entry.id, refresh), 'preview');
   const label = entry.label || entry.package;
+  const hidden = sensitive(entry);
   const summary = node('span', undefined, 'summary');
   summary.append(
     previewText('small', label),
-    previewText('b', entry.title),
-    previewText('span', entry.body || (!entry.title ? t('missing') : '')),
+    previewText('b', hidden ? t('reveal') : entry.title),
+    previewText(
+      'span',
+      hidden ? '' : entry.body || (!entry.title ? t('missing') : ''),
+    ),
   );
   const time = new Date(entry.posted).toLocaleTimeString(lang, {
     hour: '2-digit',

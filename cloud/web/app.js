@@ -13,7 +13,9 @@ const link = () => phones(refresh);
 async function load(next) {
   const serial = ++request;
   const last = next && entries.at(-1);
-  const cursor = last ? { before: last.posted, beforeId: last.id } : {};
+  const cursor = last
+    ? { before: last.posted, beforeId: last.id, beforeScore: last.score }
+    : {};
   const data = await api('list', { ...filters(), ...cursor });
   if (serial !== request) return;
   entries = next ? entries.concat(data.entries) : data.entries;
@@ -33,7 +35,14 @@ function lock() {
   el('login').reset();
   el('workspace').hidden = true;
   el('welcome').hidden = false;
-  for (const id of ['sources', 'results', 'heading', 'content', 'title'])
+  for (const id of [
+    'sources',
+    'results',
+    'heading',
+    'matches',
+    'content',
+    'title',
+  ])
     el(id).replaceChildren();
   for (const id of ['all', 'stars']) el(id).querySelector('b').textContent = '';
 }

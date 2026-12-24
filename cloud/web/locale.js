@@ -1,4 +1,5 @@
 const words = {
+  reveal: ['Open to reveal preview', 'افتح لعرض المعاينة'],
   welcome: [
     'Sign in to your private notification archive.',
     'سجّل الدخول إلى أرشيف إشعاراتك الخاص.',
@@ -18,6 +19,16 @@ const words = {
   refresh: ['Refresh', 'تحديث'],
   search: ['Search the archive', 'ابحث في الأرشيف'],
   day: ['Filter by date', 'تصفية حسب التاريخ'],
+  from: ['From', 'من تاريخ'],
+  through: ['Through', 'إلى تاريخ'],
+  sort: ['Sort by', 'ترتيب حسب'],
+  newest: ['Newest', 'الأحدث'],
+  oldest: ['Oldest', 'الأقدم'],
+  relevant: ['Best match', 'الأكثر تطابقًا'],
+  kind: ['All content', 'كل المحتوى'],
+  links: ['Links', 'الروابط'],
+  numbers: ['Numbers', 'الأرقام'],
+  results: ['Results', 'النتائج'],
   clear: ['Reset', 'إعادة ضبط'],
   more: ['Load more', 'عرض المزيد'],
   close: ['Close', 'إغلاق'],

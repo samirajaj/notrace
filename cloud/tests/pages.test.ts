@@ -44,3 +44,45 @@ test('equal timestamps page without gaps and filters use a half-open day', t => 
     0,
   );
 });
+test('dashboard matches Arabic variants and retains a stable cursor in both orders', t => {
+  const db = openArchive(':memory:');
+  t.after(() => db.close());
+  db.exec("INSERT INTO devices(token,paired) VALUES ('sample',0)");
+  for (let i = 1; i <= 35; i++) {
+    synchronize(db, 1, {
+      ack: 0,
+      entries: [
+        {
+          remote: i.toString(16).padStart(32, '0'),
+          revision: 1,
+          posted: 1000,
+          label: 'Inbox',
+          package: 'demo',
+          title: 'أَحْمـد',
+          body: (i <= 32 ? '' : 'note ') + 'غَدًا ١٢٣',
+          expanded: '',
+          favorite: false,
+        },
+      ],
+    });
+  }
+  for (const sort of ['oldest', 'relevant']) {
+    const filters = { query: 'غدا 123', content: 'numbers', sort };
+    const page = browse(db, filters);
+    assert.equal(page.matches, 35);
+    const last = page.entries.at(-1)!;
+    const more = browse(db, {
+      ...filters,
+      before: last.posted,
+      beforeId: last.id,
+      beforeScore: last.score,
+    });
+    assert.equal(more.entries.length, 5);
+    assert.equal(
+      new Set([...page.entries, ...more.entries].map(item => item.id)).size,
+      35,
+    );
+  }
+  assert.equal(browse(db, { query: 'احمد' }).matches, 35);
+  assert.equal(browse(db, { content: 'links' }).matches, 0);
+});
