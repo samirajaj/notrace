@@ -6,7 +6,7 @@ From android run `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleD
 
 ## Dashboard checks and packaging
 
-Run `docker build --target tests -f cloud/Dockerfile .` to test the server in the pinned runtime image. Root `npm run check` includes the cloud TypeScript check, formatting and Node tests. Run `node scripts/package-dashboard.mjs` at the root to build a deployment ZIP in `dist` from the current Git commit. The package contains the runtime source, two icons, branding and Compose configuration. Extract into a new directory and follow the [dashboard setup](../README.md#private-dashboard). On upgrades preserve the Compose project and named volumes. Keep backups outside the repository.
+Run `docker build --target tests -f cloud/Dockerfile .` to test the server in the pinned runtime image. Root `npm run check` includes the cloud TypeScript check, formatting and Node tests. Run `node scripts/package-dashboard.mjs` at the root to build a deployment ZIP in `dist` from the current Git commit. The package contains the runtime source, the icons referenced by the dashboard, branding and Compose configuration. Extract into a new directory and follow the [dashboard setup](../README.md#private-dashboard). On upgrades preserve the Compose project and named volumes. Keep backups outside the repository.
 
 ## Windows paths and variants
 
@@ -17,5 +17,7 @@ Run `./gradlew :app:assemblePreview` for a standalone, development-signed applic
 ## Integration checks
 
 Use an isolated Android emulator containing no personal data. Build `:fixture:assembleDebug` and install the resulting Demo Inbox APK. Enable its notification permission in Android settings. Launch it before selecting it in Notrace and verify that the archive stays empty. Then select it, return home and launch it again. Four synthetic child records should appear. Repeating the launch updates the active keys. Open a record and verify that the original notifications remain active. Test favorites and search, revoke access, repeat the posts and check that the archive stays unchanged. The fixture is a separate package, excluded from distribution.
+
+Launch the fixture with `--ez history true` to deliver 50 messages in three overlapping updates. On API 28 and later, use `--ez inbox true` for two direct conversations and a group with synthetic sender portraits. Verify that opening a thread leaves the unread count unchanged by default. Include history and icons only when pairing with an isolated test dashboard. Check that unlinking removes hosted rows and thumbnails without deleting the local archive.
 
 If Gradle has cached missing lint artifacts, check Google's Maven repository and use a fresh cache or `--refresh-dependencies`. During validation the default endpoint cached misses for 32.2.1. An untracked Gradle init script sourced the affected lint, IntelliJ, UAST and play-sdk-proto groups directly from Google's alternate official Maven URL `https://dl.google.com/android/maven2/`. No versions, artifact contents or lint checks were changed.

@@ -10,7 +10,7 @@
 | 5 | Onboarding, monitored apps, archive, details, settings and statistics | Implemented |
 | 6 | Privacy, retention, performance and accessibility | Release permissions checked. Large-history profiling and TalkBack review pending |
 | 7 | Synthetic tests, Android build and lifecycle verification | Emulator verified. Physical device and wider API matrix pending |
-| 8 | Signing controls, APK, hashes, release notes | Production APK signed and tested on API 35. Cross-version production upgrade testing starts with the next release. |
+| 8 | Signing controls, APK, hashes, release notes | Signed update from v0.2.0 to v0.3.0 verified on an API 35 emulator with a synthetic archive. |
 | 9 | Optional dashboard, SQLite volume and Android sync | Container and emulator verified locally. Hosted DNS and public HTTPS pending. |
 
-Before a stable release, check API 27 and 37, vendor background policies, large text, TalkBack, image fidelity, real reboot and long-running workloads. Test updates with the permanent signing key on a clean device. Review export, UI locking and at-rest encryption separately. Keep publication gated on owner approval.
+Further device coverage includes API 27 and 37, vendor background policies, TalkBack, image fidelity, real reboot and long-running workloads. Check signed updates on physical devices. Review export and additional at-rest encryption separately. Keep publication gated on owner approval.
