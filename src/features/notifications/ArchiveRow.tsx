@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import { AppIcon, Card, Label, s, useTheme } from '../../components/ui';
 import { Entry } from '../../native/NativeArchive';
+import { Highlight } from './Highlight';
 import { dayLabel } from './dates';
 
 const styles = StyleSheet.create({
@@ -12,11 +13,13 @@ const styles = StyleSheet.create({
 });
 export function ArchiveRow({
   item,
+  query,
   previous,
   bubble,
   open,
 }: {
   item: Entry;
+  query: string;
   previous?: Entry;
   bubble?: boolean;
   open: (entry: Entry) => void;
@@ -49,10 +52,12 @@ export function ArchiveRow({
           <Card style={styles.bubble}>
             {item.sender && (
               <Label style={[s.caption, s.bold, { color: colors.primary }]}>
-                {item.sender}
+                <Highlight text={item.sender} query={query} />
               </Label>
             )}
-            <Label>{body || t.noContent}</Label>
+            <Label>
+              <Highlight text={body || t.noContent} query={query} />
+            </Label>
             <Label style={s.caption} muted>
               {new Date(item.posted).toLocaleTimeString(locale, {
                 hour: '2-digit',
@@ -66,7 +71,7 @@ export function ArchiveRow({
             <View style={[s.fill, styles.text]}>
               <View style={s.row}>
                 <Label numberOfLines={1} style={[s.bold, s.fill]}>
-                  {title || item.label}
+                  <Highlight text={title || item.label} query={query} />
                 </Label>
                 {Boolean(item.favorite) && (
                   <Label
@@ -84,7 +89,7 @@ export function ArchiveRow({
                 </Label>
               </View>
               <Label muted numberOfLines={2}>
-                {body || t.noContent}
+                <Highlight text={body || t.noContent} query={query} />
               </Label>
               {Boolean(title) && (
                 <Label

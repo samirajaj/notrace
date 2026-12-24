@@ -27,8 +27,16 @@ export type Thread = {
   pinned: number;
   excluded: number;
 };
-export type Options = { thread: string };
+export type Options = {
+  thread: string;
+  sender: string;
+  content: string;
+  sort: string;
+  score: number;
+};
 export type Entry = {
+  score?: number;
+  matches?: number;
   id: number;
   ordinal: number;
   conversation: string | null;

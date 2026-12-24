@@ -33,6 +33,10 @@ internal data class Filter(
     val beforeId: Long = 0,
     val beforeOrdinal: Long = -1,
     val thread: String = "",
+    val sender: String = "",
+    val content: String = "",
+    val sort: String = "",
+    val score: Long = 0,
 )
 
 internal fun CharSequence?.bounded(limit: Int = 4096): String? {

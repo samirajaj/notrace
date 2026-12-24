@@ -4,6 +4,7 @@ import { ToastAndroid } from 'react-native';
 import { Action } from '../src/components/ui';
 import { DetailView } from '../src/features/notifications/Detail';
 import { useArchivePages } from '../src/features/notifications/useArchivePages';
+import { matchRange } from '../src/features/notifications/Highlight';
 import Native, { Entry } from '../src/native/NativeArchive';
 
 jest.mock('../src/native/NativeArchive', () => ({
@@ -34,6 +35,13 @@ function mockSample(ordinal: number): Entry {
   };
 }
 
+test('Arabic search maps highlighted offsets back to the original text', () => {
+  const text = '📚 أَحْمـد  ۱۲٣';
+  const match = matchRange(text, 'احمد 123')!;
+  expect(text.slice(...match)).toBe('أَحْمـد  ۱۲٣');
+  expect(matchRange('other', 'أحمد')).toBeUndefined();
+});
+
 let state: ReturnType<typeof useArchivePages>;
 function Reader({
   incoming = 0,
@@ -58,7 +66,7 @@ beforeEach(() => {
   page.mockReset();
 });
 afterEach(() => {
-  act(() => app.unmount());
+  act(() => app?.unmount());
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
@@ -88,6 +96,10 @@ test('incoming events preserve older pages and a pending request, including time
   });
   expect(page).toHaveBeenLastCalledWith('', '', false, 0, 0, 100, 8, 2, {
     thread: '',
+    sender: '',
+    content: '',
+    sort: 'newest',
+    score: 0,
   });
   await act(async () => app.update(<Reader incoming={1} />));
   await act(async () => resolve([mockSample(1), mockSample(0)]));

@@ -19,13 +19,13 @@ internal fun installThreads(db: SQLiteDatabase) {
 }
 
 internal fun SQLiteDatabase.threads(source: String, query: String, offset: Int): List<Row> {
-    val term = query.trim().take(128)
+    val term = fold(query.take(128))
     return rows("""WITH grouped AS (
         SELECT n.packageName,n.thread,count(*) AS total,max(m.sent) AS lastTime
         FROM notifications n JOIN messages m ON m.parent=n.id
-        WHERE (?='' OR n.packageName=?) AND (?='' OR
-            instr(lower(coalesce(n.conversation,'')||' '||coalesce(m.sender,'')||' '||coalesce(n.title,'')),lower(?))>0)
-        GROUP BY n.packageName,n.thread)
+        WHERE (?='' OR n.packageName=?)
+        GROUP BY n.packageName,n.thread
+        HAVING ?='' OR max(instr(n.author,?))>0 OR max(instr(m.author,?))>0)
         SELECT g.packageName,g.thread,g.total,g.lastTime,a.label,
             coalesce(n.conversation,m.sender,n.title,a.label) AS name,
             substr(m.body,1,160) AS preview,coalesce(o.pinned,0) AS pinned,coalesce(o.excluded,0) AS excluded
@@ -36,7 +36,7 @@ internal fun SQLiteDatabase.threads(source: String, query: String, offset: Int):
         JOIN notifications n ON n.id=m.parent
         LEFT JOIN thread_options o ON o.packageName=g.packageName AND o.thread=g.thread
         ORDER BY pinned DESC,g.lastTime DESC,g.packageName,g.thread LIMIT 40 OFFSET ?""",
-        source,source,term,term,offset.coerceAtLeast(0).toString())
+        source,source,term,term,term,offset.coerceAtLeast(0).toString())
 }
 
 internal fun SQLiteDatabase.threadOption(pkg: String, thread: String, field: String, value: Boolean) {

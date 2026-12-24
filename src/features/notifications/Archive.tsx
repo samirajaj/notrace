@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { View, FlatList, ScrollView } from 'react-native';
+import { View, FlatList } from 'react-native';
 import {
   Action,
   Busy,
@@ -14,7 +14,7 @@ import { Sources } from './Sources';
 import { Entry, Source, Status, Thread } from '../../native/NativeArchive';
 import { Access } from '../permissions/Access';
 import { ArchiveRow } from './ArchiveRow';
-import { ranges, Range } from './dates';
+import { initial, SearchFilters } from './SearchFilters';
 import { useArchivePages } from './useArchivePages';
 
 export function Archive({
@@ -37,8 +37,8 @@ export function Archive({
   const { t } = useTheme();
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('');
-  const [favorites, star] = useState(mode === 'saved');
-  const [range, setRange] = useState<Range>('anytime');
+  const [options, edit] = useState(initial);
+  const favorites = mode === 'saved' || options.favorites;
   const [filters, expand] = useState(false);
   const list = useRef<FlatList<Entry>>(null);
   const { items, busy, more, error, browsing, pending, refresh, retry, older } =
@@ -46,8 +46,8 @@ export function Archive({
       {
         query,
         source: thread?.packageName ?? source,
+        ...options,
         favorites,
-        range,
         thread: thread?.thread,
       },
       revision,
@@ -59,13 +59,18 @@ export function Archive({
     refresh();
   }
   const filtered = Boolean(
-    query || source || (mode !== 'saved' && favorites) || range !== 'anytime',
+    query ||
+      source ||
+      options.favorites ||
+      options.range !== 'anytime' ||
+      options.sender ||
+      options.content ||
+      options.sort !== 'newest',
   );
   const reset = () => {
     setQuery('');
     setSource('');
-    star(mode === 'saved');
-    setRange('anytime');
+    edit(initial);
   };
   return (
     <View style={[s.fill, s.inset]}>
@@ -78,35 +83,28 @@ export function Archive({
             kind="icon"
             icon="filter"
             label={t.filter}
-            selected={filters || range !== 'anytime' || favorites}
+            selected={filters || filtered}
             onPress={() => expand(!filters)}
           />
         </View>
       )}
       {filters && (
-        <View>
-          <ScrollView
-            horizontal
-            contentContainerStyle={s.row}
-            showsHorizontalScrollIndicator={false}
-          >
-            {mode !== 'saved' && (
-              <Action
-                label={t.favorites}
-                selected={favorites}
-                onPress={() => star(!favorites)}
-              />
-            )}
-            {ranges.map(key => (
-              <Action
-                key={key}
-                label={t[key]}
-                selected={range === key}
-                onPress={() => setRange(key)}
-              />
-            ))}
-            <Action label={t.reset} onPress={reset} />
-          </ScrollView>
+        <SearchFilters
+          value={options}
+          commit={edit}
+          close={() => expand(false)}
+          saved={mode === 'saved'}
+          chat={!!thread}
+        />
+      )}
+      {mode !== 'home' && (filtered || items.length > 0) && (
+        <View style={s.row}>
+          <Label muted style={[s.fill, s.caption]}>
+            {busy
+              ? t.loading
+              : t.results + ' · ' + (items[0]?.matches ?? 0).toLocaleString()}
+          </Label>
+          {filtered && <Action label={t.reset} kind="plain" onPress={reset} />}
         </View>
       )}
       {!thread && (
@@ -170,6 +168,7 @@ export function Archive({
         renderItem={({ item, index }) => {
           return (
             <ArchiveRow
+              query={query}
               bubble={Boolean(thread)}
               item={item}
               previous={items[thread ? index + 1 : index - 1]}

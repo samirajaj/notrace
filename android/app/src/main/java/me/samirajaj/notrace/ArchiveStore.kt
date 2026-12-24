@@ -42,6 +42,7 @@ internal class ArchiveStore(
     fun monitor(pkg: String, label: String, enabled: Boolean) = transaction {
         val values = ContentValues().apply {
             put("label", label)
+            put("terms", terms(label,pkg))
             put("enabled", enabled)
         }
         if (db.update("applications", values, "packageName=?", arrayOf(pkg)) == 0) {
@@ -111,6 +112,8 @@ internal class ArchiveStore(
                     put("notificationId", n.notificationId)
                     put("tag", n.tag)
                     put("title", n.title)
+                    put("author", terms(n.title,n.conversation))
+                    put("terms", terms(n.body,n.expanded,n.summary,n.subtext))
                     put("body", n.body)
                     put("expanded", n.expanded)
                     put("subtext", n.subtext)
@@ -168,7 +171,7 @@ internal class ArchiveStore(
         val messages = if (ordinal < 0) emptyList() else query(
             "SELECT sender,body,sent,captured FROM messages WHERE parent=? AND ordinal=?", key, ordinal.toString()
         ).also { check(it.size == 1) }
-        return row.minus(listOf("filename", "fingerprint", "active")) + mapOf(
+        return row.minus(listOf("filename", "fingerprint", "active", "terms", "author", "thread")) + mapOf(
             "messages" to messages,
             "picture" to picture?.toURI()?.toString(),
         )

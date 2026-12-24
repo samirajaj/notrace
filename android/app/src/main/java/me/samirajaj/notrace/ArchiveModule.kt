@@ -141,7 +141,12 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         before: Double, beforeId: Double, beforeOrdinal: Double,
         options: ReadableMap, promise: Promise) = runQuery(promise) {
         page(Filter(query, source, favorites, start.toLong(), end.toLong(),
-            before.toLong(), beforeId.toLong(), beforeOrdinal.toLong(), options.getString("thread").orEmpty()))
+            before.toLong(), beforeId.toLong(), beforeOrdinal.toLong(),
+            thread = options.getString("thread").orEmpty(),
+            sender = options.getString("sender").orEmpty(),
+            content = options.getString("content").orEmpty(),
+            sort = options.getString("sort").orEmpty(),
+            score = options.getDouble("score").toLong()))
     }
 
     override fun threads(source: String, query: String, offset: Double, promise: Promise) =

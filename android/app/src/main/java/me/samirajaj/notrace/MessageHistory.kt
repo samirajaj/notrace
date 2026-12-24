@@ -25,8 +25,9 @@ internal fun SQLiteDatabase.appendMessages(id: Long, snapshot: Snapshot, now: Lo
         it.simpleQueryForLong()
     }
     fun insert(message: Message) {
-        execSQL("""INSERT INTO messages(parent,ordinal,sender,body,sent,captured)
-            VALUES(?,?,?,?,?,?)""", arrayOf<Any?>(id, ordinal++, message.sender, message.body, message.sent, now))
+        execSQL("""INSERT INTO messages(parent,ordinal,sender,body,sent,captured,author,terms)
+            VALUES(?,?,?,?,?,?,?,?)""", arrayOf<Any?>(id, ordinal++, message.sender, message.body,
+                message.sent, now, fold(message.sender), fold(message.body)))
     }
 
     if (snapshot.messages.isEmpty()) {
