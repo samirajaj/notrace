@@ -6,8 +6,10 @@ import Native, { Config } from '../../native/NativeArchive';
 export function Privacy({
   config,
   save,
+  refresh,
 }: {
   config: Config;
+  refresh: () => void;
   save: (key: string, value: string) => void;
 }) {
   const { t } = useTheme();
@@ -21,6 +23,20 @@ export function Privacy({
   return (
     <Card>
       <Label style={s.heading}>{t.privacyTitle}</Label>
+      <Action
+        label={config.appLock ? t.disableLock : t.enableLock}
+        selected={config.appLock}
+        onPress={() =>
+          task(async () => {
+            const ok = await Native.appLock(!config.appLock);
+            if (!ok) Alert.alert(t.privacyTitle, t.lockFailed);
+            refresh();
+          })
+        }
+      />
+      <Label muted style={s.caption}>
+        {t.lockHint}
+      </Label>
       <Action
         label={t.privateMode}
         selected={config.privateMode}

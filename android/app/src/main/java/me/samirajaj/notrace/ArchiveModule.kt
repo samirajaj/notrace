@@ -88,6 +88,7 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         cleanup()
         val prefs = preferences()
         mapOf(
+            "appLock" to ScreenLock.enabled(context),
             "expireCodes" to (prefs["expireCodes"] == "yes"),
             "categories" to (prefs["categories"] != "no"),
             "privateMode" to (prefs["private"] == "yes"),
@@ -157,6 +158,11 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
             sort = options.getString("sort").orEmpty(),
             folder = options.getDouble("folder").toLong(),
             score = options.getDouble("score").toLong()))
+    }
+
+    override fun appLock(enable: Boolean, promise: Promise) {
+        val activity = context.currentActivity as? MainActivity ?: return promise.resolve(false)
+        activity.runOnUiThread { activity.screenLock.change(enable) { ok -> promise.resolve(ok) } }
     }
 
     override fun resetExclusions(promise: Promise) = runQuery(promise) { resetExclusions() }

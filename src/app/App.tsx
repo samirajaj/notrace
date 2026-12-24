@@ -260,7 +260,7 @@ function Root() {
           rtl ? s.rtl : s.ltr,
         ]}
       >
-        {show()}
+        {config?.appLock && !active ? null : show()}
       </SafeAreaView>
     </Theme.Provider>
   );

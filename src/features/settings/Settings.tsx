@@ -47,7 +47,7 @@ export function Settings({
         <Action label={t.monitoring} icon="apps" onPress={choose} />
         <Action label={t.stats} icon="stats" onPress={activity} />
       </Card>
-      <Privacy config={config} save={save} />
+      <Privacy config={config} refresh={refresh} save={save} />
       <CloudSettings />
       <Card>
         <Label style={s.heading}>{t.theme}</Label>

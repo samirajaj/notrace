@@ -17,6 +17,7 @@ export type Config = {
   theme: string;
   categories?: boolean;
   expireCodes?: boolean;
+  appLock?: boolean;
   privateMode?: boolean;
   density?: string;
   textSize?: string;
@@ -103,6 +104,7 @@ export type Counts = {
 };
 
 export interface Spec extends TurboModule {
+  appLock(enable: boolean): Promise<boolean>;
   resetExclusions(): Promise<boolean>;
   folders(): Promise<Folder[]>;
   createFolder(name: string): Promise<number>;

@@ -1,5 +1,11 @@
 export const en = {
   archive: 'Archive',
+  enableLock: 'Enable app lock',
+  disableLock: 'Disable app lock',
+  lockFailed:
+    'Authentication was not completed. Check your device screen lock and try again.',
+  lockHint:
+    'Use device authentication when returning to Notrace. Notification capture continues while locked.',
   privacyTitle: 'Privacy & storage',
   expireCodes: 'Expire codes after 15 minutes',
   expireHint:
@@ -161,6 +167,11 @@ export const en = {
 export type Strings = typeof en;
 export const ar: Strings = {
   archive: 'الأرشيف',
+  enableLock: 'تفعيل قفل التطبيق',
+  disableLock: 'إيقاف قفل التطبيق',
+  lockFailed: 'لم يكتمل التحقق. تأكد من تفعيل قفل شاشة الجهاز ثم حاول مجددًا.',
+  lockHint:
+    'استخدم قفل الهاتف أو البصمة المدعومة عند العودة إلى التطبيق. يستمر حفظ الإشعارات أثناء القفل.',
   privacyTitle: 'الخصوصية والتخزين',
   expireCodes: 'حذف رموز التحقق بعد ١٥ دقيقة',
   expireHint:
