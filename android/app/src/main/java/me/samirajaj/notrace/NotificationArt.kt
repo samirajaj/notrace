@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
+import android.os.Build
 import android.util.Base64
 import androidx.core.graphics.drawable.IconCompat
 import java.io.ByteArrayOutputStream
@@ -36,13 +37,25 @@ internal fun safeBitmap(bitmap: Bitmap) =
     !bitmap.isRecycled && bitmap.width in 1..2048 && bitmap.height in 1..2048 &&
         bitmap.byteCount in 1..8_388_608
 
-// A notification can contain arbitrary URIs. Only use embedded pixels or the publisher's resources.
+// Never resolve a notification-supplied URI. System and publisher resources are local.
 internal class NotificationArt(private val context: Context?, private val pkg: String) {
     private val cache = mutableMapOf<IconCompat, Thumbnail?>()
 
-    fun read(icon: Icon?) = runCatching {
-        icon?.let { read(IconCompat.createFromIcon(it)) }
-    }.getOrNull()
+    private fun trusted(resourcePackage: String?) = resourcePackage == pkg || resourcePackage == "android"
+
+    fun read(icon: Icon?): Thumbnail? {
+        val owner = context ?: return null
+        // Framework icons cannot be inspected safely via the public API until Android 9.
+        if (icon == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+        return runCatching {
+            when (icon.type) {
+                Icon.TYPE_BITMAP, Icon.TYPE_ADAPTIVE_BITMAP -> Unit
+                Icon.TYPE_RESOURCE -> if (!trusted(icon.resPackage)) return null
+                else -> return null
+            }
+            thumbnail(icon.loadDrawable(owner))
+        }.getOrNull()
+    }
 
     fun read(icon: IconCompat?): Thumbnail? {
         val owner = context ?: return null
@@ -52,7 +65,7 @@ internal class NotificationArt(private val context: Context?, private val pkg: S
         val image = runCatching {
             when (icon.type) {
                 IconCompat.TYPE_BITMAP, IconCompat.TYPE_ADAPTIVE_BITMAP -> Unit
-                IconCompat.TYPE_RESOURCE -> if (icon.resPackage != pkg) return@runCatching null
+                IconCompat.TYPE_RESOURCE -> if (!trusted(icon.resPackage)) return@runCatching null
                 else -> return@runCatching null
             }
             thumbnail(icon.loadDrawable(owner))

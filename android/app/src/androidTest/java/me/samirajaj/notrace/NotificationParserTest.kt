@@ -45,12 +45,14 @@ class NotificationParserTest {
         val notification = Notification.Builder(context, "test")
             .setStyle(style)
             .setLargeIcon(Icon.createWithContentUri(Uri.parse("content://example.invalid/icon")))
+            .setSmallIcon(android.R.drawable.ic_dialog_email)
             .setProgress(100, 30, false)
             .build()
         val record = parseNotification(post(notification), context)
         assertNotNull(record.messages.single().portrait)
         assertEquals(digest("peer-id"), record.person)
         assertNull(record.large)
+        assertNotNull(record.small)
         assertTrue(record.metadata!!.contains("30"))
     }
 }

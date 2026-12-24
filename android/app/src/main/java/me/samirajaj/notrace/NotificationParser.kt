@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import org.json.JSONObject
 import android.graphics.Bitmap
+import android.os.Build
 import android.service.notification.StatusBarNotification
 import java.io.ByteArrayOutputStream
 
@@ -24,8 +25,10 @@ internal fun parseNotification(sbn: StatusBarNotification, context: Context? = n
     val style = runCatching {
         NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification)
     }.getOrNull()
-    val group = runCatching { style?.isGroupConversation == true ||
-        extras?.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION) == true
+    val group = runCatching {
+        style?.isGroupConversation == true ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                extras?.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION) == true)
     }.getOrDefault(false)
     val messages = runCatching {
         if (style == null) return@runCatching emptyList<Message>()
