@@ -16,6 +16,7 @@ internal class ArchiveStore(
     private val helper: ArchiveSchema = ArchiveSchema(context),
 ) {
     private val db get() = helper.writableDatabase
+    val collections = Collections { db }
     val cloud = CloudQueue { db }
     private val images = File(context.filesDir, helper.databaseName + "-pictures")
     private var swept = false
@@ -171,7 +172,7 @@ internal class ArchiveStore(
             USING(packageName) LEFT JOIN attachments ON parent=id WHERE id=?""", key).single()
         val picture = (row["filename"] as? String)?.let { File(images, it) }?.takeIf { it.exists() }
         val messages = if (ordinal < 0) emptyList() else query(
-            "SELECT sender,body,sent,captured FROM messages WHERE parent=? AND ordinal=?", key, ordinal.toString()
+            "SELECT sender,body,sent,captured,starred FROM messages WHERE parent=? AND ordinal=?", key, ordinal.toString()
         ).also { check(it.size == 1) }
         return row.minus(listOf("filename", "fingerprint", "active", "terms", "author", "thread")) + mapOf(
             "messages" to messages,

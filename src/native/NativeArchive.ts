@@ -29,7 +29,10 @@ export type Thread = {
   pinned: number;
   excluded: number;
 };
+export type Folder = { id: number; name: string; total: number };
+export type ItemKey = { id: number; ordinal: number };
 export type Options = {
+  folder: number;
   thread: string;
   sender: string;
   content: string;
@@ -52,6 +55,7 @@ export type Entry = {
   body: string | null;
 };
 export type Chat = {
+  starred: number;
   sender: string | null;
   body: string | null;
   sent: number;
@@ -89,6 +93,15 @@ export type Counts = {
 };
 
 export interface Spec extends TurboModule {
+  folders(): Promise<Folder[]>;
+  createFolder(name: string): Promise<number>;
+  deleteFolder(id: number): Promise<boolean>;
+  assignFolder(
+    id: number,
+    items: ItemKey[],
+    include: boolean,
+  ): Promise<boolean>;
+  saveMessage(id: number, ordinal: number, saved: boolean): Promise<boolean>;
   pickDate(initial: number): Promise<number | null>;
   status(): Promise<Status>;
   openSettings(): Promise<boolean>;

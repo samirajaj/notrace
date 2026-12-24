@@ -15,12 +15,16 @@ const styles = StyleSheet.create({
 export function ArchiveRow({
   item,
   query,
+  selected,
+  toggle,
   previous,
   bubble,
   open,
 }: {
   item: Entry;
   query: string;
+  selected: boolean;
+  toggle: (entry: Entry) => void;
   previous?: Entry;
   bubble?: boolean;
   open: (entry: Entry) => void;
@@ -46,9 +50,16 @@ export function ArchiveRow({
       )}
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ selected }}
+        onLongPress={() => toggle(item)}
         onPress={() => open(item)}
         style={({ pressed }) => pressed && s.faded}
       >
+        {selected && (
+          <Label style={[s.bold, { color: colors.primary }]}>
+            ✓ {t.selected}
+          </Label>
+        )}
         {bubble ? (
           <Card style={styles.bubble}>
             {item.sender && (

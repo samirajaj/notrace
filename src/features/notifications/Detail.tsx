@@ -1,4 +1,5 @@
-import React, { useCallback } from 'react';
+import { FolderPicker } from './FolderPicker';
+import React, { useCallback, useState } from 'react';
 import {
   Alert,
   Image,
@@ -35,6 +36,7 @@ export function DetailView({
 }) {
   const { t, locale } = useTheme();
   const task = useTask();
+  const [organize, showFolders] = useState(false);
   const {
     value: n,
     error,
@@ -94,6 +96,36 @@ export function DetailView({
         )}
       </Card>
       {message && <Label muted>{t.messageScope}</Label>}
+      {organize && (
+        <FolderPicker
+          items={[{ id, ordinal }]}
+          folder={0}
+          close={() => showFolders(false)}
+          done={() => {
+            showFolders(false);
+            changed();
+          }}
+        />
+      )}
+      <Action
+        icon="archive"
+        label={t.moveTo}
+        onPress={() => showFolders(true)}
+      />
+      {message && (
+        <Action
+          label={message.starred ? t.unsaveMessage : t.saveMessage}
+          selected={!!message.starred}
+          onPress={() =>
+            task(async () => {
+              await Native.saveMessage(id, ordinal, !message.starred);
+              refresh();
+              changed();
+            })
+          }
+        />
+      )}
+
       <Action
         selected={Boolean(n.favorite)}
         label={n.favorite ? t.unfavorite : t.favorite}

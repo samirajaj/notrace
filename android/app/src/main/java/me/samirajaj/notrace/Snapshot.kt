@@ -37,6 +37,7 @@ internal data class Filter(
     val content: String = "",
     val sort: String = "",
     val score: Long = 0,
+    val folder: Long = 0,
 )
 
 internal fun CharSequence?.bounded(limit: Int = 4096): String? {

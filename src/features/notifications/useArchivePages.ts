@@ -13,6 +13,7 @@ type Filters = {
   content?: string;
   sort?: string;
   thread?: string;
+  folder?: number;
 };
 
 export function useArchivePages(
@@ -27,6 +28,7 @@ export function useArchivePages(
     content = '',
     sort = 'newest',
     thread = '',
+    folder = 0,
   }: Filters,
   revision: number,
   incoming: number,
@@ -65,7 +67,7 @@ export function useArchivePages(
           cursor?.posted ?? 0,
           cursor?.id ?? 0,
           cursor?.ordinal ?? -1,
-          { thread, sender, content, sort, score: cursor?.score ?? 0 },
+          { thread, sender, content, sort, folder, score: cursor?.score ?? 0 },
         );
         if (request.current !== id) return;
         setItems(prev => (cursor ? [...prev, ...page] : page));
@@ -79,7 +81,19 @@ export function useArchivePages(
         }
       }
     },
-    [query, source, favorites, range, from, to, thread, sender, content, sort],
+    [
+      query,
+      source,
+      favorites,
+      range,
+      from,
+      to,
+      thread,
+      sender,
+      content,
+      sort,
+      folder,
+    ],
   );
 
   useEffect(() => {

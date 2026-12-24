@@ -128,4 +128,24 @@ class MessageHistoryTest {
         assertEquals("s:different", store.threads("demo", "Study", 0).first()["thread"])
         assertEquals(1, store.threads("other", "", 0).size)
     }
+
+    @Test fun collectionsKeepIndividualMessagesLocalAndCascadeOnDeletion() {
+        post(101,first,second)
+        val library = store.collections
+        val work = library.create("Work").toLong()
+        val travel = library.create("Travel").toLong()
+        val key = ItemKey(1,0)
+        library.favorite(key,true)
+        assertEquals(first.body,store.page(Filter(favorites=true)).single()["messageBody"])
+        library.assign(work,listOf(key,key,ItemKey(1,1)),true)
+        library.assign(travel,listOf(key),true)
+        assertEquals(2,store.page(Filter(folder=work)).size)
+        assertEquals(1,store.page(Filter(folder=travel)).size)
+        library.assign(work,listOf(key),false)
+        library.delete(travel)
+        assertEquals(second.body,store.page(Filter(folder=work)).single()["messageBody"])
+        assertEquals(2,store.page(Filter()).size)
+        store.delete(1)
+        assertEquals(0.0,library.all().single()["total"])
+    }
 }

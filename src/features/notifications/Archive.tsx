@@ -11,6 +11,7 @@ import {
   Search,
   useTheme,
 } from '../../components/ui';
+import { useSelection } from './useSelection';
 import { Sources } from './Sources';
 import Native, {
   Entry,
@@ -63,7 +64,9 @@ export function Archive({
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('');
   const [options, edit] = useState(initial);
-  const favorites = mode === 'saved' || options.favorites;
+  const selection = useSelection(mode === 'saved');
+  const favorites =
+    (mode === 'saved' && !selection.folder) || options.favorites;
   const [filters, expand] = useState(false);
   const list = useRef<FlatList<Entry>>(null);
   const { items, busy, more, error, browsing, pending, refresh, retry, older } =
@@ -72,10 +75,11 @@ export function Archive({
         query,
         source: thread?.packageName ?? source,
         ...options,
+        folder: selection.folder,
         favorites,
         thread: thread?.thread,
       },
-      revision,
+      revision + selection.version,
       status.revision,
     );
   function newest() {
@@ -100,7 +104,8 @@ export function Archive({
   };
   return (
     <View style={[s.fill, s.inset]}>
-      {mode !== 'home' && (
+      {selection.controls}
+      {!selection.active && mode !== 'home' && (
         <View style={s.row}>
           <View style={s.fill}>
             <Search value={query} set={setQuery} placeholder={t.search} />
@@ -136,7 +141,7 @@ export function Archive({
             )}
           </View>
         )}
-      {!thread && (
+      {!thread && !selection.active && (
         <Sources sources={sources} source={source} setSource={setSource} />
       )}
       {pending && <Action label={t.showLatest} onPress={newest} />}
@@ -206,12 +211,14 @@ export function Archive({
               bubble={Boolean(thread)}
               item={item}
               previous={items[thread ? index + 1 : index - 1]}
-              open={open}
+              selected={selection.contains(item)}
+              toggle={selection.toggle}
+              open={selection.active ? selection.toggle : open}
             />
           );
         }}
       />
-      {anchor > 0 && items.length > 0 && (
+      {!selection.active && anchor > 0 && items.length > 0 && (
         <View style={styles.rail}>
           <Action label={dayLabel(anchor, locale, t)} onPress={jump} />
           <Action

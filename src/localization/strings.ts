@@ -1,5 +1,17 @@
 export const en = {
   archive: 'Archive',
+  folders: 'Folders',
+  moveTo: 'Add to folder',
+  newFolder: 'Folder name',
+  create: 'Create',
+  added: 'Added to folder',
+  deleteFolder: 'Delete folder',
+  keepEntries: 'Remove the folder and keep the original archive entries?',
+  selected: 'Selected',
+  unsaveMessage: 'Unsave this message',
+  saveMessage: 'Save this message',
+  unfile: 'Remove from folder',
+  hold: 'Hold a row to select multiple items.',
   reading: 'Reading',
   compact: 'Compact rows',
   largeText: 'Larger text',
@@ -77,7 +89,7 @@ export const en = {
   group: 'Group',
   messages: 'Messages',
   messageScope:
-    'Copy saves this message. Favorites and deletion apply to the entire saved notification.',
+    'Save this message locally or favorite the whole notification. Deletion includes every message in the notification.',
   latestPreview: 'Latest notification preview',
   removeChat:
     'Delete this notification, all its saved messages and picture, and its linked cloud copy at the next sync?',
@@ -123,6 +135,18 @@ export const en = {
 export type Strings = typeof en;
 export const ar: Strings = {
   archive: 'الأرشيف',
+  folders: 'المجلدات',
+  moveTo: 'إضافة لمجلد',
+  newFolder: 'اسم المجلد',
+  create: 'إنشاء',
+  added: 'تمت الإضافة إلى المجلد',
+  deleteFolder: 'حذف المجلد',
+  keepEntries: 'حذف المجلد والاحتفاظ بعناصر الأرشيف الأصلية؟',
+  selected: 'محدّد',
+  unsaveMessage: 'إلغاء حفظ هذه الرسالة',
+  saveMessage: 'حفظ هذه الرسالة',
+  unfile: 'إزالة من المجلد',
+  hold: 'اضغط مطولًا لتحديد عدة عناصر.',
   reading: 'القراءة',
   compact: 'عرض مضغوط',
   largeText: 'خط أكبر',
@@ -200,7 +224,7 @@ export const ar: Strings = {
   group: 'المجموعة',
   messages: 'الرسائل',
   messageScope:
-    'النسخ يخصّ هذه الرسالة وحدها. المفضلة والحذف يشملان الإشعار بكل رسائله المحفوظة.',
+    'يمكن حفظ هذه الرسالة وحدها محليًا أو تفضيل الإشعار كاملًا. الحذف يشمل كل رسائل الإشعار.',
   latestPreview: 'آخر معاينة للإشعار',
   removeChat:
     'حذف الإشعار بكل رسائله المحفوظة وصورته وحذف نسخته السحابية المرتبطة عند المزامنة التالية؟',

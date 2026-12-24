@@ -13,6 +13,7 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
@@ -151,8 +152,25 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
             sender = options.getString("sender").orEmpty(),
             content = options.getString("content").orEmpty(),
             sort = options.getString("sort").orEmpty(),
+            folder = options.getDouble("folder").toLong(),
             score = options.getDouble("score").toLong()))
     }
+
+    override fun folders(promise: Promise) = runQuery(promise) { collections.all() }
+    override fun createFolder(name: String, promise: Promise) = runQuery(promise) { collections.create(name) }
+    override fun deleteFolder(id: Double, promise: Promise) = runQuery(promise) { collections.delete(id.toLong()) }
+
+    override fun assignFolder(id: Double, items: ReadableArray, include: Boolean, promise: Promise) =
+        runQuery(promise) {
+            val keys = (0 until items.size()).map { i ->
+                val row = requireNotNull(items.getMap(i))
+                ItemKey(row.getDouble("id").toLong(),row.getDouble("ordinal").toLong())
+            }
+            collections.assign(id.toLong(),keys,include)
+        }
+
+    override fun saveMessage(id: Double, ordinal: Double, saved: Boolean, promise: Promise) =
+        runQuery(promise) { collections.favorite(ItemKey(id.toLong(),ordinal.toLong()),saved) }
 
     override fun threads(source: String, query: String, offset: Double, promise: Promise) =
         runQuery(promise) { threads(source, query, offset.toInt()) }

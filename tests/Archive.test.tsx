@@ -100,6 +100,7 @@ test('incoming events preserve older pages and a pending request, including time
     content: '',
     sort: 'newest',
     score: 0,
+    folder: 0,
   });
   await act(async () => app.update(<Reader incoming={1} />));
   await act(async () => resolve([mockSample(1), mockSample(0)]));

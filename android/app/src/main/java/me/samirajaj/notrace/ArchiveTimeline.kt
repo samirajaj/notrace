@@ -48,7 +48,11 @@ internal fun SQLiteDatabase.timeline(filter: Filter): List<Row> {
             require(filter.source.isNotEmpty())
             where("n.thread=?", filter.thread)
         }
-        if (filter.favorites) where("n.favorite=1")
+        val favorite = if (chat) "max(n.favorite,m.starred)" else "n.favorite"
+        val ordinal = if (chat) "m.ordinal" else "-1"
+        if (filter.favorites) where("$favorite=1")
+        if (filter.folder>0) where("""EXISTS(SELECT 1 FROM membership f
+            WHERE f.parent=n.id AND f.ordinal=$ordinal AND f.folder=?)""",filter.folder)
         if (filter.source.isNotBlank()) where("n.packageName=?", filter.source)
         if (filter.start > 0) where("$time>=?", filter.start)
         if (filter.end > 0) where("$time<?", filter.end)
@@ -77,7 +81,7 @@ internal fun SQLiteDatabase.timeline(filter: Filter): List<Row> {
         val fields = if (chat) "m.ordinal, substr(m.sender,1,180) AS sender, substr(m.body,1,320) AS messageBody"
             else "-1 AS ordinal, NULL AS sender, NULL AS messageBody"
         val source = if (chat) "messages m JOIN notifications n ON n.id=m.parent" else "notifications n"
-        return """SELECT n.id,n.packageName,a.label,$time AS posted,n.favorite,$score AS score,
+        return """SELECT n.id,n.packageName,a.label,$time AS posted,$favorite AS favorite,$score AS score,
             substr(n.title,1,180) AS title,substr(n.conversation,1,180) AS conversation,
             substr(coalesce(n.body,n.expanded,n.summary),1,320) AS body,$fields
             FROM $source JOIN applications a ON a.packageName=n.packageName
