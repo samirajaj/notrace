@@ -38,6 +38,7 @@ export type Thread = {
   sender?: string | null;
   alert?: number;
   firstUnread?: number | null;
+  firstTime?: number;
   kind: string;
   packageName: string;
   thread: string;

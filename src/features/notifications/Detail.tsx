@@ -27,12 +27,14 @@ export function DetailView({
   id,
   ordinal,
   onRead,
+  onRemove,
   back,
   changed,
 }: {
   id: number;
   ordinal: number;
   onRead?: (delta: number) => void;
+  onRemove?: () => void;
   back: () => void;
   changed: () => void;
 }) {
@@ -242,6 +244,7 @@ export function DetailView({
               onPress: () =>
                 task(async () => {
                   await Native.remove(id);
+                  onRemove?.();
                   changed();
                   back();
                 }),

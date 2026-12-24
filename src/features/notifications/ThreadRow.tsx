@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Avatar } from '../../components/Avatar';
 import { Label, s, useTheme } from '../../components/ui';
 import { Thread } from '../../native/NativeArchive';
@@ -33,6 +33,8 @@ export function ThreadRow({
   open: (thread: Thread) => void;
 }) {
   const { colors, locale, privateMode, t, compact } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const narrow = width / fontScale < 340;
   const hidden = hiddenPreview(item.kind, privateMode);
   const unread = item.unread || 0;
   const name = hidden ? item.label : item.name;
@@ -82,7 +84,7 @@ export function ThreadRow({
         }
       />
       <View style={[s.fill, styles.line]}>
-        <View style={s.row}>
+        <View style={narrow ? styles.line : s.row}>
           <Label style={[s.bold, styles.name]} numberOfLines={1}>
             {name}
           </Label>
@@ -97,7 +99,7 @@ export function ThreadRow({
         </View>
         <Label
           muted={!unread}
-          numberOfLines={1}
+          numberOfLines={narrow ? 2 : 1}
           style={[styles.sub, !!unread && s.bold]}
         >
           {hidden ? t.hiddenPreview : sender + (item.preview || t.noContent)}

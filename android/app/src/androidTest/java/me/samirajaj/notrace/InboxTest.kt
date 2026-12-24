@@ -32,6 +32,7 @@ class InboxTest {
         assertEquals(300.0, row["total"])
         assertEquals(20.0, row["unread"])
         assertEquals(281.0, row["firstUnread"])
+        assertEquals(1.0, row["firstTime"])
         assertEquals("Message 300", row["preview"])
         store.page(Filter(thread = "p:peer", source = "sample"))
         store.detail(1, 299)

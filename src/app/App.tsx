@@ -198,9 +198,9 @@ function Root() {
                 : t[tab]}
             </Label>
             {thread && !entry && (
-              <Label muted style={s.caption} numberOfLines={1}>
-                {thread.label} · {thread.total.toLocaleString(theme.locale)}{' '}
-                {thread.alert ? t.alerts : t.messages}
+              <Label muted style={s.caption} numberOfLines={2}>
+                {thread.label} · {thread.alert ? t.alerts : t.messages} (
+                {thread.total.toLocaleString(theme.locale)})
               </Label>
             )}
           </View>
@@ -264,6 +264,7 @@ function Root() {
           <DetailView
             id={entry.id}
             ordinal={entry.ordinal}
+            onRemove={thread ? () => selectThread(undefined) : undefined}
             onRead={delta => {
               if (thread)
                 selectThread({

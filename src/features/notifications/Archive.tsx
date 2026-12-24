@@ -132,6 +132,8 @@ export function Archive({
     revision + selection.version,
     status.revision,
   );
+  const firstUnseen =
+    since && reading.count ? items.findIndex(reading.unseen) : -1;
   function newest() {
     list.current?.scrollToOffset({ offset: 0, animated: false });
     browsing.current = false;
@@ -164,7 +166,11 @@ export function Archive({
       {!selection.active && mode !== 'home' && (
         <View style={s.row}>
           <View style={s.fill}>
-            <Search value={query} set={setQuery} placeholder={t.search} />
+            <Search
+              value={query}
+              set={setQuery}
+              placeholder={thread ? t.searchThread : t.search}
+            />
           </View>
           <Action
             kind="icon"
@@ -211,7 +217,9 @@ export function Archive({
         key={since ? 'first' : inverted ? 'bottom' : 'top'}
         viewabilityConfigCallbackPairs={callbacks}
         maintainVisibleContentPosition={
-          since ? { minIndexForVisible: 0 } : undefined
+          since > (thread?.firstTime ?? 0)
+            ? { minIndexForVisible: 1 }
+            : undefined
         }
         contentContainerStyle={[
           compact ? styles.compact : s.stack,
@@ -226,7 +234,7 @@ export function Archive({
         onEndReachedThreshold={0.45}
         onRefresh={newest}
         ListHeaderComponent={
-          hasEarlier && since ? (
+          hasEarlier && since > (thread?.firstTime ?? 0) ? (
             <Action label={t.earlier} onPress={earlier} disabled={busy} />
           ) : !status.granted || !status.connected || status.failed ? (
             <Access status={status} />
@@ -266,7 +274,7 @@ export function Archive({
             <Action label={t.more} onPress={older} />
           ) : items.length ? (
             <Label muted style={[s.caption, s.centered]}>
-              {t.end} · {items.length.toLocaleString()}
+              {t.end} · {items.length.toLocaleString(locale)}
             </Label>
           ) : undefined
         }
@@ -277,12 +285,7 @@ export function Archive({
               bubble={!!thread && !thread.alert}
               showAuthor={!!thread?.isGroup}
               unseen={reading.unseen(item)}
-              firstUnread={
-                !!reading.count &&
-                !!since &&
-                item.posted === since &&
-                index === items.findIndex(i => i.posted === since && !!i.unread)
-              }
+              firstUnread={index === firstUnseen}
               item={item}
               previous={items[inverted ? index + 1 : index - 1]}
               selected={selection.contains(item)}
@@ -302,7 +305,7 @@ export function Archive({
               />
             </View>
           )}
-          {!!since && (
+          {!!since && (more || items.length > 6) && (
             <Action kind="plain" label={t.newest} onPress={() => begin(0)} />
           )}
           {!since && !!thread.firstUnread && !!reading.count && (

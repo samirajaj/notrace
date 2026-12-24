@@ -34,7 +34,7 @@ internal fun SQLiteDatabase.threads(
     }
     // Resolve the latest row with an explicit tie-breaker, including on older SQLite versions.
     return rows("""WITH grouped AS (
-        SELECT packageName,thread,count(*) AS total,max(eventTime) AS lastTime,
+        SELECT packageName,thread,count(*) AS total,min(eventTime) AS firstTime,max(eventTime) AS lastTime,
             sum(unseen) AS unread,min(CASE WHEN unseen=1 THEN eventTime END) AS firstUnread
         FROM inbox WHERE (?='' OR packageName=?)
         GROUP BY packageName,thread HAVING $predicate AND

@@ -14,6 +14,8 @@ export function useReading(
   const [seen, track] = useState(new Set<string>());
   const pending = useRef(new Set<string>()).current;
   const key = (entry: Entry) => entry.id + '/' + entry.ordinal;
+  const masked = useRef(privateMode);
+  masked.current = privateMode;
   const enabled = useRef(false);
   enabled.current = automatic;
   const count = Math.max(0, (thread?.unread || 0) - seen.size);
@@ -42,7 +44,7 @@ export function useReading(
           item =>
             item.unread &&
             !pending.has(key(item)) &&
-            !hiddenPreview(item.kind, privateMode),
+            !hiddenPreview(item.kind, masked.current),
         );
       if (!items.length) return;
       const keys = items.map(key);
