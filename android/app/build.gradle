@@ -27,6 +27,15 @@ android {
         }
         release {
             minifyEnabled false
+
+            // Keep native assertion strings independent of the builder's home directory.
+            externalNativeBuild {
+                cmake {
+                    def cache = gradle.gradleUserHomeDir.absolutePath.replace('\\', '/')
+                    def source = rootDir.parentFile.absolutePath.replace('\\', '/')
+                    cppFlags "-ffile-prefix-map=${cache}=/gradle", "-ffile-prefix-map=${source}=/source"
+                }
+            }
         }
         preview {
             initWith release
@@ -36,8 +45,6 @@ android {
             matchingFallbacks = ["release"]
         }
     }
-
-
 }
 
 dependencies {
