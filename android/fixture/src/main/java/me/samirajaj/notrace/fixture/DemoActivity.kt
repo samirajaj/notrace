@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.TextView
 
@@ -18,6 +19,11 @@ class DemoActivity : Activity() {
         }
         val channel = "demo"
         manager.createNotificationChannel(NotificationChannel(channel, "Test", NotificationManager.IMPORTANCE_DEFAULT))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && intent.getBooleanExtra("inbox", false)) {
+            postConversations(manager, channel)
+            finish()
+            return
+        }
         if (intent.getBooleanExtra("history", false)) {
             postHistory(manager, channel)
             return
