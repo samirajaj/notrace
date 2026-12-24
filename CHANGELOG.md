@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 · Unreleased
+
+- Browse individual saved messages, pin conversations and search by sender, content, date or application. Search recognizes Arabic spelling and digit variants.
+- Long-press an item to select multiple messages, copy text or add items to personal folders. Saving a message is local. Deleting its notification also deletes all attached messages.
+- Choose compact rows, larger text, hidden previews, optional device authentication and per-app retention. Automatic categories are estimates and can be disabled.
+- Filter the private dashboard by date range and content and choose chronological or relevance order. Detailed chat history and folders remain on the device.
+
 ## [0.2.0](https://github.com/samirajaj/notrace/releases/tag/v0.2.0) · 2026-12-24
 
 First public Android release. Includes the original offline archive, English and Arabic interfaces, and the optional self-hosted dashboard.

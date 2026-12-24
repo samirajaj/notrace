@@ -11,4 +11,4 @@
 | Quality | Support LTR/RTL, scalable text, TalkBack and touch targets. Build via npm lockfile and Gradle wrapper. Check offline behavior, upgrades and signatures before distribution. |
 | Dashboard | Owner-only sign-in, expiring phone pairing, optional historical upload, search, favorites, deletion, revocation and persistent SQLite under Docker Compose. Test offline recovery and TLS configuration. |
 
-Out of scope for this iteration are multi-user accounts, complete message recovery, exports, biometrics and Play distribution. Export would require explicit destination and disclosure. App locking needs separate handling for unattended capture.
+Out of scope for this iteration are multi-user accounts, complete message recovery, exports and Play distribution. Export would require explicit destination and disclosure. The optional screen lock must allow unattended capture.
