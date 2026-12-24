@@ -1,5 +1,6 @@
 export const en = {
   archive: 'Archive',
+  allApps: 'All apps',
   enableLock: 'Enable app lock',
   disableLock: 'Disable app lock',
   lockFailed:
@@ -167,6 +168,7 @@ export const en = {
 export type Strings = typeof en;
 export const ar: Strings = {
   archive: 'الأرشيف',
+  allApps: 'كل التطبيقات',
   enableLock: 'تفعيل قفل التطبيق',
   disableLock: 'إيقاف قفل التطبيق',
   lockFailed: 'لم يكتمل التحقق. تأكد من تفعيل قفل شاشة الجهاز ثم حاول مجددًا.',

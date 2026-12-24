@@ -8,7 +8,14 @@ import { dayLabel } from './dates';
 
 const styles = StyleSheet.create({
   group: { gap: 8 },
-  bubble: { maxWidth: '92%', alignSelf: 'flex-start', borderTopStartRadius: 2 },
+  bubble: { maxWidth: '84%', minWidth: '55%', gap: 4, borderTopStartRadius: 2 },
+  avatar: {
+    height: 34,
+    width: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   row: { alignItems: 'flex-start' },
   text: { gap: 3 },
   dense: { paddingVertical: 6 },
@@ -68,22 +75,47 @@ export function ArchiveRow({
           </Label>
         )}
         {bubble ? (
-          <Card style={styles.bubble}>
+          <View style={[s.row, styles.row]}>
             {!hidden && item.sender && (
-              <Label style={[s.caption, s.bold, { color: colors.primary }]}>
-                <Highlight text={item.sender} query={query} />
-              </Label>
+              <View
+                style={[styles.avatar, { backgroundColor: colors.selected }]}
+              >
+                <Label style={[s.bold, { color: colors.selectedText }]}>
+                  {Array.from(item.sender.trim())[0]}
+                </Label>
+              </View>
             )}
-            <Label>
-              <Highlight text={body || t.noContent} query={query} />
-            </Label>
-            <Label style={s.caption} muted>
-              {new Date(item.posted).toLocaleTimeString(locale, {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </Label>
-          </Card>
+            <Card style={styles.bubble}>
+              <View style={s.row}>
+                <Label
+                  numberOfLines={1}
+                  style={[s.fill, s.caption, s.bold, { color: colors.primary }]}
+                >
+                  <Highlight
+                    text={hidden ? item.label : item.sender || item.label}
+                    query={query}
+                  />
+                </Label>
+                {Boolean(item.favorite) && (
+                  <Label
+                    accessibilityLabel={t.favorites}
+                    style={{ color: colors.primary }}
+                  >
+                    ★
+                  </Label>
+                )}
+                <Label style={s.caption} muted>
+                  {new Date(item.posted).toLocaleTimeString(locale, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </Label>
+              </View>
+              <Label>
+                <Highlight text={body || t.noContent} query={query} />
+              </Label>
+            </Card>
+          </View>
         ) : (
           <Card style={[s.row, styles.row, compact && styles.dense]}>
             <AppIcon pkg={item.packageName} />

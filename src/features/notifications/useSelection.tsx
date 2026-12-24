@@ -7,6 +7,7 @@ import { copySelection, FolderPicker } from './FolderPicker';
 export function useSelection(saved: boolean) {
   const [items, setItems] = useState<ItemKey[]>([]);
   const [folder, choose] = useState(0);
+  const [name, setName] = useState('');
   const [picker, show] = useState(false);
   const [version, changed] = useState(0);
   const { t } = useTheme();
@@ -29,8 +30,11 @@ export function useSelection(saved: boolean) {
     else if (items.length < 100) setItems([...items, key]);
     else Alert.alert(t.selected, '100 / 100');
   }
-  const done = (id: number) => {
-    if (!active) choose(id);
+  const done = (id: number, label = '') => {
+    if (!active) {
+      choose(id);
+      setName(label);
+    }
     show(false);
     setItems([]);
     changed(version + 1);
@@ -84,7 +88,7 @@ export function useSelection(saved: boolean) {
             onPress={() => show(true)}
           />
           <Label muted style={[s.caption, s.fill]}>
-            {t.hold}
+            {name || t.hold}
           </Label>
         </View>
       ) : null}

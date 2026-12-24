@@ -28,6 +28,7 @@ import { useArchivePages } from './useArchivePages';
 const styles = StyleSheet.create({
   rail: { position: 'absolute', end: 16, bottom: 10, gap: 4 },
   compact: { gap: 5 },
+  railSpace: { paddingBottom: 110 },
 });
 export function Archive({
   mode,
@@ -68,6 +69,8 @@ export function Archive({
   const selection = useSelection(mode === 'saved');
   const favorites =
     (mode === 'saved' && !selection.folder) || options.favorites;
+  // A chat reads bottom-up. Search results follow the selected order from the top.
+  const inverted = !!thread && !query && options.sort === 'newest';
   const [filters, expand] = useState(false);
   const list = useRef<FlatList<Entry>>(null);
   const { items, busy, more, error, browsing, pending, refresh, retry, older } =
@@ -148,18 +151,21 @@ export function Archive({
             )}
           </View>
         )}
-      {!thread && !selection.active && (
+      {!thread && !selection.active && sources.length > 1 && (
         <Sources sources={sources} source={source} setSource={setSource} />
       )}
       {pending && <Action label={t.showLatest} onPress={newest} />}
       <FlatList
-        inverted={Boolean(thread)}
+        inverted={inverted}
         ref={list}
         data={items}
         keyExtractor={item => `${item.id}/${item.ordinal}`}
         keyboardShouldPersistTaps="handled"
         onViewableItemsChanged={visible}
-        contentContainerStyle={compact ? styles.compact : s.stack}
+        contentContainerStyle={[
+          compact ? styles.compact : s.stack,
+          items.length > 6 && styles.railSpace,
+        ]}
         refreshing={busy && items.length > 0 && !more}
         onScroll={event => {
           browsing.current = event.nativeEvent.contentOffset.y > 24;
@@ -217,7 +223,7 @@ export function Archive({
               query={query}
               bubble={Boolean(thread)}
               item={item}
-              previous={items[thread ? index + 1 : index - 1]}
+              previous={items[inverted ? index + 1 : index - 1]}
               selected={selection.contains(item)}
               toggle={selection.toggle}
               open={selection.active ? selection.toggle : open}
@@ -230,7 +236,7 @@ export function Archive({
           <Action label={dayLabel(anchor, locale, t)} onPress={jump} />
           <Action
             kind="solid"
-            label={thread ? t.newest : t.top}
+            label={inverted ? t.newest : t.top}
             onPress={() =>
               list.current?.scrollToOffset({ offset: 0, animated: true })
             }

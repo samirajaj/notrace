@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useCallback, useState } from 'react';
 import {
   Alert,
@@ -38,10 +39,11 @@ export function FolderPicker({
   folder,
 }: {
   close: () => void;
-  done: (id: number) => void;
+  done: (id: number, label?: string) => void;
   items: ItemKey[];
   folder: number;
 }) {
+  const { bottom } = useSafeAreaInsets();
   const { t, colors, rtl } = useTheme();
   const [name, setName] = useState('');
   const task = useTask();
@@ -49,13 +51,13 @@ export function FolderPicker({
     useCallback(() => Native.folders(), []),
   );
   const adding = items.length > 0;
-  const choose = (id: number) =>
+  const choose = (id: number, label: string) =>
     task(async () => {
       if (adding) {
         await Native.assignFolder(id, items, true);
         ToastAndroid.show(t.added, ToastAndroid.SHORT);
       }
-      done(id);
+      done(id, label);
     });
   return (
     <Modal transparent onRequestClose={close} animationType="slide">
@@ -67,7 +69,11 @@ export function FolderPicker({
         ]}
       >
         <View
-          style={[s.inset, styles.sheet, { backgroundColor: colors.surface }]}
+          style={[
+            s.inset,
+            styles.sheet,
+            { backgroundColor: colors.surface, paddingBottom: bottom + 12 },
+          ]}
         >
           <View style={s.row}>
             <Label style={[s.heading, s.fill]}>
@@ -96,7 +102,9 @@ export function FolderPicker({
               kind="solid"
               disabled={!name.trim()}
               onPress={() =>
-                task(async () => choose(await Native.createFolder(name.trim())))
+                task(async () =>
+                  choose(await Native.createFolder(name.trim()), name.trim()),
+                )
               }
             />
           </View>
@@ -122,7 +130,7 @@ export function FolderPicker({
                     <Action
                       label={f.name + ' · ' + f.total}
                       selected={folder === f.id}
-                      onPress={() => choose(f.id)}
+                      onPress={() => choose(f.id, f.name)}
                     />
                   </View>
                   {!adding && (

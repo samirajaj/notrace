@@ -22,7 +22,7 @@ export function Sources({
             showsHorizontalScrollIndicator={false}
           >
             <Action
-              label={t.all}
+              label={t.allApps}
               selected={!source}
               onPress={() => setSource('')}
             />

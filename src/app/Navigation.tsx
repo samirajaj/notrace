@@ -4,13 +4,25 @@ import { Glyph, Label, s, useTheme } from '../components/ui';
 
 const main = {
   home: 'bell',
-  chats: 'apps',
+  chats: 'chat',
   find: 'search',
   saved: 'archive',
   settings: 'settings',
 } as const;
 export type Tab = keyof typeof main | 'apps' | 'stats';
 const styles = StyleSheet.create({
+  chat: {
+    width: 20,
+    height: 17,
+    borderRadius: 6,
+    borderBottomStartRadius: 1,
+    borderWidth: 1.75,
+    flexDirection: 'row',
+    gap: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dot: { width: 2.5, height: 2.5, borderRadius: 2 },
   nav: {
     paddingVertical: 6,
     paddingHorizontal: 4,
@@ -60,7 +72,18 @@ export function Navigation({
                 selected && { backgroundColor: colors.selected },
               ]}
             >
-              <Glyph name={main[tab]} color={color} size={21} />
+              {tab === 'chats' ? (
+                <View style={[styles.chat, { borderColor: color }]}>
+                  {[0, 1, 2].map(key => (
+                    <View
+                      key={key}
+                      style={[styles.dot, { backgroundColor: color }]}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <Glyph name={main[tab]} color={color} size={21} />
+              )}
             </View>
             <Label
               style={[s.caption, s.centered, selected && s.bold, { color }]}

@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
 import { Modal, View, ScrollView, StyleSheet } from 'react-native';
 import { s, Label, Action, useTheme, Search } from '../../components/ui';
@@ -48,6 +49,7 @@ export function SearchFilters({
   saved: boolean;
   chat: boolean;
 }) {
+  const { bottom } = useSafeAreaInsets();
   const { t, colors, rtl, locale, categories } = useTheme();
   const [draft, setDraft] = useState(value);
   const edit = (change: Partial<Selection>) =>
@@ -77,7 +79,11 @@ export function SearchFilters({
         ]}
       >
         <View
-          style={[styles.sheet, s.inset, { backgroundColor: colors.surface }]}
+          style={[
+            styles.sheet,
+            s.inset,
+            { backgroundColor: colors.surface, paddingBottom: bottom + 12 },
+          ]}
         >
           <View style={s.row}>
             <Label style={[s.heading, s.fill]}>{t.filter}</Label>
