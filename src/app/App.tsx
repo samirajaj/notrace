@@ -8,6 +8,8 @@ import {
   StyleSheet,
   useColorScheme,
 } from 'react-native';
+import { Avatar } from '../components/Avatar';
+import { hiddenPreview } from '../features/notifications/Categories';
 import { ThreadActions } from '../features/notifications/ThreadActions';
 import { Threads } from '../features/notifications/Threads';
 import Native, { Entry, Status, Thread } from '../native/NativeArchive';
@@ -46,7 +48,7 @@ function Root() {
   } = useResource(useCallback(() => Native.config(), []));
   const [status, setStatus] = useState<Status>();
   const [failed, fail] = useState(false);
-  const [tab, navigate] = useState<Tab>('home');
+  const [tab, navigate] = useState<Tab>('inbox');
   const [entry, open] = useState<Entry>();
   const id = entry?.id;
   const [thread, selectThread] = useState<Thread>();
@@ -63,10 +65,14 @@ function Root() {
   );
   const { colors, t, rtl, dark } = theme;
   const task = useTask();
-  const secondary = tab === 'apps' || tab === 'stats';
+  const secondary = tab === 'apps' || tab === 'home';
+  const goBack = () => navigate(tab === 'apps' ? 'settings' : 'inbox');
   const choose = () => navigate('apps');
   const back = () => open(undefined);
-  const closeThread = () => selectThread(undefined);
+  const closeThread = () => {
+    selectThread(undefined);
+    changed();
+  };
   const readStatus = useCallback(
     () =>
       Native.status()
@@ -104,14 +110,14 @@ function Root() {
         closeThread();
         return true;
       }
-      if (tab !== 'home') {
-        navigate(secondary ? 'settings' : 'home');
+      if (tab !== 'inbox') {
+        navigate(tab === 'apps' ? 'settings' : 'inbox');
         return true;
       }
       return false;
     });
     return () => sub.remove();
-  }, [id, tab, secondary, thread]);
+  }, [id, tab, thread]);
   function show() {
     if (error || failed)
       return (
@@ -150,26 +156,55 @@ function Root() {
               label={t.back}
               kind="icon"
               icon="back"
-              onPress={
-                entry ? back : thread ? closeThread : () => navigate('settings')
+              onPress={entry ? back : thread ? closeThread : goBack}
+            />
+          )}
+          {tab === 'inbox' && !thread && !entry && (
+            <Glyph name="bell" size={25} />
+          )}
+          {thread && !entry && (
+            <Avatar
+              size={38}
+              pkg={thread.packageName}
+              appIcon={thread.appIcon}
+              name={
+                !thread.alert && !hiddenPreview(thread.kind, theme.privateMode)
+                  ? thread.name
+                  : null
+              }
+              image={
+                hiddenPreview(thread.kind, theme.privateMode) || thread.alert
+                  ? null
+                  : thread.isGroup
+                  ? thread.largeIcon
+                  : thread.portrait || thread.largeIcon
               }
             />
           )}
-          {tab === 'home' && !entry && <Glyph name="bell" size={25} />}
-          <Label
-            accessibilityRole="header"
-            style={[s.title, s.fill]}
-            numberOfLines={1}
-          >
-            {entry
-              ? t.detail
-              : thread
-              ? thread.name
-              : tab === 'home'
-              ? 'Notrace'
-              : t[tab]}
-          </Label>
-          {!entry && tab === 'home' && (
+          <View style={s.fill}>
+            <Label
+              accessibilityRole="header"
+              style={thread ? s.heading : s.title}
+              numberOfLines={1}
+            >
+              {entry
+                ? t.detail
+                : thread
+                ? hiddenPreview(thread.kind, theme.privateMode)
+                  ? thread.label
+                  : thread.name
+                : tab === 'home'
+                ? t.archive
+                : t[tab]}
+            </Label>
+            {thread && !entry && (
+              <Label muted style={s.caption} numberOfLines={1}>
+                {thread.label} · {thread.total.toLocaleString(theme.locale)}{' '}
+                {thread.alert ? t.alerts : t.messages}
+              </Label>
+            )}
+          </View>
+          {!entry && !thread && tab === 'inbox' && (
             <Action
               label={t.monitoring}
               icon="apps"
@@ -177,12 +212,12 @@ function Root() {
               onPress={choose}
             />
           )}
-          {!entry && tab === 'home' && (
+          {!entry && !thread && tab === 'inbox' && (
             <Action
-              label={t.find}
-              icon="search"
+              label={t.archive}
+              icon="archive"
               kind="icon"
-              onPress={() => navigate('find')}
+              onPress={() => navigate('home')}
             />
           )}
           {thread && !entry && (
@@ -195,9 +230,11 @@ function Root() {
             />
           )}
         </View>
-        {tab === 'chats' && (
+        {tab === 'inbox' && (
           <View style={[s.fill, thread && styles.hidden]}>
             <Threads
+              status={status}
+              choose={choose}
               sources={config.sources}
               open={selectThread}
               revision={revision + status.revision}
@@ -207,12 +244,14 @@ function Root() {
         {(tab === 'home' ||
           tab === 'find' ||
           tab === 'saved' ||
-          (tab === 'chats' && thread)) && (
+          (tab === 'inbox' && thread)) && (
           <View style={[s.fill, entry && styles.hidden]}>
             <Archive
               key={tab}
               thread={thread}
-              mode={tab}
+              mode={tab === 'inbox' ? 'chats' : tab}
+              autoRead={!!config.autoRead && active && !entry}
+              threadChanged={selectThread}
               status={status}
               sources={config.sources}
               revision={revision}
@@ -225,13 +264,23 @@ function Root() {
           <DetailView
             id={entry.id}
             ordinal={entry.ordinal}
+            onRead={delta => {
+              if (thread)
+                selectThread({
+                  ...thread,
+                  unread: Math.max(0, (thread.unread || 0) + delta),
+                });
+            }}
             back={back}
             changed={changed}
           />
         )}
         {tab === 'apps' && <Apps sources={config.sources} refresh={refresh} />}
         {tab === 'stats' && (
-          <Statistics count={config.sources.filter(a => a.enabled).length} />
+          <Statistics
+            revision={status.revision + revision}
+            count={config.sources.filter(a => a.enabled).length}
+          />
         )}
         {tab === 'settings' && (
           <Settings

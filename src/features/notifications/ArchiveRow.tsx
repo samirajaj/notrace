@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
-import { AppIcon, Card, Label, s, useTheme } from '../../components/ui';
+import { Avatar } from '../../components/Avatar';
+import { Card, Label, s, useTheme } from '../../components/ui';
 import { Entry } from '../../native/NativeArchive';
 import { hiddenPreview } from './Categories';
 import { Highlight } from './Highlight';
@@ -27,6 +28,9 @@ export function ArchiveRow({
   toggle,
   previous,
   bubble,
+  showAuthor,
+  unseen,
+  firstUnread,
   open,
 }: {
   item: Entry;
@@ -35,6 +39,9 @@ export function ArchiveRow({
   toggle: (entry: Entry) => void;
   previous?: Entry;
   bubble?: boolean;
+  showAuthor?: boolean;
+  unseen?: boolean;
+  firstUnread?: boolean;
   open: (entry: Entry) => void;
 }) {
   const { t, locale, colors, compact, privateMode } = useTheme();
@@ -62,6 +69,13 @@ export function ArchiveRow({
           {day}
         </Label>
       )}
+      {firstUnread && (
+        <Label
+          style={[s.centered, s.bold, s.caption, { color: colors.primary }]}
+        >
+          {t.firstUnread}
+        </Label>
+      )}
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected }}
@@ -76,26 +90,37 @@ export function ArchiveRow({
         )}
         {bubble ? (
           <View style={[s.row, styles.row]}>
-            {!hidden && item.sender && (
-              <View
-                style={[styles.avatar, { backgroundColor: colors.selected }]}
-              >
-                <Label style={[s.bold, { color: colors.selectedText }]}>
-                  {Array.from(item.sender.trim())[0]}
-                </Label>
-              </View>
+            {!hidden && showAuthor && item.sender && (
+              <Avatar size={34} name={item.sender} image={item.portrait} />
             )}
             <Card style={styles.bubble}>
               <View style={s.row}>
-                <Label
-                  numberOfLines={1}
-                  style={[s.fill, s.caption, s.bold, { color: colors.primary }]}
-                >
-                  <Highlight
-                    text={hidden ? item.label : item.sender || item.label}
-                    query={query}
-                  />
-                </Label>
+                {showAuthor || hidden ? (
+                  <Label
+                    numberOfLines={1}
+                    style={[
+                      s.fill,
+                      s.caption,
+                      s.bold,
+                      { color: colors.primary },
+                    ]}
+                  >
+                    <Highlight
+                      text={hidden ? item.label : item.sender || item.label}
+                      query={query}
+                    />
+                  </Label>
+                ) : (
+                  <View style={s.fill} />
+                )}
+                {unseen && (
+                  <Label
+                    accessibilityLabel={t.unread}
+                    style={[s.caption, { color: colors.primary }]}
+                  >
+                    ●
+                  </Label>
+                )}
                 {Boolean(item.favorite) && (
                   <Label
                     accessibilityLabel={t.favorites}
@@ -112,13 +137,21 @@ export function ArchiveRow({
                 </Label>
               </View>
               <Label>
-                <Highlight text={body || t.noContent} query={query} />
+                <Highlight
+                  text={body || item.mime || t.noContent}
+                  query={query}
+                />
               </Label>
             </Card>
           </View>
         ) : (
           <Card style={[s.row, styles.row, compact && styles.dense]}>
-            <AppIcon pkg={item.packageName} />
+            <Avatar
+              pkg={item.packageName}
+              appIcon={item.appIcon}
+              name={!hidden ? item.sender : null}
+              image={hidden ? null : item.portrait || item.largeIcon}
+            />
             <View style={[s.fill, styles.text]}>
               <View style={s.row}>
                 <Label numberOfLines={1} style={[s.bold, s.fill]}>

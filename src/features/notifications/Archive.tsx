@@ -11,6 +11,7 @@ import {
   Search,
   useTheme,
 } from '../../components/ui';
+import { useReading } from './useReading';
 import { useSelection } from './useSelection';
 import { Categories } from './Categories';
 import { Sources } from './Sources';
@@ -32,6 +33,8 @@ const styles = StyleSheet.create({
 });
 export function Archive({
   mode,
+  autoRead = false,
+  threadChanged,
   thread,
   status,
   sources,
@@ -41,6 +44,8 @@ export function Archive({
 }: {
   mode: 'home' | 'find' | 'saved' | 'chats';
   thread?: Thread;
+  autoRead?: boolean;
+  threadChanged?: (thread: Thread) => void;
   status: Status;
   sources: Source[];
   open: (entry: Entry) => void;
@@ -69,23 +74,64 @@ export function Archive({
   const selection = useSelection(mode === 'saved');
   const favorites =
     (mode === 'saved' && !selection.folder) || options.favorites;
-  // A chat reads bottom-up. Search results follow the selected order from the top.
-  const inverted = !!thread && !query && options.sort === 'newest';
+  const [first, begin] = useState(thread?.firstUnread || 0);
   const [filters, expand] = useState(false);
   const list = useRef<FlatList<Entry>>(null);
-  const { items, busy, more, error, browsing, pending, refresh, retry, older } =
-    useArchivePages(
-      {
-        query,
-        source: thread?.packageName ?? source,
-        ...options,
-        folder: selection.folder,
-        favorites,
-        thread: thread?.thread,
+  const normal =
+    !!thread &&
+    !query &&
+    !options.sender &&
+    !options.content &&
+    !options.favorites &&
+    options.range === 'anytime' &&
+    !options.from &&
+    options.sort === 'newest';
+  const since = normal ? first : 0;
+  const inverted = !!thread && !since && !query && options.sort === 'newest';
+  const reading = useReading(
+    thread,
+    autoRead && normal && !filters && !selection.active,
+    threadChanged,
+  );
+  const callbacks = useRef([
+    {
+      viewabilityConfig: { itemVisiblePercentThreshold: 1 },
+      onViewableItemsChanged: visible,
+    },
+    {
+      viewabilityConfig: {
+        itemVisiblePercentThreshold: 70,
+        minimumViewTime: 1100,
       },
-      revision + selection.version,
-      status.revision,
-    );
+      onViewableItemsChanged: reading.viewable,
+    },
+  ]).current;
+  const {
+    items,
+    busy,
+    more,
+    error,
+    browsing,
+    pending,
+    refresh,
+    retry,
+    older,
+    earlier,
+    hasEarlier,
+  } = useArchivePages(
+    {
+      query,
+      source: thread?.packageName ?? source,
+      ...options,
+      since,
+      sort: since ? 'oldest' : options.sort,
+      folder: selection.folder,
+      favorites,
+      thread: thread?.thread,
+    },
+    revision + selection.version,
+    status.revision,
+  );
   function newest() {
     list.current?.scrollToOffset({ offset: 0, animated: false });
     browsing.current = false;
@@ -138,7 +184,8 @@ export function Archive({
           chat={!!thread}
         />
       )}
-      {(mode !== 'home' || !!options.from) &&
+      {(!thread || filtered) &&
+        (mode !== 'home' || !!options.from) &&
         (filtered || items.length > 0) && (
           <View style={s.row}>
             <Label muted style={[s.fill, s.caption]}>
@@ -161,7 +208,11 @@ export function Archive({
         data={items}
         keyExtractor={item => `${item.id}/${item.ordinal}`}
         keyboardShouldPersistTaps="handled"
-        onViewableItemsChanged={visible}
+        key={since ? 'first' : inverted ? 'bottom' : 'top'}
+        viewabilityConfigCallbackPairs={callbacks}
+        maintainVisibleContentPosition={
+          since ? { minIndexForVisible: 0 } : undefined
+        }
         contentContainerStyle={[
           compact ? styles.compact : s.stack,
           items.length > 6 && styles.railSpace,
@@ -175,7 +226,9 @@ export function Archive({
         onEndReachedThreshold={0.45}
         onRefresh={newest}
         ListHeaderComponent={
-          !status.granted || !status.connected || status.failed ? (
+          hasEarlier && since ? (
+            <Action label={t.earlier} onPress={earlier} disabled={busy} />
+          ) : !status.granted || !status.connected || status.failed ? (
             <Access status={status} />
           ) : undefined
         }
@@ -221,7 +274,15 @@ export function Archive({
           return (
             <ArchiveRow
               query={query}
-              bubble={Boolean(thread)}
+              bubble={!!thread && !thread.alert}
+              showAuthor={!!thread?.isGroup}
+              unseen={reading.unseen(item)}
+              firstUnread={
+                !!reading.count &&
+                !!since &&
+                item.posted === since &&
+                index === items.findIndex(i => i.posted === since && !!i.unread)
+              }
               item={item}
               previous={items[inverted ? index + 1 : index - 1]}
               selected={selection.contains(item)}
@@ -231,6 +292,28 @@ export function Archive({
           );
         }}
       />
+      {!!thread && normal && !selection.active && (
+        <View style={s.row}>
+          {!!reading.count && (
+            <View style={s.fill}>
+              <Action
+                label={t.markAll + ' · ' + reading.count.toLocaleString(locale)}
+                onPress={reading.markAll}
+              />
+            </View>
+          )}
+          {!!since && (
+            <Action kind="plain" label={t.newest} onPress={() => begin(0)} />
+          )}
+          {!since && !!thread.firstUnread && !!reading.count && (
+            <Action
+              kind="plain"
+              label={t.firstUnread}
+              onPress={() => begin(thread.firstUnread || 0)}
+            />
+          )}
+        </View>
+      )}
       {!selection.active && anchor > 0 && items.length > 0 && (
         <View style={styles.rail}>
           <Action label={dayLabel(anchor, locale, t)} onPress={jump} />

@@ -55,6 +55,7 @@ export const s = StyleSheet.create({
     justifyContent: 'center',
   },
   button: { paddingHorizontal: layout.padding, paddingVertical: layout.gap },
+  mini: { width: 18, height: 18, borderRadius: 6 },
   icon: { width: 40, height: 40, borderRadius: 10 },
   faded: { opacity: 0.65 },
   flip: { transform: [{ scaleX: -1 }] },
@@ -205,7 +206,7 @@ export function Search({
 }
 
 const cache = new Map<string, string>();
-export function AppIcon({ pkg }: { pkg: string }) {
+export function AppIcon({ pkg, small }: { pkg: string; small?: boolean }) {
   const [image, setImage] = useState(cache.get(pkg));
   useEffect(() => {
     let live = true;
@@ -226,10 +227,10 @@ export function AppIcon({ pkg }: { pkg: string }) {
     };
   }, [pkg]);
   return image ? (
-    <Image source={{ uri: image }} style={s.icon} />
+    <Image source={{ uri: image }} style={small ? s.mini : s.icon} />
   ) : (
-    <View style={[s.icon, s.center]}>
-      <Glyph name="apps" />
+    <View style={[small ? s.mini : s.icon, s.center]}>
+      <Glyph name="apps" size={small ? 16 : 22} />
     </View>
   );
 }
@@ -259,7 +260,7 @@ export function useTask() {
     task().catch(() => Alert.alert(t.error));
   };
 }
-export function useResource<T>(load: () => Promise<T>) {
+export function useResource<T>(load: () => Promise<T>, revision = 0) {
   const [value, setValue] = useState<T>();
   const [error, setError] = useState(false);
   const [attempt, refresh] = React.useReducer((n: number) => n + 1, 0);
@@ -276,6 +277,6 @@ export function useResource<T>(load: () => Promise<T>) {
     return () => {
       live = false;
     };
-  }, [load, attempt]);
+  }, [load, attempt, revision]);
   return { value, error, refresh };
 }

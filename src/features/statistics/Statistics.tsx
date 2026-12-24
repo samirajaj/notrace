@@ -16,10 +16,17 @@ export function formatSize(bytes: number) {
     ? Math.ceil(bytes / 1024) + ' KiB'
     : (bytes / 1048576).toFixed(1) + ' MiB';
 }
-export function Statistics({ count }: { count: number }) {
+export function Statistics({
+  count,
+  revision,
+}: {
+  count: number;
+  revision?: number;
+}) {
   const { t, locale } = useTheme();
   const { value, error, refresh } = useResource(
     useCallback(() => Native.stats(), []),
+    revision,
   );
   if (error) return <Failure retry={refresh} />;
   if (!value) return <Busy />;

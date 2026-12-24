@@ -24,7 +24,9 @@ export function ThreadActions({
       update({ ...thread, [field]: Number(value) });
     });
   }
-  const scope = thread.thread.startsWith('s:')
+  const scope = thread.thread.startsWith('a:')
+    ? t.channelScope
+    : !thread.thread.startsWith('n:')
     ? t.exclusionScope
     : t.sessionScope;
   return (

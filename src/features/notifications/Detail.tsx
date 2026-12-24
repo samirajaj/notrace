@@ -1,3 +1,4 @@
+import { Avatar } from '../../components/Avatar';
 import { FolderPicker } from './FolderPicker';
 import React, { useCallback, useState } from 'react';
 import {
@@ -10,7 +11,6 @@ import {
 } from 'react-native';
 import {
   Action,
-  AppIcon,
   Busy,
   Card,
   Failure,
@@ -26,11 +26,13 @@ const styles = StyleSheet.create({ picture: { width: '100%', height: 240 } });
 export function DetailView({
   id,
   ordinal,
+  onRead,
   back,
   changed,
 }: {
   id: number;
   ordinal: number;
+  onRead?: (delta: number) => void;
   back: () => void;
   changed: () => void;
 }) {
@@ -60,7 +62,31 @@ export function DetailView({
       )
     : [];
   const time = (ms: number) => new Date(ms).toLocaleString(locale);
+  const unread = Boolean(message?.unread ?? n.unread);
+  const extra: Record<string, string | number> = JSON.parse(n.metadata || '{}');
+  const fields = [
+    'ticker',
+    'bigTitle',
+    'lines',
+    'eventTime',
+    'badge',
+    'progress',
+    'buttons',
+    'timeout',
+    'visibility',
+    'priority',
+  ] as const;
   const metadata = [
+    [t.mediaType, message?.mime],
+    [t.flags, String(n.flags)],
+    ...fields.flatMap(key => {
+      const value = extra[key];
+      return value == null ||
+        text.includes(String(value)) ||
+        preview.includes(String(value))
+        ? []
+        : [[t[key], key === 'eventTime' ? time(Number(value)) : String(value)]];
+    }),
     [t.posted, time(message?.sent ?? n.posted)],
     [t.captured, time(message?.captured ?? n.captured)],
     [t.updated, time(n.updated)],
@@ -75,7 +101,12 @@ export function DetailView({
       <Label muted>{t.disclaimer}</Label>
       <Card>
         <View style={s.row}>
-          <AppIcon pkg={n.packageName} />
+          <Avatar
+            name={message?.sender}
+            image={message?.portrait || (!n.isGroup ? n.largeIcon : null)}
+            appIcon={n.appIcon}
+            pkg={n.packageName}
+          />
           <View style={s.fill}>
             <Label style={s.heading}>{n.label}</Label>
             <Label muted style={s.caption}>
@@ -95,6 +126,17 @@ export function DetailView({
           </Label>
         )}
       </Card>
+      <Action
+        label={unread ? t.markRead : t.markUnread}
+        onPress={() =>
+          task(async () => {
+            await Native.mark([{ id, ordinal }], unread);
+            onRead?.(unread ? -1 : 1);
+            refresh();
+            changed();
+          })
+        }
+      />
       {message && <Label muted>{t.messageScope}</Label>}
       {organize && (
         <FolderPicker
@@ -164,6 +206,20 @@ export function DetailView({
         </Card>
       )}
       <Card>
+        <Label style={s.heading}>{t.moreDetails}</Label>
+        {(
+          [
+            ['smallIcon', n.smallIcon],
+            ['largeIcon', n.largeIcon],
+          ] as const
+        ).map(([field, key]) =>
+          key && key !== message?.portrait ? (
+            <View key={field} style={s.row}>
+              <Avatar image={key} size={36} />
+              <Label muted>{t[field]}</Label>
+            </View>
+          ) : null,
+        )}
         {metadata.map(([key, value]) =>
           value ? (
             <View key={key}>

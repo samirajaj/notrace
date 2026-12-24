@@ -3,13 +3,13 @@ import { View, Pressable, StyleSheet } from 'react-native';
 import { Glyph, Label, s, useTheme } from '../components/ui';
 
 const main = {
-  home: 'bell',
-  chats: 'chat',
+  inbox: 'chat',
   find: 'search',
   saved: 'archive',
+  stats: 'stats',
   settings: 'settings',
 } as const;
-export type Tab = keyof typeof main | 'apps' | 'stats';
+export type Tab = keyof typeof main | 'apps' | 'home';
 const styles = StyleSheet.create({
   chat: {
     width: 20,
@@ -72,7 +72,7 @@ export function Navigation({
                 selected && { backgroundColor: colors.selected },
               ]}
             >
-              {tab === 'chats' ? (
+              {tab === 'inbox' ? (
                 <View style={[styles.chat, { borderColor: color }]}>
                   {[0, 1, 2].map(key => (
                     <View

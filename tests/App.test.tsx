@@ -40,6 +40,8 @@ jest.mock('../src/native/NativeArchive', () => ({
   monitor: jest.fn(async () => true),
   icon: jest.fn(async () => ''),
   page: jest.fn(async () => []),
+  threads: jest.fn(async () => []),
+  mark: jest.fn(async () => true),
   preference: jest.fn(async () => true),
 }));
 
@@ -126,8 +128,11 @@ test('onboarded owners can browse, search and find saved entries from the main t
   });
   expect(jest.mocked(Native.page).mock.calls.at(-1)?.[2]).toBe(true);
   await act(async () => {
-    tab('Home').props.onPress();
+    tab('Inbox').props.onPress();
   });
-  expect(app.root.findAllByType(Search)).toHaveLength(0);
+  expect(app.root.findByType(Search).props.placeholder).toBe(
+    'Search people or messages',
+  );
+  expect(Native.mark).not.toHaveBeenCalled();
   await act(() => app.unmount());
 });

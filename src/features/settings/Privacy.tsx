@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, View, Switch } from 'react-native';
 import { Action, Label, s, Card, useTheme, useTask } from '../../components/ui';
 import Native, { Config } from '../../native/NativeArchive';
 
@@ -23,6 +23,17 @@ export function Privacy({
   return (
     <Card>
       <Label style={s.heading}>{t.privacyTitle}</Label>
+      <View style={s.row}>
+        <Label style={s.fill}>{t.autoRead}</Label>
+        <Switch
+          accessibilityLabel={t.autoRead}
+          value={config.autoRead === true}
+          onValueChange={value => save('autoRead', value ? 'yes' : 'no')}
+        />
+      </View>
+      <Label muted style={s.caption}>
+        {t.readHint}
+      </Label>
       <Action
         label={config.appLock ? t.disableLock : t.enableLock}
         selected={config.appLock}

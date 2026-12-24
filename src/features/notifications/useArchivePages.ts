@@ -3,6 +3,7 @@ import Native, { Entry } from '../../native/NativeArchive';
 import { interval, Range, afterDay } from './dates';
 
 type Filters = {
+  since?: number;
   query: string;
   source: string;
   favorites: boolean;
@@ -19,6 +20,7 @@ type Filters = {
 export function useArchivePages(
   {
     query,
+    since = 0,
     source,
     favorites,
     range,
@@ -62,7 +64,7 @@ export function useArchivePages(
           query,
           source,
           favorites,
-          start,
+          since || start,
           end,
           cursor?.posted ?? 0,
           cursor?.id ?? 0,
@@ -83,6 +85,7 @@ export function useArchivePages(
     },
     [
       query,
+      since,
       source,
       favorites,
       range,
@@ -118,6 +121,41 @@ export function useArchivePages(
     else load();
   }, [incoming, load]);
 
+  const [hasEarlier, setEarlier] = useState(false);
+  useEffect(() => setEarlier(Boolean(since)), [since, revision]);
+  async function earlier() {
+    if (!hasEarlier || busy || !items.length) return;
+    const first = items[0]!;
+    const id = ++request.current;
+    setBusy(true);
+    try {
+      const page = await Native.page(
+        '',
+        source,
+        false,
+        0,
+        0,
+        first.posted,
+        first.id,
+        first.ordinal,
+        {
+          thread,
+          sender: '',
+          content: '',
+          sort: 'newest',
+          folder: 0,
+          score: 0,
+        },
+      );
+      if (request.current !== id) return;
+      setEarlier(page.length === 40);
+      setItems(prev => [...page.reverse(), ...prev]);
+    } catch {
+      if (request.current === id) setError(true);
+    } finally {
+      if (request.current === id) setBusy(false);
+    }
+  }
   function older() {
     if (!more || busy) return;
     browsing.current = true;
@@ -126,6 +164,8 @@ export function useArchivePages(
 
   return {
     items,
+    earlier,
+    hasEarlier,
     busy,
     more,
     pending,
