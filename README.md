@@ -27,7 +27,7 @@ Android screenshots use the separate Demo Inbox emulator fixture. All names and 
 
 Requires Android 8.1 (API 27) or later. The current build targets API 37.
 
-1. When a signed version is available, download its APK and matching checksum from [GitHub Releases](https://github.com/samirajaj/notrace/releases). No public release is claimed here. Verify both the checksum and the signing certificate from a trusted source.
+1. Download the [signed Android APK](https://github.com/samirajaj/notrace/releases/download/v0.2.0/Notrace-0.2.0.apk) and its [SHA-256 checksum](https://github.com/samirajaj/notrace/releases/download/v0.2.0/Notrace-0.2.0.apk.sha256) for [v0.2.0](https://github.com/samirajaj/notrace/releases/tag/v0.2.0). Verify the file digest and compare the [signing certificate fingerprint](docs/RELEASE.md#sign-on-a-trusted-machine) against a trusted record.
 2. Open the APK on your device. Allow installation from that source only if you trust it. The separately identified preview is for testing. Unsigned APKs cannot be installed.
 3. Read the access explanation, tap **Open notification access** and enable Notrace in Android settings. Return to the app and choose the apps to archive. If device policy blocks access, capture stays unavailable.
 4. To stop, switch off an app or revoke notification access in Android settings. Existing records remain until deleted or expired.
