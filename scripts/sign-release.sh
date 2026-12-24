@@ -29,7 +29,8 @@ trap 'rm -f "$temp/$name" "$temp/$name.idsig"; rmdir "$temp"' EXIT
   --ks-pass env:NOTRACE_STORE_PASSWORD --key-pass env:NOTRACE_KEY_PASSWORD \
   --out "$temp/$name" "$input"
 report=$("$tools/apksigner" verify --verbose --print-certs "$temp/$name")
-actual=$(awk '/^Signer #1 certificate SHA-256 digest:/{print $NF}' <<<"$report")
+grep -Fxq 'Number of signers: 1' <<<"$report"
+actual=$(awk '/^(V[0-9.]+ Signer:|Signer #[0-9]+) certificate SHA-256 digest:/{print $NF}' <<<"$report")
 [[ "$actual" =~ ^[[:xdigit:]]{64}$ && "${actual,,}" == "${NOTRACE_CERT_SHA256,,}" ]]
 if grep -Eq 'CN=Android Debug|^Signer #2 certificate' <<<"$report"; then
   echo "Rejected debug or unexpected additional signing identity" >&2

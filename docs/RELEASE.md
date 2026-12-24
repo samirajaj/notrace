@@ -1,10 +1,26 @@
 # Android release procedure
 
-1. Keep the application ID fixed. Increment versionCode for every distributed build. Match versionName in android/app/build.gradle, package.json, the lockfile and an approved vMAJOR.MINOR.PATCH tag. Update CHANGELOG.md.
-2. Verify `npm ci`, `npm run check` and, under android, `./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:lintRelease :app:assembleRelease`. The release output in app/build/outputs/apk/release is unsigned. It cannot be installed directly. Preview uses the development key and a separate .preview ID. Never distribute preview as an official update.
-3. The owner can create a permanent key once on a trusted offline system. For example, use `keytool -genkeypair -keystore /secure/notrace.jks -storetype JKS -alias notrace -keyalg RSA -keysize 4096 -validity 12000`. Enter secrets at prompts. Keep encrypted offline backups of key and passwords separately. Loss can make upgrades impossible. Record the SHA-256 certificate digest independently using `keytool -list -v -keystore /secure/notrace.jks -alias notrace`.
-4. Protect release tags and configure the release environment with required reviewers before adding secrets. Use NOTRACE_KEYSTORE_BASE64, NOTRACE_KEY_ALIAS, NOTRACE_STORE_PASSWORD and NOTRACE_KEY_PASSWORD as environment secrets. Base64 is transport encoding and must remain secret. Set NOTRACE_CERT_SHA256 to the independently checked 64 hexadecimal digits without separators. Locally on Linux set NOTRACE_KEYSTORE to the file path instead of using base64, export the same alias, password and fingerprint variables securely and run `bash scripts/sign-release.sh` at the repository root.
-5. The tag workflow signs only after tests and explicit environment controls. It verifies alignment, identity and signature and uploads a candidate APK and checksum with read-only repository access. It has no publication step. A manual run requires a version tag. Never expose keys to pull requests or build unreviewed tag content with secrets.
-6. Verify the digest with `sha256sum -c Notrace-VERSION.apk.sha256` and use [apksigner](https://developer.android.com/tools/apksigner) to compare the certificate against your independent record. Install on a clean test device and over the last approved version with `adb install -r`. Check retained data, access and signed offline startup. With explicit owner approval only, attach the verified pair to a GitHub Release and include the matching changelog entry.
+## Prepare the build
 
-[Android signing guidance](https://developer.android.com/studio/publish/app-signing) explains key continuity. An APK suits direct installation. A future Play submission can use an AAB and requires a separate distribution decision.
+1. Keep the application ID `me.samirajaj.notrace`. Increment versionCode for each distributed build. Match versionName in android/app/build.gradle, package.json, the lockfile and the approved vMAJOR.MINOR.PATCH tag. Update CHANGELOG.md.
+2. Run `npm ci`, `npm run check` and, under android, `./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:lintRelease :app:assembleRelease`.
+3. Check permissions and inspect the unsigned APK for private files and local paths. Preview uses the development key and a separate application ID. Never distribute preview as an official update.
+
+## Sign on a trusted machine
+
+Keep the original production keystore and both passwords outside the checkout and GitHub. Maintain independent encrypted backups with a tested recovery process. Replacing the key can prevent installed copies from updating. See [Android signing guidance](https://developer.android.com/studio/publish/app-signing).
+
+For local signing on Linux, provide NOTRACE_KEYSTORE, NOTRACE_KEY_ALIAS, NOTRACE_STORE_PASSWORD, NOTRACE_KEY_PASSWORD and NOTRACE_CERT_SHA256 through a secure process environment. Run `bash scripts/sign-release.sh` from the repository root. On Windows, use the same Android build tools with a local password vault. Keep secrets out of arguments, shell history, logs and build jobs.
+
+The production certificate SHA-256 fingerprint is public.
+
+```text
+121662ceb366f90b3c0a28e0efaf20780c910e36997abf2e1c128a71e25bcbf9
+```
+
+## Verify and publish
+
+- Check `zipalign -c -P 16 4`, `apksigner verify --verbose --print-certs` and `sha256sum -c Notrace-VERSION.apk.sha256`. Compare the single signer's certificate to an independently trusted record.
+- Install on a clean test device. Test upgrades from the previous production version when available.
+- With owner approval, publish only the verified APK and its checksum from the reviewed commit. Include installation instructions, the public certificate fingerprint and privacy limitations.
+- The release workflow downloads the published files with read-only permissions. It verifies the checksum, alignment, package ID, version, release flags and signing certificate. It can also be run manually with a published version tag. No signing material is needed on the runner.

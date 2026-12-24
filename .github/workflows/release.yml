@@ -1,61 +1,51 @@
-name: Signed release candidate
+name: Verify published Android release
 on:
-  push:
-    tags: ['v*.*.*']
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Published version tag
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
-  candidate:
-    if: startsWith(github.ref, 'refs/tags/v')
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
-    environment: release
+    timeout-minutes: 12
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      CERT_SHA256: 121662ceb366f90b3c0a28e0efaf20780c910e36997abf2e1c128a71e25bcbf9
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.13.0
-          cache: npm
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: npm ci
-      - run: npm run check
-      - name: Install Android SDK packages
-        run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
-            "platforms;android-37.0" "build-tools;37.0.0" \
-            "ndk;28.2.13676358" "cmake;3.22.1"
-      - name: Test and build unsigned release
-        working-directory: android
-        run: ./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
-      - name: Sign and verify the approved certificate
+      - name: Fetch the signed APK and checksum
         env:
-          KEY_MATERIAL: ${{ secrets.NOTRACE_KEYSTORE_BASE64 }}
-          NOTRACE_STORE_PASSWORD: ${{ secrets.NOTRACE_STORE_PASSWORD }}
-          NOTRACE_KEY_PASSWORD: ${{ secrets.NOTRACE_KEY_PASSWORD }}
-          NOTRACE_KEY_ALIAS: ${{ secrets.NOTRACE_KEY_ALIAS }}
-          NOTRACE_CERT_SHA256: ${{ vars.NOTRACE_CERT_SHA256 }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          umask 077
-          export NOTRACE_KEYSTORE="$RUNNER_TEMP/notrace.jks"
-          trap 'rm -f "$NOTRACE_KEYSTORE"' EXIT
-          printf '%s' "$KEY_MATERIAL" | base64 --decode > "$NOTRACE_KEYSTORE"
-          unset KEY_MATERIAL
-          bash scripts/sign-release.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: verified-release
-          path: |
-            dist/*.apk
-            dist/*.apk.sha256
-          if-no-files-found: error
-          retention-days: 7
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          apk="Notrace-${TAG#v}.apk"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "$apk" --pattern "$apk.sha256"
+          digest=$(sha256sum "$apk" | cut -d ' ' -f1)
+          [[ "$digest  $apk" == "$(cat "$apk.sha256")" ]]
+          echo "APK=$apk" >> "$GITHUB_ENV"
+
+      - name: Verify the Android package and signing certificate
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;37.0.0"
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          "$tools/zipalign" -c -P 16 4 "$APK"
+          badging=$("$tools/aapt" dump badging "$APK")
+          grep -Fq "package: name='me.samirajaj.notrace'" <<<"$badging"
+          grep -Fq "versionName='${TAG#v}'" <<<"$badging"
+          if grep -Fq 'application-debuggable' <<<"$badging"; then
+            exit 1
+          fi
+          report=$("$tools/apksigner" verify --verbose --print-certs "$APK")
+          grep -Fxq 'Number of signers: 1' <<<"$report"
+          actual=$(awk '/^(V[0-9.]+ Signer:|Signer #[0-9]+) certificate SHA-256 digest:/{print $NF}' <<<"$report")
+          [[ "${actual,,}" == "$CERT_SHA256" ]]
