@@ -62,7 +62,7 @@ internal class ArchiveStore(
         val allowed = when (key) {
             "theme" -> setOf("system", "dark", "light")
             "language" -> setOf("en", "ar")
-            "expireCodes", "categories", "private" -> setOf("yes","no")
+            "expireCodes", "categories", "private", "autoRead" -> setOf("yes","no")
             "density" -> setOf("compact", "comfortable")
             "textSize" -> setOf("normal", "large")
             "onboarded" -> setOf("yes")
@@ -102,9 +102,14 @@ internal class ArchiveStore(
             (previous != null && previous["posted"] as Double > n.posted)) return
 
         val previousChat = previous?.get("conversation") as? String
-        val shortcut = n.shortcut?.let { "s:$it" }
+        val shortcut = when {
+            n.messages.isEmpty() && n.category != "msg" -> "a:${n.shortcut ?: n.channel ?: n.category.orEmpty()}"
+            n.shortcut != null -> "s:${n.shortcut}"
+            n.person != null && !n.group -> "p:${n.person}"
+            else -> null
+        }
         val former = previous?.get("thread") as? String
-        val changedChat = if (shortcut != null || former?.startsWith("s:") == true) {
+        val changedChat = if (shortcut != null || former?.startsWith("s:") == true || former?.startsWith("p:") == true) {
             shortcut != former
         } else if (previousChat != null || n.conversation != null) {
             previousChat != n.conversation
@@ -124,8 +129,20 @@ internal class ArchiveStore(
         }
         try {
             transaction {
+                if (query("SELECT appIcon FROM applications WHERE packageName=?", n.packageName)
+                        .single()["appIcon"] == null) {
+                    val icon = runCatching { context.packageManager.getApplicationIcon(n.packageName) }.getOrNull()
+                    db.keep(thumbnail(icon))?.let {
+                        db.execSQL("UPDATE applications SET appIcon=? WHERE packageName=?", arrayOf(it, n.packageName))
+                    }
+                }
                 val values = ContentValues().apply {
                     put("packageName", n.packageName)
+                    put("largeIcon", db.keep(n.large))
+                    put("smallIcon", db.keep(n.small))
+                    put("isGroup", if (n.group || n.conversation != null) 1 else 0)
+                    put("metadata", n.metadata)
+                    put("unread", 1)
                     put("systemKey", n.systemKey)
                     put("notificationId", n.notificationId)
                     put("tag", n.tag)
@@ -173,7 +190,28 @@ internal class ArchiveStore(
         }
     }
 
-    fun threads(source: String, query: String, offset: Int) = db.threads(source, query, offset)
+    fun threads(source: String, query: String, offset: Int, filter: String = "") =
+        db.threads(source, query, offset, filter)
+
+    fun thumbnailUri(key: String) = query("SELECT png FROM icons WHERE key=?", key)
+        .firstOrNull()?.get("png")?.let { "data:image/png;base64,$it" }.orEmpty()
+
+    fun mark(items: List<ItemKey>, read: Boolean) = transaction {
+        require(items.size in 1..100)
+        for ((id, ordinal) in items.distinct()) {
+            val state = if (read) 0 else 1
+            if (ordinal >= 0) db.execSQL("UPDATE messages SET unread=? WHERE parent=? AND ordinal=?",
+                arrayOf<Any>(state, id, ordinal))
+            else db.execSQL("UPDATE notifications SET unread=? WHERE id=?", arrayOf<Any>(state, id))
+        }
+    }
+
+    fun readThread(pkg: String, thread: String) = transaction {
+        val scope = "SELECT id FROM notifications WHERE packageName=? AND thread=?"
+        val args = arrayOf(pkg, thread)
+        db.execSQL("UPDATE messages SET unread=0 WHERE unread=1 AND parent IN ($scope)", args)
+        db.execSQL("UPDATE notifications SET unread=0 WHERE packageName=? AND thread=?", args)
+    }
 
     fun threadOption(pkg: String, thread: String, field: String, value: Boolean) = transaction {
         db.threadOption(pkg, thread, field, value)
@@ -188,11 +226,11 @@ internal class ArchiveStore(
 
     fun detail(id: Long, ordinal: Long = -1): Row {
         val key = id.toString()
-        val row = query("""SELECT notifications.*,label,filename FROM notifications JOIN applications
+        val row = query("""SELECT notifications.*,label,appIcon,filename FROM notifications JOIN applications
             USING(packageName) LEFT JOIN attachments ON parent=id WHERE id=?""", key).single()
         val picture = (row["filename"] as? String)?.let { File(images, it) }?.takeIf { it.exists() }
         val messages = if (ordinal < 0) emptyList() else query(
-            "SELECT sender,body,sent,captured,starred FROM messages WHERE parent=? AND ordinal=?", key, ordinal.toString()
+            "SELECT sender,body,sent,captured,starred,portrait,mime,unread FROM messages WHERE parent=? AND ordinal=?", key, ordinal.toString()
         ).also { check(it.size == 1) }
         return row.minus(listOf("filename", "fingerprint", "active", "terms", "author", "thread")) + mapOf(
             "messages" to messages,
@@ -219,22 +257,11 @@ internal class ArchiveStore(
     }
 
     internal fun sweep() {
+        db.sweepIcons()
         val kept = query("SELECT filename FROM attachments").map { it["filename"] }.toHashSet()
         images.listFiles()?.filterNot { it.name in kept }?.forEach { it.delete() }
         swept = true
     }
 
-    fun stats(): Row {
-        val file = context.getDatabasePath(helper.databaseName)
-        val size = listOf("", "-wal", "-shm", "-journal").sumOf { File(file.path + it).length() } +
-            (images.listFiles()?.sumOf { it.length() } ?: 0)
-        return mapOf(
-            "bytes" to size.toDouble(),
-            "total" to query("SELECT count(*) AS total FROM notifications").single()["total"],
-            "apps" to query("""SELECT packageName,label,count(*) AS total FROM notifications
-                JOIN applications USING(packageName) GROUP BY packageName ORDER BY total DESC"""),
-            "days" to query("""SELECT date(posted/1000,'unixepoch','localtime') AS day,count(*) AS total
-                FROM notifications GROUP BY day ORDER BY day DESC LIMIT 7""")
-        )
-    }
+    fun stats(): Row = db.statistics(context.getDatabasePath(helper.databaseName), images)
 }

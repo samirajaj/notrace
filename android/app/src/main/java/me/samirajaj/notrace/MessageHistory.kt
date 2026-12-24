@@ -25,9 +25,10 @@ internal fun SQLiteDatabase.appendMessages(id: Long, snapshot: Snapshot, now: Lo
         it.simpleQueryForLong()
     }
     fun insert(message: Message) {
-        execSQL("""INSERT INTO messages(parent,ordinal,sender,body,sent,captured,author,terms)
-            VALUES(?,?,?,?,?,?,?,?)""", arrayOf<Any?>(id, ordinal++, message.sender, message.body,
-                message.sent, now, fold(message.sender), fold(message.body)))
+        execSQL("""INSERT INTO messages(parent,ordinal,sender,body,sent,captured,author,terms,
+            unread,portrait,person,mime) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""", arrayOf<Any?>(id, ordinal++, message.sender, message.body,
+                message.sent, now, fold(message.sender), fold(message.body),
+                if (message.contextOnly) 0 else 1, keep(message.portrait), message.identity, message.mime))
     }
 
     if (snapshot.messages.isEmpty()) {
@@ -45,9 +46,10 @@ internal fun SQLiteDatabase.appendMessages(id: Long, snapshot: Snapshot, now: Lo
     compileStatement("""SELECT count(*) FROM messages
         WHERE parent=? AND sent=? AND sender IS ? AND body IS ?""").use { count ->
         for (raw in snapshot.messages) {
-            val message = if (raw.sent > 0) raw else raw.copy(sent = snapshot.posted)
-            val occurrence = (occurrences[message] ?: 0) + 1
-            occurrences[message] = occurrence
+            val message = if (raw.sent in 1..8640000000000000L) raw else raw.copy(sent = snapshot.posted)
+            val key = Message(message.sender, message.body, message.sent)
+            val occurrence = (occurrences[key] ?: 0) + 1
+            occurrences[key] = occurrence
             count.bindLong(1, id)
             count.bindLong(2, message.sent)
             if (message.sender == null) count.bindNull(3) else count.bindString(3, message.sender)

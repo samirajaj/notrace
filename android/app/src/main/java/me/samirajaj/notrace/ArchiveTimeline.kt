@@ -89,8 +89,9 @@ internal fun SQLiteDatabase.timeline(filter: Filter): List<Row> {
         }
         val fields = if (chat) "m.ordinal, substr(m.sender,1,180) AS sender, substr(m.body,1,320) AS messageBody"
             else "-1 AS ordinal, NULL AS sender, NULL AS messageBody"
+        val media = if (chat) "m.unread, m.portrait, m.mime" else "n.unread, NULL AS portrait, NULL AS mime"
         val source = if (chat) "messages m JOIN notifications n ON n.id=m.parent" else "notifications n"
-        return """SELECT n.id,n.packageName,a.label,$time AS posted,$favorite AS favorite,$score AS score,$kind AS kind,
+        return """SELECT n.id,n.packageName,a.label,a.appIcon,n.largeIcon,n.smallIcon,n.isGroup,$media,$time AS posted,$favorite AS favorite,$score AS score,$kind AS kind,
             substr(n.title,1,180) AS title,substr(n.conversation,1,180) AS conversation,
             substr(coalesce(n.body,n.expanded,n.summary),1,320) AS body,$fields
             FROM $source JOIN applications a ON a.packageName=n.packageName

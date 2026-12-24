@@ -18,25 +18,42 @@ internal fun installThreads(db: SQLiteDatabase) {
         END""")
 }
 
-internal fun SQLiteDatabase.threads(source: String, query: String, offset: Int): List<Row> {
+internal fun SQLiteDatabase.threads(
+    source: String,
+    query: String,
+    offset: Int,
+    filter: String,
+): List<Row> {
     val term = fold(query.take(128))
+    val predicate = when (filter) {
+        "unread" -> "sum(unseen)>0"
+        "groups" -> "max(isGroup)=1 AND max(ordinal)>=0"
+        "alerts" -> "max(ordinal)<0"
+        "chats" -> "max(ordinal)>=0"
+        else -> "1"
+    }
+    // Resolve the latest row with an explicit tie-breaker, including on older SQLite versions.
     return rows("""WITH grouped AS (
-        SELECT n.packageName,n.thread,count(*) AS total,max(m.sent) AS lastTime
-        FROM notifications n JOIN messages m ON m.parent=n.id
-        WHERE (?='' OR n.packageName=?)
-        GROUP BY n.packageName,n.thread
-        HAVING ?='' OR max(instr(n.author,?))>0 OR max(instr(m.author,?))>0)
-        SELECT g.packageName,g.thread,g.total,g.lastTime,a.label,${kindSql(true)} AS kind,
+        SELECT packageName,thread,count(*) AS total,max(eventTime) AS lastTime,
+            sum(unseen) AS unread,min(CASE WHEN unseen=1 THEN eventTime END) AS firstUnread
+        FROM inbox WHERE (?='' OR packageName=?)
+        GROUP BY packageName,thread HAVING $predicate AND
+            (?='' OR max(instr(titleKey,?))>0 OR max(instr(senderKey,?))>0 OR max(instr(bodyKey,?))>0))
+        SELECT g.*,a.label,a.appIcon,n.largeIcon,n.smallIcon,n.isGroup,m.portrait,m.sender,
+            CASE WHEN m.ordinal IS NULL THEN 1 ELSE 0 END AS alert,
+            CASE WHEN m.ordinal IS NULL THEN ${kindSql(false)} ELSE ${kindSql(true)} END AS kind,
             coalesce(n.conversation,m.sender,n.title,a.label) AS name,
-            substr(m.body,1,160) AS preview,coalesce(o.pinned,0) AS pinned,coalesce(o.excluded,0) AS excluded
-        FROM grouped g JOIN applications a USING(packageName)
-        JOIN messages m ON m.rowid=(SELECT x.rowid FROM messages x JOIN notifications y ON y.id=x.parent
-            WHERE y.packageName=g.packageName AND y.thread=g.thread AND x.sent=g.lastTime
-            ORDER BY x.parent DESC,x.ordinal DESC LIMIT 1)
-        JOIN notifications n ON n.id=m.parent
+            substr(CASE WHEN m.ordinal IS NULL THEN coalesce(n.body,n.expanded,n.summary)
+                ELSE m.body END,1,160) AS preview,
+            coalesce(o.pinned,0) AS pinned,coalesce(o.excluded,0) AS excluded
+        FROM grouped g JOIN applications a ON a.packageName=g.packageName
+        JOIN notifications n ON n.id=(SELECT x.id FROM inbox x WHERE x.packageName=g.packageName
+            AND x.thread=g.thread AND x.eventTime=g.lastTime ORDER BY x.id DESC LIMIT 1)
+        LEFT JOIN messages m ON m.parent=n.id AND m.ordinal=(
+            SELECT max(ordinal) FROM messages WHERE parent=n.id AND sent=g.lastTime)
         LEFT JOIN thread_options o ON o.packageName=g.packageName AND o.thread=g.thread
         ORDER BY pinned DESC,g.lastTime DESC,g.packageName,g.thread LIMIT 40 OFFSET ?""",
-        source,source,term,term,term,offset.coerceAtLeast(0).toString())
+        source,source,term,term,term,term,offset.coerceAtLeast(0).toString())
 }
 
 internal fun SQLiteDatabase.threadOption(pkg: String, thread: String, field: String, value: Boolean) {
