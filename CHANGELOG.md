@@ -1,11 +1,15 @@
 # Changelog
 
-## 0.3.0 · Unreleased
+## [0.3.0](https://github.com/samirajaj/notrace/releases/tag/v0.3.0) · 2026-12-24
+
+- Open a conversation inbox with app icons, available sender portraits, a latest preview and an unread count. New messages start unread. Mark them manually or opt in to marking visible messages on the phone.
+- Preserve overlapping message windows and load older archive pages while reading. Review message timestamps, available notification fields and per-app activity.
+- Track seven days of activity, saved images, database size and available space.
 
 - Browse individual saved messages, pin conversations and search by sender, content, date or application. Search recognizes Arabic spelling and digit variants.
 - Long-press an item to select multiple messages, copy text or add items to personal folders. Saving a message is local. Deleting its notification also deletes all attached messages.
 - Choose compact rows, larger text, hidden previews, optional device authentication and per-app retention. Automatic categories are estimates and can be disabled.
-- Filter the private dashboard by date range and content and choose chronological or relevance order. Detailed chat history and folders remain on the device.
+- Filter the private dashboard by date range and content and choose chronological or relevance order. The new dashboard supports conversations, manual reading and storage statistics. Uploading individual messages and thumbnails requires a separate choice during pairing. Existing connections stay preview-only. Folders remain local.
 
 ## [0.2.0](https://github.com/samirajaj/notrace/releases/tag/v0.2.0) · 2026-12-24
 

@@ -7,9 +7,9 @@
 A private notification archive for Android. Choose the apps you want to remember, then search their saved previews without opening the original apps. Use it offline or pair it with your own private dashboard. No ads or analytics.
 
 <p align="center">
-  <img src="assets/screenshots/archive.png" width="30%" alt="Light archive showing four synthetic notifications">
-  <img src="assets/screenshots/arabic.png" width="30%" alt="Dark archive in Arabic with a favorite">
-  <img src="assets/screenshots/detail.png" width="30%" alt="Local saved preview with timestamps and favorite controls">
+  <img src="assets/screenshots/archive.png" width="30%" alt="Inbox with synthetic conversations, app icons and unread counts">
+  <img src="assets/screenshots/arabic.png" width="30%" alt="Arabic inbox in dark mode">
+  <img src="assets/screenshots/activity.png" width="30%" alt="Seven-day activity and storage breakdown">
 </p>
 
 Android screenshots use the separate Demo Inbox emulator fixture. All names and messages are synthetic.
@@ -17,17 +17,19 @@ Android screenshots use the separate Demo Inbox emulator fixture. All names and 
 ## What you can do
 
 - Choose launcher-visible applications. Monitoring starts empty.
-- Read previews grouped by date. Search text, filter by app or time, and save favorites.
+- Open the inbox to see one row per identified conversation or alert channel, with the latest message, available portrait and unread count. Tap a row to read messages by date or search inside it.
+- Opening a thread leaves it unread by default. Change one item from its details or confirm **Mark all as read**. **Settings → Mark visible messages as read** is optional. These controls affect only Notrace.
+- Pin conversations, pause capture for a chat, save messages to folders or open the chronological archive. Search by sender, content, application or date range in Arabic or English.
 - Inspect available conversation fields, messages, timestamps and supported inline pictures.
-- See counts by app, recent daily activity and local storage usage.
-- Keep entries indefinitely or expire them after 7, 30 or 90 days. Delete an entry or clear the archive.
+- See seven days of activity, notification and message counts, unread totals, thumbnail and picture usage and free space.
+- Set default and per-app retention, hide previews, enable device authentication and optionally expire recognized verification codes.
 - Switch between English and Arabic, including RTL layouts, and use light, dark or system appearance.
 
 ## Install and start
 
 Requires Android 8.1 (API 27) or later. The current build targets API 37.
 
-1. Download the [signed Android APK](https://github.com/samirajaj/notrace/releases/download/v0.2.0/Notrace-0.2.0.apk) and its [SHA-256 checksum](https://github.com/samirajaj/notrace/releases/download/v0.2.0/Notrace-0.2.0.apk.sha256) for [v0.2.0](https://github.com/samirajaj/notrace/releases/tag/v0.2.0). Verify the file digest and compare the [signing certificate fingerprint](docs/RELEASE.md#sign-on-a-trusted-machine) against a trusted record.
+1. Download the [signed Android APK](https://github.com/samirajaj/notrace/releases/download/v0.3.0/Notrace-0.3.0.apk) and its [SHA-256 checksum](https://github.com/samirajaj/notrace/releases/download/v0.3.0/Notrace-0.3.0.apk.sha256) for [v0.3.0](https://github.com/samirajaj/notrace/releases/tag/v0.3.0). Verify the file digest and compare the [signing certificate fingerprint](docs/RELEASE.md#sign-on-a-trusted-machine) against a trusted record.
 2. Open the APK on your device. Allow installation from that source only if you trust it. The separately identified preview is for testing. Unsigned APKs cannot be installed.
 3. Read the access explanation, tap **Open notification access** and enable Notrace in Android settings. Return to the app and choose the apps to archive. If device policy blocks access, capture stays unavailable.
 4. To stop, switch off an app or revoke notification access in Android settings. Existing records remain until deleted or expired.
@@ -35,8 +37,8 @@ Requires Android 8.1 (API 27) or later. The current build targets API 37.
 ## Private dashboard
 
 <p align="center">
-  <img src="assets/screenshots/dashboard.png" width="73%" alt="English desktop dashboard with app filters and synthetic previews">
-  <img src="assets/screenshots/dashboard-ar.png" width="21%" alt="Arabic phone layout with dark appearance and synthetic previews">
+  <img src="assets/screenshots/dashboard.png" width="73%" alt="Desktop inbox with a synthetic group conversation">
+  <img src="assets/screenshots/dashboard-ar.png" width="21%" alt="Arabic mobile conversation in dark mode">
 </p>
 
 The optional single-owner website and API run in one Docker container with SQLite. A second container handles public HTTPS when enabled. The Android listener stays on the phone.
@@ -58,17 +60,19 @@ docker compose -f compose.yaml -f compose.https.yaml exec -T archive cat /vault/
 Use the same two files for subsequent operations on that host. Caddy handles TLS and forwards requests to the internal archive. Each host starts with its own archive and owner key. Keep the data, owner and TLS volumes. For a minimal deployment archive, see [packaging](docs/DEVELOPMENT.md#dashboard-checks-and-packaging). Use `docker compose stop` to pause a local stack. Removing volumes erases data.
 
 1. Sign in at the configured HTTPS address. In **Linked phones**, choose **Pair a phone**.
-2. On Android open **Settings → Cloud sync → Pair phone**. Enter that HTTPS address and the single-use code within five minutes. Optionally include existing records. Review the destination and confirm.
-3. Search by date, app or text, star a preview or delete it. Changes apply to the paired archive at the next sync. Use **Sync now** to request a refresh. The first page refreshes every 20 seconds while visible.
+2. On Android open **Settings → Cloud sync → Pair phone**. Enter that HTTPS address and the single-use code within five minutes. Choose whether to include existing records. **Include message history and icons** separately enables individual messages and small images. Review the destination and confirm.
+3. Choose **Inbox** for conversations or **Activity** for storage and counts. Use **All notifications** to filter by date, app or text. Notification favorites and deletions sync both ways. Reading status stays independent on each device. Use **Sync now** to request a refresh.
 4. Disconnect on the phone to stop transfers. To revoke its token and remove the server copy, choose **Unlink & erase cloud copy** on the website. This preserves the phone's local history.
+
+When upgrading, rebuild the dashboard with the same Compose project and volumes. Existing links keep their original permissions. To add detailed sync, disconnect and pair again after the dashboard upgrade. Use **Unlink & erase cloud copy** only if you want to delete the old hosted copy. Include saved notifications on the new link if you want to upload earlier records.
 
 For a local preview on an isolated Android test device, run `adb reverse tcp:8787 tcp:8787` and use `http://127.0.0.1:8787` in the preview app. Use synthetic data only. The production APK requires HTTPS.
 
 ## Privacy and limitations
 
-Android grants broad notification access. Notrace checks the selected package before saving content. Cloud sync is disabled until you pair. The server can read synced app labels and packages, titles, preview text, times and favorites. Pictures and structured message history remain local. Use only a host you trust. Captured data is stored in private SQLite tables and files with backup exclusions. The published 0.2.0 APK has no app lock. The 0.3.0 preview offers optional device authentication when returning to the archive. SQLite has no additional passphrase. Anyone able to use the unlocked device and app may read the archive. Copying text transfers it to the system clipboard.
+Android grants broad notification access. Notrace checks the selected package before saving content. Cloud sync is disabled until you pair. The server can read synced app labels and packages, titles, preview text, times and favorites. With detailed sync enabled, the server also receives individual messages, sender names, initial read status, conversation identifiers and thumbnails. Full-size attachments and folders stay local. The server has access to the uploaded content. Use only a host you trust. Captured data is stored in private SQLite tables and files with backup exclusions. Device authentication on return is optional. SQLite has no additional passphrase. Anyone able to use the unlocked device and app may read the archive. Copying text transfers it to the system clipboard.
 
-Opening a record does not launch a source activity, invoke an action or cancel the source notification. The archive cannot recover hidden text, deleted history or unavailable attachments. Android may redact sensitive information, restrict work profiles or delay the listener. Force-stop and process interruptions can create gaps. Retention runs during use and capture, including favorites. See [privacy details](docs/SECURITY_AND_PRIVACY.md).
+Opening a record does not launch a source activity, invoke an action or cancel the source notification. Conversation grouping uses app-provided identifiers when available. Without them, new notifications can appear as separate threads to avoid combining different people with the same name. The archive cannot recover hidden text, deleted history or unavailable attachments. Android may redact sensitive information, restrict work profiles or delay the listener. Force-stop and process interruptions can create gaps. Retention runs during use and capture, including favorites. See [privacy details](docs/SECURITY_AND_PRIVACY.md).
 
 ## Build locally
 
