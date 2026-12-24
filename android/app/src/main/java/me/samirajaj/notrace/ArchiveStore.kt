@@ -122,6 +122,8 @@ internal class ArchiveStore(
         val identity = shortcut ?: former?.takeUnless { changedChat }
         if (identity != null && query("""SELECT 1 FROM thread_options
                 WHERE packageName=? AND thread=? AND excluded=1""",n.packageName,identity).isNotEmpty()) return
+        val current = if (changedChat) null else (previous?.get("id") as? Double)?.toLong()
+        val window = db.newWindow(n, shortcut, current) ?: return
         val file = n.picture?.takeIf { it.size in 1..524288 }?.let { bytes ->
             images.mkdirs()
             val target = File(images, UUID.randomUUID().toString() + ".jpg")
@@ -176,7 +178,7 @@ internal class ArchiveStore(
                     db.delete("attachments", "parent=?", where)
                     id
                 }
-                db.appendMessages(id, n, now)
+                db.appendMessages(id, window, now)
                 file?.let {
                     db.execSQL("INSERT INTO attachments VALUES(?,?,?)", arrayOf<Any>(id, it.name, it.length()))
                 }

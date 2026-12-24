@@ -58,6 +58,23 @@ class InboxTest {
         assertEquals(7, (store.stats()["days"] as List<*>).size)
     }
 
+    @Test fun repostedWindowsRetainCountsWithoutMergingUnrelatedConversations() {
+        val first = Message("ريم", "Hello", 50)
+        val second = first.copy(body = "Two", sent = 60)
+        store.save(note.copy(messages = listOf(first)))
+        store.readThread("sample", "p:peer")
+        store.removed("sample", "live")
+        store.save(note.copy(systemKey = "repost", messages = listOf(first)))
+        assertEquals(1.0, store.stats()["total"])
+        store.save(note.copy(systemKey = "next", messages = listOf(first, first, second)))
+        val row = store.threads("", "", 0).single()
+        assertEquals(3.0, row["total"])
+        assertEquals(2.0, row["unread"])
+        store.save(note.copy(systemKey = "other", person = "other", messages = listOf(first)))
+        assertEquals(2, store.threads("", "", 0).size)
+        assertEquals(4.0, store.stats()["messages"])
+    }
+
     @Test fun iconsAreSharedAndPurgedWithTheLastReference() {
         val image = Thumbnail("icon", "AA==")
         store.save(note.copy(large = image, messages = listOf(
