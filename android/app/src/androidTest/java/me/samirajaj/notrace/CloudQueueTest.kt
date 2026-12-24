@@ -48,4 +48,39 @@ class CloudQueueTest {
             context.deleteDatabase("queue-test.db")
         }
     }
+    @Test fun inboxUploadRequiresConsentAndPaginatesWithTombstones() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val helper = ArchiveSchema(context, "events-test.db")
+        try {
+            val store = ArchiveStore(context, helper)
+            store.monitor("demo", "Inbox", true)
+            val snapshot = Snapshot("demo", "x", 1, 200, shortcut = "private-key",
+                messages = List(12) { Message("Sender", "Item $it", it+1L) })
+            store.save(snapshot)
+            val queue = store.cloud
+            queue.connect("https://example.org", "test", 1, true)
+            assertFalse(queue.batch().toString().contains("Item 1"))
+            queue.disconnect()
+            queue.connect("https://example.org", "test", 2, false, true)
+            assertEquals(0, queue.pending())
+            queue.disconnect()
+            queue.connect("https://example.org", "test", 3, true, true)
+            val part = queue.batch()
+            assertFalse(part.toString().contains("private-key"))
+            fun length(batch: JSONArray) =
+                batch.getJSONObject(0).getJSONObject("inbox").getJSONArray("messages").length()
+            assertEquals(8, length(part))
+            queue.accept(part, JSONArray())
+            assertEquals(4, length(queue.batch()))
+            queue.accept(queue.batch(), JSONArray())
+            assertEquals(0, queue.pending())
+            helper.writableDatabase.execSQL("DELETE FROM messages WHERE ordinal=5")
+            assertTrue(queue.batch().toString().contains("\"deleted\":true"))
+            store.delete(null)
+            assertTrue(queue.batch().getJSONObject(0).getBoolean("deleted"))
+        } finally {
+            helper.close()
+            context.deleteDatabase("events-test.db")
+        }
+    }
 }

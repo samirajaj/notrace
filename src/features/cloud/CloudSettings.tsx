@@ -51,6 +51,11 @@ function Linked({
           ? c.synced + ' · ' + new Date(state.synced).toLocaleString(locale)
           : c.waiting}
       </Label>
+      {state.inbox && (
+        <Label muted style={s.caption}>
+          {c.full}
+        </Label>
+      )}
       {state.problem ? (
         <Label accessibilityRole="alert">
           {revoked ? c.revoked : c.offline}

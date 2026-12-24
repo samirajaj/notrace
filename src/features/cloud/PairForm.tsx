@@ -16,6 +16,7 @@ export function PairForm({
   const [origin, setOrigin] = useState('');
   const [code, setCode] = useState('');
   const [history, setHistory] = useState(false);
+  const [inbox, setInbox] = useState(false);
   const [busy, setBusy] = useState(false);
   const style = [
     s.control,
@@ -29,7 +30,12 @@ export function PairForm({
   async function connect() {
     setBusy(true);
     try {
-      await Cloud.pair(origin.trim(), code.trim().toLowerCase(), history);
+      await Cloud.pair(
+        origin.trim(),
+        code.trim().toLowerCase(),
+        history,
+        inbox,
+      );
       finish();
     } catch {
       setCode('');
@@ -41,7 +47,12 @@ export function PairForm({
   function confirm() {
     Alert.alert(
       c.connect,
-      [origin.trim(), c.consent, history ? c.historyOn : '']
+      [
+        origin.trim(),
+        c.consent,
+        history ? c.historyOn : '',
+        inbox ? c.full : '',
+      ]
         .join('\n\n')
         .trim(),
       [
@@ -89,6 +100,20 @@ export function PairForm({
           disabled={busy}
         />
       </View>
+      <View style={s.row}>
+        <Label style={s.fill}>{c.inbox}</Label>
+        <Switch
+          accessibilityLabel={c.inbox}
+          value={inbox}
+          onValueChange={setInbox}
+          disabled={busy}
+        />
+      </View>
+      {inbox && (
+        <Label muted style={s.caption}>
+          {c.full}
+        </Label>
+      )}
       <Action
         label={busy ? t.loading : c.connect}
         kind="solid"

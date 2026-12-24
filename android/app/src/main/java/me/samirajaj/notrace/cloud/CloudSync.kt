@@ -23,16 +23,17 @@ internal class CloudSync(context: Context, private val runtime: ArchiveRuntime) 
         }
     }
 
-    fun pair(host: String, code: String, history: Boolean, complete: (Boolean) -> Unit) {
+    fun pair(host: String, code: String, history: Boolean, inbox: Boolean, complete: (Boolean) -> Unit) {
         network.execute {
             val result = runCatching {
                 val origin = CloudHttp.origin(host)
                 require(local { cloud.link() == null })
                 val response = CloudHttp.post(origin, "pair", JSONObject().put("code", code.trim()))
+                require(!inbox || response.optBoolean("inbox"))
                 val ciphertext = CloudKey.seal(origin, response.getString("token"))
                 local {
                     cleanup()
-                    cloud.connect(origin, ciphertext, response.getInt("id"), history)
+                    cloud.connect(origin, ciphertext, response.getInt("id"), history, inbox)
                     changed()
                 }
             }

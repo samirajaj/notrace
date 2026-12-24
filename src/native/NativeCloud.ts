@@ -4,6 +4,7 @@ import { TurboModuleRegistry } from 'react-native';
 export type CloudStatus = {
   origin: string;
   device: number;
+  inbox?: boolean;
   pending: number;
   synced: number;
   problem: string;
@@ -11,7 +12,12 @@ export type CloudStatus = {
 
 export interface Spec extends TurboModule {
   state(): Promise<CloudStatus>;
-  pair(origin: string, code: string, history: boolean): Promise<boolean>;
+  pair(
+    origin: string,
+    code: string,
+    history: boolean,
+    inbox: boolean,
+  ): Promise<boolean>;
   disconnect(): Promise<boolean>;
   sync(): Promise<boolean>;
 }

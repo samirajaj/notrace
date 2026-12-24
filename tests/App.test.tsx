@@ -92,7 +92,8 @@ test('cloud sync and historical uploads require explicit opt-in', async () => {
   await act(async () => {
     app.root.findByType(Action).props.onPress();
   });
-  expect(app.root.findByType(Switch).props.value).toBe(false);
+  const switches = app.root.findAllByType(Switch);
+  expect(switches.map(item => item.props.value)).toEqual([false, false]);
   expect(app.root.findAllByType(Action)[0]!.props.disabled).toBe(true);
   expect(Cloud.pair).not.toHaveBeenCalled();
   expect(Cloud.sync).not.toHaveBeenCalled();

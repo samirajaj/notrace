@@ -1,5 +1,7 @@
 const en = {
   title: 'Cloud sync',
+  inbox: 'Include message history and icons',
+  full: 'Your server can read individual messages, sender names, app icons and contact thumbnails. Reading is separate on each device. Requires dashboard 0.3.0 or newer.',
   off: 'Off. Only this phone stores your notifications.',
   address: 'Dashboard address',
   code: 'One-time code',
@@ -7,7 +9,7 @@ const en = {
   connect: 'Pair phone',
   history: 'Include saved notifications',
   consent:
-    'New saved previews, including app names, packages, sender and message text, times and favorites, will be readable on this server. Pictures stay here. Deletions and favorites sync both ways. Only pair with a server you trust.',
+    'New saved previews, including app names, packages, sender and message text, times and favorites, will be readable on this server. Large attachments stay here. Deletions and favorites sync both ways. Only pair with a server you trust.',
   historyOn: 'This includes your existing archive.',
   failed: 'Check the address and network, then generate a new code.',
   sync: 'Sync now',
@@ -25,6 +27,8 @@ const en = {
 };
 const ar: typeof en = {
   title: 'المزامنة السحابية',
+  inbox: 'مزامنة الرسائل الفردية والأيقونات',
+  full: 'سيتمكن خادمك من قراءة الرسائل الفردية وأسماء المرسلين وأيقونات التطبيقات والصور المصغّرة للجهات. حالة القراءة مستقلة على كل جهاز. يتطلب لوحة تحكم 0.3.0 أو أحدث.',
   off: 'متوقفة. تُحفظ إشعاراتك على هذا الهاتف فقط.',
   address: 'عنوان لوحة التحكم',
   code: 'رمز الربط المؤقت',
@@ -32,7 +36,7 @@ const ar: typeof en = {
   connect: 'ربط هاتف',
   history: 'تضمين الإشعارات المحفوظة سابقًا',
   consent:
-    'سيتمكن الخادم من قراءة المعاينات الجديدة، بما فيها أسماء التطبيقات ومعرّفاتها والمرسل ونص الرسالة والتوقيت والمفضلة. تبقى الصور على الهاتف. يتزامن الحذف والمفضلة في الاتجاهين. اربط بخادم تثق به فقط.',
+    'سيتمكن الخادم من قراءة المعاينات الجديدة، بما فيها أسماء التطبيقات ومعرّفاتها والمرسل ونص الرسالة والتوقيت والمفضلة. تبقى المرفقات الكبيرة على الهاتف. يتزامن الحذف والمفضلة في الاتجاهين. اربط بخادم تثق به فقط.',
   historyOn: 'يشمل ذلك الأرشيف المحفوظ سابقًا.',
   failed: 'تحقّق من العنوان والاتصال ثم أنشئ رمزًا جديدًا.',
   sync: 'مزامنة الآن',

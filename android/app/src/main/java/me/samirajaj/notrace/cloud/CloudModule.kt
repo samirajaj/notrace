@@ -29,6 +29,7 @@ internal class CloudModule(context: ReactApplicationContext) : NativeCloudSpec(c
         val link = queue.link()
         Arguments.createMap().apply {
             putString("origin", link?.origin.orEmpty())
+            putBoolean("inbox", link?.inbox == true)
             putInt("device", link?.device ?: 0)
             putDouble("synced", link?.synced?.toDouble() ?: 0.0)
             putInt("pending", queue.pending())
@@ -36,8 +37,8 @@ internal class CloudModule(context: ReactApplicationContext) : NativeCloudSpec(c
         }
     }
 
-    override fun pair(origin: String, code: String, history: Boolean, promise: Promise) {
-        runtime.cloud.pair(origin, code, history) { ok ->
+    override fun pair(origin: String, code: String, history: Boolean, inbox: Boolean, promise: Promise) {
+        runtime.cloud.pair(origin, code, history, inbox) { ok ->
             if (ok) promise.resolve(true)
             else promise.reject("PAIR_FAILED", "Pairing failed")
         }
