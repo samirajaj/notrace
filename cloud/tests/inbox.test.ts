@@ -53,6 +53,11 @@ test('paged messages preserve manual reading, device boundaries and deletion', (
     10,
   );
   assert.equal(stats(db).summary?.unread, 60);
+  assert.throws(() => mark(db, { id: 1, ordinal: 1 }));
+  for (let i = 0; i < 2; i++) mark(db, { id: 1, ordinal: 1, unread: false });
+  assert.equal(stats(db).summary?.unread, 59);
+  mark(db, { id: 1, ordinal: 1, unread: true });
+  assert.equal(stats(db).summary?.unread, 60);
   mark(db, { id: 1, all: true });
   send(1, 5, batch(40));
   assert.equal(stats(db).summary?.unread, 10);

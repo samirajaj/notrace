@@ -23,7 +23,7 @@ export function rooms(db: DatabaseSync, data: Data) {
     FROM events WHERE (?='' OR package=?)
     WINDOW w AS (PARTITION BY device,package,room ORDER BY posted DESC,id DESC,ordinal DESC
       ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING))
-    SELECT id,posted,label,package,isGroup,ordinal,substr(body,1,240) AS body,substr(sender,1,120) AS sender,
+    SELECT id,posted,label,package,isGroup,ordinal,(room!='') detailed,substr(body,1,240) AS body,substr(sender,1,120) AS sender,
         substr(coalesce(nullif(roomName,''),nullif(sender,''),nullif(title,''),label),1,180) AS title,
         total,unseen,${image},
         (SELECT png FROM pictures WHERE digest=CASE WHEN isGroup THEN roomIcon ELSE coalesce(portrait,roomIcon) END) AS avatar
@@ -79,12 +79,14 @@ export function mark(db: DatabaseSync, data: Data) {
   } else {
     const ordinal = integer(data.ordinal, -1);
     const id = integer(data.id, 1);
+    if (typeof data.unread !== 'boolean') throw new RequestError();
+    const unread = Number(data.unread);
     if (ordinal === -1)
-      db.prepare('UPDATE entries SET unread=1-unread WHERE id=?').run(id);
+      db.prepare('UPDATE entries SET unread=? WHERE id=?').run(unread, id);
     else
       db.prepare(
-        'UPDATE messages SET unread=1-unread WHERE parent=? AND ordinal=?',
-      ).run(id, ordinal);
+        'UPDATE messages SET unread=? WHERE parent=? AND ordinal=?',
+      ).run(unread, id, ordinal);
   }
   return { ok: true };
 }

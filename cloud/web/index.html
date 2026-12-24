@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/dialogs.css" />
     <link rel="stylesheet" href="/entries.css" />
     <link rel="stylesheet" href="/compact.css" />
+    <link rel="stylesheet" href="/inbox.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
@@ -40,12 +41,18 @@
           <img src="/mark.svg" width="38" alt="" /> Notrace
         </div>
         <nav>
+          <button id="inbox">
+            <img src="/icons/bell.png" alt="" /><span data-t="inbox"></span>
+          </button>
           <button id="all">
             <img src="/icons/archive.png" alt="" /><span data-t="all"></span
             ><b></b>
           </button>
           <button id="stars">
             <span aria-hidden="true">☆</span><span data-t="stars"></span><b></b>
+          </button>
+          <button id="activity">
+            <img src="/icons/stats.png" alt="" /><span data-t="activity"></span>
           </button>
         </nav>
         <h3 data-t="apps"></h3>
@@ -57,7 +64,25 @@
           <button id="logout" data-t="logout"></button>
         </footer>
       </aside>
-      <section class="feed">
+      <section id="conversations" hidden>
+        <div class="rooms">
+          <header>
+            <h1 data-t="inbox"></h1>
+            <button id="reload" data-t="refresh"></button>
+          </header>
+          <input
+            type="search"
+            id="lookup"
+            maxlength="128"
+            data-label="searchInbox"
+          />
+          <div class="choices" id="choices"></div>
+          <div id="roomlist" aria-live="polite"></div>
+          <button id="roomMore" data-t="more"></button>
+        </div>
+        <section id="reader"></section>
+      </section>
+      <section class="feed" id="archive">
         <header>
           <h1 id="heading"></h1>
           <button id="refresh" data-t="refresh"></button>

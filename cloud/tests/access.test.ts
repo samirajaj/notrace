@@ -41,7 +41,14 @@ test('owner, mobile and cross-origin requests have separate permissions', async 
   const { token, id } = await (await post('pair', { code })).json();
   assert.equal((await post('pair', { code })).status, 401);
   const device = { Authorization: 'Bearer ' + token };
-  assert.equal((await post('list', {}, { ...browser, ...device })).status, 401);
+  for (const path of ['list', 'rooms', 'stats', 'conversation', 'read']) {
+    assert.equal((await post(path, {}, { ...browser, ...device })).status, 401);
+    assert.equal(
+      (await post(path, {}, { ...session, Origin: 'https://other.example' }))
+        .status,
+      403,
+    );
+  }
   const batch = { ack: 0, entries: [] };
   assert.equal((await post('sync', batch, device)).status, 200);
   assert.equal((await post('forget', { id }, session)).status, 200);

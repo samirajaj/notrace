@@ -20,7 +20,7 @@ function previewText(tag, text, style) {
   return item;
 }
 
-async function detail(id, refresh) {
+export async function detail(id, refresh) {
   const item = await api('detail', { id });
   const actions = node('div', undefined, 'line');
   for (const action of [favorite(item), 'remove']) {

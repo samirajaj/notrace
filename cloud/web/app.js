@@ -3,12 +3,16 @@ import { api, run } from './ui.js';
 import { render } from './entries.js';
 import { phones } from './devices.js';
 import { bind, filters, navigation, reset } from './filters.js';
-
+import { setupInbox, clearInbox } from './inbox.js';
 localize();
 let entries = [];
 let request = 0;
 const refresh = () => load(false);
-const link = () => phones(refresh);
+function refreshAfterEdit() {
+  clearInbox();
+  return refresh();
+}
+const link = () => phones(refreshAfterEdit);
 
 async function load(next) {
   const serial = ++request;
@@ -30,6 +34,7 @@ async function load(next) {
 function lock() {
   ++request;
   entries = [];
+  clearInbox();
   reset();
   el('modal').close();
   el('login').reset();
@@ -66,9 +71,11 @@ el('refresh').onclick = () => run(refresh, el('refresh'));
 el('more').onclick = () => run(() => load(true), el('more'));
 el('devices').onclick = () => run(link, el('devices'));
 bind(refresh);
+setupInbox(refreshAfterEdit);
 function update() {
   if (
     document.hidden ||
+    !el('conversations').hidden ||
     el('workspace').hidden ||
     el('modal').open ||
     entries.length > 30

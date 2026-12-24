@@ -1,0 +1,206 @@
+#conversations {
+  display: grid;
+  grid-template-columns: minmax(290px, 36%) minmax(0, 1fr);
+  gap: 20px;
+  padding: 76px 24px 24px;
+  height: 100dvh;
+}
+.rooms,
+#reader {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rooms {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  min-height: 0;
+}
+#reader {
+  min-height: 0;
+}
+#reader h2 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.2rem;
+}
+#conversations header {
+  margin: 0;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.choices button {
+  white-space: nowrap;
+  font-size: 0.88rem;
+  padding-inline: 8px;
+  flex: 1 1 auto;
+}
+.choices [aria-pressed='true'],
+.pill {
+  background: var(--accent);
+  color: var(--on);
+}
+#roomlist,
+.timeline {
+  overflow: auto;
+  scrollbar-width: thin;
+  min-height: 0;
+}
+.timeline {
+  flex: 1;
+}
+.conversation {
+  width: 100%;
+  text-align: start;
+  justify-content: flex-start;
+  background: transparent;
+  padding: 14px 8px;
+  gap: 10px;
+}
+.conversation[aria-current] {
+  background: var(--tint);
+}
+.face,
+.face img {
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+.face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--accent);
+  background: var(--subtle);
+}
+.roomText {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.roomText > * {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.roomText span {
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+.pill {
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 0.84rem;
+}
+.readerEmpty {
+  margin: auto;
+  color: var(--muted);
+}
+.day {
+  display: block;
+  text-align: center;
+  margin: 14px;
+}
+.bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 92%;
+  background: var(--paper);
+  font-weight: 400;
+  border: 1px solid var(--line);
+  gap: 4px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+.bubble span {
+  white-space: pre-wrap;
+}
+.bubble strong {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bubble img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.unseen {
+  border-inline-start: 3px solid var(--accent);
+}
+.threadBack {
+  display: none;
+}
+.metrics {
+  display: grid;
+  gap: 10px;
+}
+.metrics > div {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.metrics meter {
+  width: 100%;
+}
+@media (max-width: 1050px) {
+  #conversations {
+    display: block;
+    padding: 72px 16px 16px;
+  }
+  .rooms,
+  #reader {
+    height: 100%;
+  }
+  #conversations:not(.viewing) #reader,
+  .viewing .rooms {
+    display: none;
+  }
+  .threadBack {
+    display: flex;
+  }
+}
+@media (max-width: 800px) {
+  #conversations {
+    padding: 12px;
+    height: auto;
+  }
+  .rooms {
+    min-height: 55dvh;
+  }
+  .viewing #reader {
+    height: calc(100dvh - 74px);
+    min-height: 360px;
+  }
+  #workspace:has(.viewing:not([hidden])) aside {
+    display: none;
+  }
+  #workspace:has(.viewing:not([hidden])) #conversations {
+    padding-top: 62px;
+  }
+  nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  nav button {
+    white-space: normal;
+    gap: 6px;
+    padding: 6px;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
