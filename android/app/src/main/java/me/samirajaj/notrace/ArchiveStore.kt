@@ -60,6 +60,7 @@ internal class ArchiveStore(
         val allowed = when (key) {
             "theme" -> setOf("system", "dark", "light")
             "language" -> setOf("en", "ar")
+            "categories", "private" -> setOf("yes","no")
             "density" -> setOf("compact", "comfortable")
             "textSize" -> setOf("normal", "large")
             "onboarded" -> setOf("yes")

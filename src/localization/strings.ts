@@ -1,5 +1,15 @@
 export const en = {
   archive: 'Archive',
+  classify: 'Automatic categories',
+  privateMode: 'Hide previews until opened',
+  categoryHint:
+    'Local rules may misclassify messages. Recognized codes and transactions are hidden in lists.',
+  hiddenPreview: 'Tap to reveal',
+  codes: 'Codes',
+  payments: 'Payments',
+  orders: 'Orders',
+  mail: 'Email',
+  other: 'Other',
   folders: 'Folders',
   moveTo: 'Add to folder',
   newFolder: 'Folder name',
@@ -135,6 +145,16 @@ export const en = {
 export type Strings = typeof en;
 export const ar: Strings = {
   archive: 'الأرشيف',
+  classify: 'التصنيف التلقائي',
+  privateMode: 'إخفاء المعاينات حتى فتحها',
+  categoryHint:
+    'التصنيف محلي وقد يخطئ. نُخفي معاينات الرموز والمعاملات التي نتعرّف عليها في القوائم.',
+  hiddenPreview: 'اضغط لعرض المحتوى',
+  codes: 'رموز التحقق',
+  payments: 'المعاملات',
+  orders: 'الطلبات',
+  mail: 'البريد',
+  other: 'أخرى',
   folders: 'المجلدات',
   moveTo: 'إضافة لمجلد',
   newFolder: 'اسم المجلد',

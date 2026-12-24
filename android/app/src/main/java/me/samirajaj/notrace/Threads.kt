@@ -26,7 +26,7 @@ internal fun SQLiteDatabase.threads(source: String, query: String, offset: Int):
         WHERE (?='' OR n.packageName=?)
         GROUP BY n.packageName,n.thread
         HAVING ?='' OR max(instr(n.author,?))>0 OR max(instr(m.author,?))>0)
-        SELECT g.packageName,g.thread,g.total,g.lastTime,a.label,
+        SELECT g.packageName,g.thread,g.total,g.lastTime,a.label,${kindSql(true)} AS kind,
             coalesce(n.conversation,m.sender,n.title,a.label) AS name,
             substr(m.body,1,160) AS preview,coalesce(o.pinned,0) AS pinned,coalesce(o.excluded,0) AS excluded
         FROM grouped g JOIN applications a USING(packageName)

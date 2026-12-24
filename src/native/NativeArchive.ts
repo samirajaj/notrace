@@ -10,6 +10,8 @@ export type Status = {
 };
 export type Config = {
   theme: string;
+  categories?: boolean;
+  privateMode?: boolean;
   density?: string;
   textSize?: string;
   language: string;
@@ -19,6 +21,7 @@ export type Config = {
   sources: Source[];
 };
 export type Thread = {
+  kind: string;
   packageName: string;
   thread: string;
   label: string;
@@ -40,6 +43,7 @@ export type Options = {
   score: number;
 };
 export type Entry = {
+  kind?: string;
   score?: number;
   matches?: number;
   id: number;

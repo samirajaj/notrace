@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, View, ScrollView, StyleSheet } from 'react-native';
 import { s, Label, Action, useTheme, Search } from '../../components/ui';
+import { kinds } from './Categories';
 import Native from '../../native/NativeArchive';
 import { Range, ranges } from './dates';
 
@@ -47,7 +48,7 @@ export function SearchFilters({
   saved: boolean;
   chat: boolean;
 }) {
-  const { t, colors, rtl, locale } = useTheme();
+  const { t, colors, rtl, locale, categories } = useTheme();
   const [draft, setDraft] = useState(value);
   const edit = (change: Partial<Selection>) =>
     setDraft(prev => ({ ...prev, ...change }));
@@ -108,7 +109,7 @@ export function SearchFilters({
             </View>
             <Label style={s.bold}>{t.content}</Label>
             <View style={[s.row, s.wrap]}>
-              {types
+              {[...types, ...(categories ? kinds : [])]
                 .filter(key => !chat || !['alerts', 'chats'].includes(key))
                 .map(key => (
                   <Action

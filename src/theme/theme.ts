@@ -7,12 +7,16 @@ export function appearance(
   os: string | null | undefined,
   density?: string,
   textSize?: string,
+  categories = true,
+  privateMode = false,
 ) {
   const dark = theme === 'dark' || (theme === 'system' && os === 'dark');
   const rtl = language === 'ar';
   return {
     dark,
     rtl,
+    categories,
+    privateMode,
     compact: density === 'compact',
     large: textSize === 'large',
     locale: rtl ? 'ar' : 'en',

@@ -12,6 +12,7 @@ import {
   useTheme,
 } from '../../components/ui';
 import Native, { Thread, Source } from '../../native/NativeArchive';
+import { hiddenPreview } from './Categories';
 import { Sources } from './Sources';
 import { dayLabel } from './dates';
 
@@ -24,7 +25,7 @@ export function Threads({
   open: (thread: Thread) => void;
   revision: number;
 }) {
-  const { t, locale, colors } = useTheme();
+  const { t, locale, colors, privateMode } = useTheme();
   const [query, search] = useState('');
   const [source, select] = useState('');
   const [offset, next] = useState(0);
@@ -102,14 +103,18 @@ export function Threads({
               <View style={s.fill}>
                 <View style={s.row}>
                   <Label style={[s.bold, s.fill]} numberOfLines={1}>
-                    {item.name}
+                    {hiddenPreview(item.kind, privateMode)
+                      ? item.label
+                      : item.name}
                   </Label>
                   <Label style={s.caption} muted>
                     {dayLabel(item.lastTime, locale, t)}
                   </Label>
                 </View>
                 <Label muted numberOfLines={1}>
-                  {item.preview || t.noContent}
+                  {hiddenPreview(item.kind, privateMode)
+                    ? t.hiddenPreview
+                    : item.preview || t.noContent}
                 </Label>
                 <View style={s.row}>
                   <Label

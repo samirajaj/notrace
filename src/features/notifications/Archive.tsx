@@ -12,6 +12,7 @@ import {
   useTheme,
 } from '../../components/ui';
 import { useSelection } from './useSelection';
+import { Categories } from './Categories';
 import { Sources } from './Sources';
 import Native, {
   Entry,
@@ -105,6 +106,12 @@ export function Archive({
   return (
     <View style={[s.fill, s.inset]}>
       {selection.controls}
+      {mode === 'home' && !selection.active && (
+        <Categories
+          value={options.content}
+          select={content => edit({ ...options, content })}
+        />
+      )}
       {!selection.active && mode !== 'home' && (
         <View style={s.row}>
           <View style={s.fill}>

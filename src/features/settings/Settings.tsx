@@ -60,6 +60,19 @@ export function Settings({
           ))}
         </View>
         <Label style={s.heading}>{t.reading}</Label>
+        <Action
+          label={t.classify}
+          selected={config.categories}
+          onPress={() => save('categories', config.categories ? 'no' : 'yes')}
+        />
+        <Action
+          label={t.privateMode}
+          selected={config.privateMode}
+          onPress={() => save('private', config.privateMode ? 'no' : 'yes')}
+        />
+        <Label muted style={s.caption}>
+          {t.categoryHint}
+        </Label>
         <View style={[s.row, s.wrap]}>
           <Action
             label={t.compact}

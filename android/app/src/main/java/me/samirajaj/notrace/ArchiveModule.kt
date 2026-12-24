@@ -88,6 +88,8 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         cleanup()
         val prefs = preferences()
         mapOf(
+            "categories" to (prefs["categories"] != "no"),
+            "privateMode" to (prefs["private"] == "yes"),
             "density" to (prefs["density"] ?: "comfortable"),
             "textSize" to (prefs["textSize"] ?: "normal"),
             "theme" to (prefs["theme"] ?: "system"),

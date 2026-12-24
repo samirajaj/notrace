@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import { AppIcon, Card, Label, s, useTheme } from '../../components/ui';
 import { Entry } from '../../native/NativeArchive';
+import { hiddenPreview } from './Categories';
 import { Highlight } from './Highlight';
 import { dayLabel } from './dates';
 
@@ -29,15 +30,21 @@ export function ArchiveRow({
   bubble?: boolean;
   open: (entry: Entry) => void;
 }) {
-  const { t, locale, colors, compact } = useTheme();
+  const { t, locale, colors, compact, privateMode } = useTheme();
+  const hidden = hiddenPreview(item.kind, privateMode);
   const day = dayLabel(item.posted, locale, t);
-  const title =
-    item.ordinal < 0
-      ? item.title
-      : [...new Set([item.conversation, item.sender].filter(Boolean))].join(
-          ' · ',
-        ) || item.title;
-  const body = item.ordinal < 0 ? item.body : item.messageBody;
+  const title = hidden
+    ? item.label
+    : item.ordinal < 0
+    ? item.title
+    : [...new Set([item.conversation, item.sender].filter(Boolean))].join(
+        ' · ',
+      ) || item.title;
+  const body = hidden
+    ? t.hiddenPreview
+    : item.ordinal < 0
+    ? item.body
+    : item.messageBody;
   return (
     <View style={styles.group}>
       {(!previous || day !== dayLabel(previous.posted, locale, t)) && (
@@ -62,7 +69,7 @@ export function ArchiveRow({
         )}
         {bubble ? (
           <Card style={styles.bubble}>
-            {item.sender && (
+            {!hidden && item.sender && (
               <Label style={[s.caption, s.bold, { color: colors.primary }]}>
                 <Highlight text={item.sender} query={query} />
               </Label>
@@ -103,7 +110,7 @@ export function ArchiveRow({
               <Label muted numberOfLines={compact ? 1 : 2}>
                 <Highlight text={body || t.noContent} query={query} />
               </Label>
-              {!compact && Boolean(title) && (
+              {!hidden && !compact && Boolean(title) && (
                 <Label
                   numberOfLines={1}
                   style={[s.caption, s.bold, { color: colors.primary }]}

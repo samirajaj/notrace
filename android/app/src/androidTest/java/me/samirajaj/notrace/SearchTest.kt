@@ -45,4 +45,12 @@ class SearchTest {
             assertEquals(46,(page+more).map { it["id"] }.distinct().size)
         }
     }
+
+    @Test fun categoriesUseOnlyVisibleTextAndKeepLinksSearchable() {
+        store.save(item.copy(body="رمز التحقق ٤٣٢١"))
+        store.save(item.copy(body="طلبك جاهز https://example.org",systemKey="b"))
+        assertEquals("codes",store.page(Filter(content="codes")).single()["kind"])
+        assertEquals("orders",store.page(Filter(content="links")).single()["kind"])
+        assertTrue(store.page(Filter(content="payments")).isEmpty())
+    }
 }
