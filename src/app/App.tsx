@@ -8,6 +8,7 @@ import {
   StyleSheet,
   useColorScheme,
 } from 'react-native';
+import { ThreadActions } from '../features/notifications/ThreadActions';
 import { Threads } from '../features/notifications/Threads';
 import Native, { Entry, Status, Thread } from '../native/NativeArchive';
 import {
@@ -185,22 +186,12 @@ function Root() {
             />
           )}
           {thread && !entry && (
-            <Action
-              label={thread.pinned ? t.unpin : t.pin}
-              selected={!!thread.pinned}
-              onPress={() =>
-                task(async () => {
-                  const pin = !thread.pinned;
-                  await Native.threadOption(
-                    thread.packageName,
-                    thread.thread,
-                    'pinned',
-                    pin,
-                  );
-                  selectThread({ ...thread, pinned: Number(pin) });
-                  changed();
-                })
-              }
+            <ThreadActions
+              thread={thread}
+              update={item => {
+                selectThread(item);
+                changed();
+              }}
             />
           )}
         </View>

@@ -88,6 +88,7 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         cleanup()
         val prefs = preferences()
         mapOf(
+            "expireCodes" to (prefs["expireCodes"] == "yes"),
             "categories" to (prefs["categories"] != "no"),
             "privateMode" to (prefs["private"] == "yes"),
             "density" to (prefs["density"] ?: "comfortable"),
@@ -157,6 +158,8 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
             folder = options.getDouble("folder").toLong(),
             score = options.getDouble("score").toLong()))
     }
+
+    override fun resetExclusions(promise: Promise) = runQuery(promise) { resetExclusions() }
 
     override fun folders(promise: Promise) = runQuery(promise) { collections.all() }
     override fun createFolder(name: String, promise: Promise) = runQuery(promise) { collections.create(name) }

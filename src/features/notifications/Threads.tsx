@@ -123,6 +123,7 @@ export function Threads({
                   >
                     {item.label}
                     {item.pinned ? ' · ' + t.pinned : ''}
+                    {item.excluded ? ' · ' + t.paused : ''}
                   </Label>
                   <Label style={[s.caption, s.bold]}>
                     {t.messages} · {item.total.toLocaleString(locale)}

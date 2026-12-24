@@ -1,5 +1,21 @@
 export const en = {
   archive: 'Archive',
+  privacyTitle: 'Privacy & storage',
+  expireCodes: 'Expire codes after 15 minutes',
+  expireHint:
+    'Remove recognized codes at the next cleanup after 15 minutes, including favorites? Classification can make mistakes.',
+  bySource: 'Retention per app',
+  defaultLimit: 'Default',
+  resumeAll: 'Reset chat exclusions',
+  resumeHint: 'Allow new messages from excluded chats in monitored apps again?',
+  chatOptions: 'Options',
+  pauseChat: 'Pause capture',
+  resumeChat: 'Resume capture',
+  paused: 'Paused',
+  exclusionScope:
+    'Pausing applies to this conversation in this app. Existing messages stay saved.',
+  sessionScope:
+    'No stable conversation ID. Pausing applies only until this notification is removed.',
   classify: 'Automatic categories',
   privateMode: 'Hide previews until opened',
   categoryHint:
@@ -145,6 +161,23 @@ export const en = {
 export type Strings = typeof en;
 export const ar: Strings = {
   archive: 'الأرشيف',
+  privacyTitle: 'الخصوصية والتخزين',
+  expireCodes: 'حذف رموز التحقق بعد ١٥ دقيقة',
+  expireHint:
+    'حذف الرموز المكتشفة عند أول تنظيف بعد ١٥ دقيقة، بما فيها المفضلة؟ قد يخطئ التصنيف.',
+  bySource: 'مدة الحفظ لكل تطبيق',
+  defaultLimit: 'الافتراضي',
+  resumeAll: 'إلغاء استثناءات المحادثات',
+  resumeHint:
+    'السماح مجددًا بحفظ الرسائل الجديدة للمحادثات المستثناة في التطبيقات المراقبة؟',
+  chatOptions: 'خيارات',
+  pauseChat: 'إيقاف الحفظ',
+  resumeChat: 'استئناف الحفظ',
+  paused: 'متوقفة',
+  exclusionScope:
+    'يشمل الإيقاف هذه المحادثة ضمن التطبيق فقط. ستبقى الرسائل السابقة محفوظة.',
+  sessionScope:
+    'لا يتوفر معرّف ثابت للمحادثة. يسري الإيقاف حتى إزالة هذا الإشعار فقط.',
   classify: 'التصنيف التلقائي',
   privateMode: 'إخفاء المعاينات حتى فتحها',
   categoryHint:

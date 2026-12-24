@@ -32,7 +32,9 @@ internal class ArchiveStore(
 
     private fun query(sql: String, vararg args: String) = db.rows(sql, *args)
 
-    fun sources() = query("SELECT packageName,label,enabled FROM applications ORDER BY label COLLATE NOCASE")
+    fun sources() = query("""SELECT packageName,label,enabled,
+        coalesce((SELECT value FROM preferences WHERE key='keep:'||packageName),'inherit') AS retention
+        FROM applications ORDER BY label COLLATE NOCASE""")
 
     fun selected(pkg: String) =
         db.compileStatement("SELECT count(*) FROM applications WHERE packageName=? AND enabled=1").use {
@@ -60,16 +62,18 @@ internal class ArchiveStore(
         val allowed = when (key) {
             "theme" -> setOf("system", "dark", "light")
             "language" -> setOf("en", "ar")
-            "categories", "private" -> setOf("yes","no")
+            "expireCodes", "categories", "private" -> setOf("yes","no")
             "density" -> setOf("compact", "comfortable")
             "textSize" -> setOf("normal", "large")
             "onboarded" -> setOf("yes")
             "retention" -> setOf("0", "7", "30", "90")
-            else -> emptySet()
+            else -> if (key.startsWith("keep:") && query(
+                "SELECT 1 FROM applications WHERE packageName=?",key.removePrefix("keep:")
+            ).isNotEmpty()) setOf("inherit","0","7","30","90") else emptySet()
         }
         require(value in allowed)
         db.execSQL("INSERT OR REPLACE INTO preferences(key,value) VALUES(?,?)", arrayOf(key, value))
-        if (key == "retention") cleanup()
+        if (key == "retention" || key.startsWith("keep:") || key == "expireCodes") cleanup()
     }
 
     fun removed(pkg: String, key: String) {
@@ -103,6 +107,10 @@ internal class ArchiveStore(
         val changedChat = if (shortcut != null || former?.startsWith("s:") == true) {
             shortcut != former
         } else previousChat != null && n.conversation != null && previousChat != n.conversation
+        // Suppress capture only for an exact, app-scoped identity. Names are never exclusion keys.
+        val identity = shortcut ?: former?.takeUnless { changedChat }
+        if (identity != null && query("""SELECT 1 FROM thread_options
+                WHERE packageName=? AND thread=? AND excluded=1""",n.packageName,identity).isNotEmpty()) return
         val file = n.picture?.takeIf { it.size in 1..524288 }?.let { bytes ->
             images.mkdirs()
             val target = File(images, UUID.randomUUID().toString() + ".jpg")
@@ -165,6 +173,11 @@ internal class ArchiveStore(
         db.threadOption(pkg, thread, field, value)
     }
 
+    fun resetExclusions() {
+        db.execSQL("UPDATE thread_options SET excluded=0 WHERE excluded=1")
+        db.execSQL("""DELETE FROM thread_options WHERE pinned=0 AND excluded=0""")
+    }
+
     fun page(filter: Filter) = db.timeline(filter)
 
     fun detail(id: Long, ordinal: Long = -1): Row {
@@ -192,12 +205,10 @@ internal class ArchiveStore(
     }
 
     fun cleanup(now: Long = System.currentTimeMillis()) {
-        val days = preferences()["retention"]?.toLongOrNull() ?: 0
-        val deleted = days > 0 && transaction {
-            val cutoff = arrayOf((now - days * 86400000L).toString())
-            db.delete("messages", "captured<?", cutoff)
-            db.delete("notifications", "updated<?", cutoff) > 0
-        }
+        val prefs = preferences()
+        val needed = prefs["expireCodes"] == "yes" || (prefs["retention"] ?: "0") != "0" ||
+            prefs.keys.any { it.startsWith("keep:") }
+        val deleted = needed && transaction { db.expires(now,prefs) }
         if (!swept || deleted) sweep()
     }
 

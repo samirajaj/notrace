@@ -10,6 +10,7 @@ import {
   useResource,
   useTask,
 } from '../../components/ui';
+import { Privacy } from './Privacy';
 import { CloudSettings } from '../cloud/CloudSettings';
 import { Access } from '../permissions/Access';
 import { formatSize } from '../statistics/Statistics';
@@ -46,6 +47,7 @@ export function Settings({
         <Action label={t.monitoring} icon="apps" onPress={choose} />
         <Action label={t.stats} icon="stats" onPress={activity} />
       </Card>
+      <Privacy config={config} save={save} />
       <CloudSettings />
       <Card>
         <Label style={s.heading}>{t.theme}</Label>
@@ -65,14 +67,6 @@ export function Settings({
           selected={config.categories}
           onPress={() => save('categories', config.categories ? 'no' : 'yes')}
         />
-        <Action
-          label={t.privateMode}
-          selected={config.privateMode}
-          onPress={() => save('private', config.privateMode ? 'no' : 'yes')}
-        />
-        <Label muted style={s.caption}>
-          {t.categoryHint}
-        </Label>
         <View style={[s.row, s.wrap]}>
           <Action
             label={t.compact}

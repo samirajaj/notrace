@@ -1,7 +1,12 @@
 import type { TurboModule } from 'react-native';
 import { TurboModuleRegistry } from 'react-native';
 
-export type Source = { packageName: string; label: string; enabled: number };
+export type Source = {
+  retention?: string;
+  packageName: string;
+  label: string;
+  enabled: number;
+};
 export type Status = {
   granted: boolean;
   connected: boolean;
@@ -11,6 +16,7 @@ export type Status = {
 export type Config = {
   theme: string;
   categories?: boolean;
+  expireCodes?: boolean;
   privateMode?: boolean;
   density?: string;
   textSize?: string;
@@ -97,6 +103,7 @@ export type Counts = {
 };
 
 export interface Spec extends TurboModule {
+  resetExclusions(): Promise<boolean>;
   folders(): Promise<Folder[]>;
   createFolder(name: string): Promise<number>;
   deleteFolder(id: number): Promise<boolean>;
