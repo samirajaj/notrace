@@ -64,11 +64,10 @@ function roomRow(room, refresh) {
     dateStyle: 'short',
     timeStyle: 'short',
   });
-  text.append(
-    heading,
-    line,
-    node('small', (title === room.label ? '' : room.label + ' · ') + date),
-  );
+  const meta = node('small');
+  if (title !== room.label) meta.append(node('bdi', room.label), ' · ');
+  meta.append(node('bdi', date));
+  text.append(heading, line, meta);
   row.append(circle, text);
   if (room.unseen)
     row.append(node('b', room.unseen.toLocaleString(lang), 'pill'));

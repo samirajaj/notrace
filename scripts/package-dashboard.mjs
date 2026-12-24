@@ -14,9 +14,15 @@ const files = [
   'cloud/Dockerfile',
   'cloud/package.json',
   'assets/branding/app-icon.svg',
-  'assets/branding/ui/apps.png',
-  'assets/branding/ui/archive.png',
 ];
+const html = git('show', 'HEAD:cloud/web/index.html');
+const icons = Array.from(
+  html.matchAll(/src="\/icons\/([a-z-]+\.png)"/g),
+  match => match[1],
+);
+for (const icon of new Set(icons)) {
+  files.push('assets/branding/ui/' + icon);
+}
 const sources = git(
   'ls-tree',
   '-r',
