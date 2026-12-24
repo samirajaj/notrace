@@ -48,6 +48,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.core:core:1.13.1")
     implementation("com.facebook.react:react-android")
     implementation("com.facebook.react:hermes-android")
     testImplementation("junit:junit:4.13.2")

@@ -39,7 +39,7 @@ class ArchiveListener : NotificationListenerService() {
         if (pkg == packageName || !sameProfile || summary || !runtime.connected) return
         runtime.enqueue {
             if (!eligible(runtime.granted(), selected(pkg), sameProfile, pkg == packageName, summary)) return@enqueue
-            val snapshot = parseNotification(sbn)
+            val snapshot = parseNotification(sbn, applicationContext)
             if (runtime.connected && runtime.granted()) {
                 save(snapshot)
                 runtime.revision++

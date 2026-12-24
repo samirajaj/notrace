@@ -1,6 +1,14 @@
 package me.samirajaj.notrace
 
-internal data class Message(val sender: String?, val body: String?, val sent: Long)
+internal data class Message(
+    val sender: String?,
+    val body: String?,
+    val sent: Long,
+    val portrait: Thumbnail? = null,
+    val identity: String? = null,
+    val mime: String? = null,
+    val contextOnly: Boolean = false,
+)
 
 internal data class Snapshot(
     val packageName: String,
@@ -21,6 +29,11 @@ internal data class Snapshot(
     val flags: Int = 0,
     val messages: List<Message> = emptyList(),
     val picture: ByteArray? = null,
+    val large: Thumbnail? = null,
+    val small: Thumbnail? = null,
+    val group: Boolean = false,
+    val person: String? = null,
+    val metadata: String? = null,
 )
 
 internal data class Filter(

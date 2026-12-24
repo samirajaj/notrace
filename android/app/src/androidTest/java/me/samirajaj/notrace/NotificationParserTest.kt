@@ -2,6 +2,9 @@ package me.samirajaj.notrace
 
 import android.app.Notification
 import android.app.Person
+import android.graphics.Bitmap
+import android.graphics.drawable.Icon
+import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.service.notification.StatusBarNotification
@@ -32,5 +35,22 @@ class NotificationParserTest {
         val notification = Notification.Builder(context, "test").setStyle(style).build()
         val record = parseNotification(post(notification))
         assertEquals(Message("جود", "مرحبا 😀", 42L), record.messages.single())
+    }
+    @Test @SdkSuppress(minSdkVersion = 30)
+    fun extractsSeparatePortraitsAndIgnoresExternalIcons() {
+        val user = Person.Builder().setName("Owner").build()
+        val image = Icon.createWithBitmap(Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888))
+        val peer = Person.Builder().setName("Peer").setKey("peer-id").setIcon(image).build()
+        val style = Notification.MessagingStyle(user).addMessage("hello", 42, peer)
+        val notification = Notification.Builder(context, "test")
+            .setStyle(style)
+            .setLargeIcon(Icon.createWithContentUri(Uri.parse("content://example.invalid/icon")))
+            .setProgress(100, 30, false)
+            .build()
+        val record = parseNotification(post(notification), context)
+        assertNotNull(record.messages.single().portrait)
+        assertEquals(digest("peer-id"), record.person)
+        assertNull(record.large)
+        assertTrue(record.metadata!!.contains("30"))
     }
 }
