@@ -65,6 +65,9 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         }
     }
 
+    override fun pickDate(initial: Double, promise: Promise) =
+        pickDate(context.currentActivity, initial.toLong(), promise)
+
     override fun status(promise: Promise) = runQuery(promise) {
         mapOf("granted" to runtime.granted(), "connected" to runtime.connected,
             "failed" to runtime.failed, "revision" to runtime.revision)
@@ -84,6 +87,8 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         cleanup()
         val prefs = preferences()
         mapOf(
+            "density" to (prefs["density"] ?: "comfortable"),
+            "textSize" to (prefs["textSize"] ?: "normal"),
             "theme" to (prefs["theme"] ?: "system"),
             "language" to (prefs["language"] ?: if (Locale.getDefault().language == "ar") "ar" else "en"),
             "onboarded" to (prefs["onboarded"] == "yes"),

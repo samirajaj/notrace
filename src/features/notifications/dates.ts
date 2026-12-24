@@ -20,6 +20,16 @@ export function interval(range: Range, now = new Date()) {
     midnight(1),
   ] as const;
 }
+// A day can contain 23 or 25 hours around a daylight-saving transition.
+export function afterDay(value: number) {
+  const day = new Date(value);
+  return new Date(
+    day.getFullYear(),
+    day.getMonth(),
+    day.getDate() + 1,
+  ).getTime();
+}
+
 export function dayLabel(
   time: number,
   locale: string,

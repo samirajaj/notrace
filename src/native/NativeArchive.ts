@@ -10,6 +10,8 @@ export type Status = {
 };
 export type Config = {
   theme: string;
+  density?: string;
+  textSize?: string;
   language: string;
   onboarded: boolean;
   retention: number;
@@ -87,6 +89,7 @@ export type Counts = {
 };
 
 export interface Spec extends TurboModule {
+  pickDate(initial: number): Promise<number | null>;
   status(): Promise<Status>;
   openSettings(): Promise<boolean>;
   config(): Promise<Config>;

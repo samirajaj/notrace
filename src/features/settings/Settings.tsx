@@ -59,6 +59,26 @@ export function Settings({
             />
           ))}
         </View>
+        <Label style={s.heading}>{t.reading}</Label>
+        <View style={[s.row, s.wrap]}>
+          <Action
+            label={t.compact}
+            selected={config.density === 'compact'}
+            onPress={() =>
+              save(
+                'density',
+                config.density === 'compact' ? 'comfortable' : 'compact',
+              )
+            }
+          />
+          <Action
+            label={t.largeText}
+            selected={config.textSize === 'large'}
+            onPress={() =>
+              save('textSize', config.textSize === 'large' ? 'normal' : 'large')
+            }
+          />
+        </View>
         <Label style={s.heading}>{t.language}</Label>
         <View style={[s.row, s.wrap]}>
           <Action

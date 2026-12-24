@@ -59,6 +59,8 @@ internal class ArchiveStore(
         val allowed = when (key) {
             "theme" -> setOf("system", "dark", "light")
             "language" -> setOf("en", "ar")
+            "density" -> setOf("compact", "comfortable")
+            "textSize" -> setOf("normal", "large")
             "onboarded" -> setOf("yes")
             "retention" -> setOf("0", "7", "30", "90")
             else -> emptySet()

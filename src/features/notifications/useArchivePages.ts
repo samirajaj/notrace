@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Native, { Entry } from '../../native/NativeArchive';
-import { interval, Range } from './dates';
+import { interval, Range, afterDay } from './dates';
 
 type Filters = {
   query: string;
   source: string;
   favorites: boolean;
   range: Range;
+  from?: number;
+  to?: number;
   sender?: string;
   content?: string;
   sort?: string;
@@ -19,6 +21,8 @@ export function useArchivePages(
     source,
     favorites,
     range,
+    from,
+    to,
     sender = '',
     content = '',
     sort = 'newest',
@@ -50,7 +54,7 @@ export function useArchivePages(
       }
       setBusy(true);
       setError(false);
-      const [start, end] = interval(range);
+      const [start, end] = from && to ? [from, afterDay(to)] : interval(range);
       try {
         const page = await Native.page(
           query,
@@ -75,7 +79,7 @@ export function useArchivePages(
         }
       }
     },
-    [query, source, favorites, range, thread, sender, content, sort],
+    [query, source, favorites, range, from, to, thread, sender, content, sort],
   );
 
   useEffect(() => {

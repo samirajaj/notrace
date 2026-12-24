@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { Modal, View, ScrollView, StyleSheet } from 'react-native';
 import { s, Label, Action, useTheme, Search } from '../../components/ui';
+import Native from '../../native/NativeArchive';
 import { Range, ranges } from './dates';
 
 export type Selection = {
   range: Range;
+  from?: number;
+  to?: number;
   sender: string;
   content: string;
   sort: string;
@@ -44,10 +47,25 @@ export function SearchFilters({
   saved: boolean;
   chat: boolean;
 }) {
-  const { t, colors, rtl } = useTheme();
+  const { t, colors, rtl, locale } = useTheme();
   const [draft, setDraft] = useState(value);
   const edit = (change: Partial<Selection>) =>
     setDraft(prev => ({ ...prev, ...change }));
+  async function pick(start: boolean) {
+    const day = await Native.pickDate(
+      (start ? draft.from : draft.to) ?? Date.now(),
+    );
+    if (day == null) return;
+    // Keep both boundaries inclusive in the picker.
+    if (start)
+      edit({ range: 'anytime', from: day, to: Math.max(day, draft.to ?? day) });
+    else
+      edit({
+        range: 'anytime',
+        from: Math.min(day, draft.from ?? day),
+        to: day,
+      });
+  }
   return (
     <Modal transparent animationType="slide" onRequestClose={close}>
       <View
@@ -114,10 +132,32 @@ export function SearchFilters({
                 <Action
                   key={key}
                   label={t[key]}
-                  selected={draft.range === key}
-                  onPress={() => edit({ range: key })}
+                  selected={!draft.from && draft.range === key}
+                  onPress={() =>
+                    edit({ range: key, from: undefined, to: undefined })
+                  }
                 />
               ))}
+            </View>
+            <View style={[s.row, s.wrap]}>
+              <Action
+                label={
+                  t.from +
+                  (draft.from
+                    ? ' · ' + new Date(draft.from).toLocaleDateString(locale)
+                    : '')
+                }
+                onPress={() => pick(true)}
+              />
+              <Action
+                label={
+                  t.to +
+                  (draft.to
+                    ? ' · ' + new Date(draft.to).toLocaleDateString(locale)
+                    : '')
+                }
+                onPress={() => pick(false)}
+              />
             </View>
           </ScrollView>
           <View style={s.row}>

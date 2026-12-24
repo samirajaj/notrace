@@ -1,5 +1,13 @@
 export const en = {
   archive: 'Archive',
+  reading: 'Reading',
+  compact: 'Compact rows',
+  largeText: 'Larger text',
+  from: 'From',
+  to: 'Through',
+  end: 'End of results',
+  jump: 'Jump to date',
+  top: 'Back to top',
   sender: 'Sender name',
   content: 'Content',
   order: 'Sort by',
@@ -115,6 +123,14 @@ export const en = {
 export type Strings = typeof en;
 export const ar: Strings = {
   archive: 'الأرشيف',
+  reading: 'القراءة',
+  compact: 'عرض مضغوط',
+  largeText: 'خط أكبر',
+  from: 'من تاريخ',
+  to: 'إلى تاريخ',
+  end: 'نهاية النتائج',
+  jump: 'الانتقال لتاريخ',
+  top: 'العودة للأعلى',
   sender: 'اسم المرسل',
   content: 'المحتوى',
   order: 'ترتيب حسب',

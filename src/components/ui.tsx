@@ -44,6 +44,7 @@ export const s = StyleSheet.create({
   heading: { fontSize: 18, fontWeight: '600' },
   caption: { fontSize: tokens.typography.caption },
   body: { fontSize: tokens.typography.body },
+  enlarged: { fontSize: tokens.typography.body + 3 },
   bold: { fontWeight: '600' },
   centered: { textAlign: 'center' },
   control: {
@@ -64,12 +65,13 @@ export function Label({
   style,
   ...props
 }: TextProps & { muted?: boolean }) {
-  const { colors, rtl } = useTheme();
+  const { colors, rtl, large } = useTheme();
   return (
     <Text
       {...props}
       style={[
         s.body,
+        large && s.enlarged,
         {
           color: muted ? colors.textSecondary : colors.text,
         },

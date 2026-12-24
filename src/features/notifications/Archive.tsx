@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { View, FlatList } from 'react-native';
+import { dayLabel } from './dates';
+import { View, FlatList, StyleSheet } from 'react-native';
 import {
   Action,
   Busy,
@@ -11,12 +12,21 @@ import {
   useTheme,
 } from '../../components/ui';
 import { Sources } from './Sources';
-import { Entry, Source, Status, Thread } from '../../native/NativeArchive';
+import Native, {
+  Entry,
+  Source,
+  Status,
+  Thread,
+} from '../../native/NativeArchive';
 import { Access } from '../permissions/Access';
 import { ArchiveRow } from './ArchiveRow';
 import { initial, SearchFilters } from './SearchFilters';
 import { useArchivePages } from './useArchivePages';
 
+const styles = StyleSheet.create({
+  rail: { position: 'absolute', end: 16, bottom: 10, gap: 4 },
+  compact: { gap: 5 },
+});
 export function Archive({
   mode,
   thread,
@@ -34,7 +44,22 @@ export function Archive({
   choose: () => void;
   revision: number;
 }) {
-  const { t } = useTheme();
+  const { t, locale, compact } = useTheme();
+  const [anchor, setAnchor] = useState(0);
+  const visible = useRef(
+    ({
+      viewableItems,
+    }: {
+      viewableItems: ReadonlyArray<{ item: Entry; index?: number | null }>;
+    }) => {
+      const first = viewableItems[0];
+      setAnchor((first?.index ?? 0) > 1 ? first!.item.posted : 0);
+    },
+  ).current;
+  async function jump() {
+    const day = await Native.pickDate(anchor || Date.now());
+    if (day != null) edit({ ...options, range: 'anytime', from: day, to: day });
+  }
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('');
   const [options, edit] = useState(initial);
@@ -62,6 +87,7 @@ export function Archive({
     query ||
       source ||
       options.favorites ||
+      options.from ||
       options.range !== 'anytime' ||
       options.sender ||
       options.content ||
@@ -97,16 +123,19 @@ export function Archive({
           chat={!!thread}
         />
       )}
-      {mode !== 'home' && (filtered || items.length > 0) && (
-        <View style={s.row}>
-          <Label muted style={[s.fill, s.caption]}>
-            {busy
-              ? t.loading
-              : t.results + ' · ' + (items[0]?.matches ?? 0).toLocaleString()}
-          </Label>
-          {filtered && <Action label={t.reset} kind="plain" onPress={reset} />}
-        </View>
-      )}
+      {(mode !== 'home' || !!options.from) &&
+        (filtered || items.length > 0) && (
+          <View style={s.row}>
+            <Label muted style={[s.fill, s.caption]}>
+              {busy
+                ? t.loading
+                : t.results + ' · ' + (items[0]?.matches ?? 0).toLocaleString()}
+            </Label>
+            {filtered && (
+              <Action label={t.reset} kind="plain" onPress={reset} />
+            )}
+          </View>
+        )}
       {!thread && (
         <Sources sources={sources} source={source} setSource={setSource} />
       )}
@@ -117,7 +146,8 @@ export function Archive({
         data={items}
         keyExtractor={item => `${item.id}/${item.ordinal}`}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={s.stack}
+        onViewableItemsChanged={visible}
+        contentContainerStyle={compact ? styles.compact : s.stack}
         refreshing={busy && items.length > 0 && !more}
         onScroll={event => {
           browsing.current = event.nativeEvent.contentOffset.y > 24;
@@ -163,6 +193,10 @@ export function Archive({
             <Busy />
           ) : more ? (
             <Action label={t.more} onPress={older} />
+          ) : items.length ? (
+            <Label muted style={[s.caption, s.centered]}>
+              {t.end} · {items.length.toLocaleString()}
+            </Label>
           ) : undefined
         }
         renderItem={({ item, index }) => {
@@ -177,6 +211,18 @@ export function Archive({
           );
         }}
       />
+      {anchor > 0 && items.length > 0 && (
+        <View style={styles.rail}>
+          <Action label={dayLabel(anchor, locale, t)} onPress={jump} />
+          <Action
+            kind="solid"
+            label={thread ? t.newest : t.top}
+            onPress={() =>
+              list.current?.scrollToOffset({ offset: 0, animated: true })
+            }
+          />
+        </View>
+      )}
     </View>
   );
 }

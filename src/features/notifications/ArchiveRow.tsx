@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '92%', alignSelf: 'flex-start', borderTopStartRadius: 2 },
   row: { alignItems: 'flex-start' },
   text: { gap: 3 },
+  dense: { paddingVertical: 6 },
 });
 export function ArchiveRow({
   item,
@@ -24,7 +25,7 @@ export function ArchiveRow({
   bubble?: boolean;
   open: (entry: Entry) => void;
 }) {
-  const { t, locale, colors } = useTheme();
+  const { t, locale, colors, compact } = useTheme();
   const day = dayLabel(item.posted, locale, t);
   const title =
     item.ordinal < 0
@@ -66,7 +67,7 @@ export function ArchiveRow({
             </Label>
           </Card>
         ) : (
-          <Card style={[s.row, styles.row]}>
+          <Card style={[s.row, styles.row, compact && styles.dense]}>
             <AppIcon pkg={item.packageName} />
             <View style={[s.fill, styles.text]}>
               <View style={s.row}>
@@ -88,10 +89,10 @@ export function ArchiveRow({
                   })}
                 </Label>
               </View>
-              <Label muted numberOfLines={2}>
+              <Label muted numberOfLines={compact ? 1 : 2}>
                 <Highlight text={body || t.noContent} query={query} />
               </Label>
-              {Boolean(title) && (
+              {!compact && Boolean(title) && (
                 <Label
                   numberOfLines={1}
                   style={[s.caption, s.bold, { color: colors.primary }]}

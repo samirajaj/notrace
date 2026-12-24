@@ -55,6 +55,8 @@ function Root() {
     config?.theme ?? 'system',
     config?.language ?? 'en',
     os,
+    config?.density,
+    config?.textSize,
   );
   const { colors, t, rtl, dark } = theme;
   const task = useTask();

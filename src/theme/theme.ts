@@ -5,12 +5,16 @@ export function appearance(
   theme: string,
   language: string,
   os: string | null | undefined,
+  density?: string,
+  textSize?: string,
 ) {
   const dark = theme === 'dark' || (theme === 'system' && os === 'dark');
   const rtl = language === 'ar';
   return {
     dark,
     rtl,
+    compact: density === 'compact',
+    large: textSize === 'large',
     locale: rtl ? 'ar' : 'en',
     colors: dark ? tokens.dark : tokens.light,
     t: rtl ? ar : en,
