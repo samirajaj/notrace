@@ -95,7 +95,7 @@ internal class ArchiveStore(
         digest.update(n.copy(picture = null).toString().toByteArray())
         n.picture?.let { digest.update(it) }
         val fingerprint = Base64.encodeToString(digest.digest(), Base64.NO_WRAP)
-        val previous = query("""SELECT id,fingerprint,posted,filename,conversation,thread FROM notifications
+        val previous = query("""SELECT id,fingerprint,posted,filename,conversation,thread,title,category FROM notifications
             LEFT JOIN attachments ON parent=id WHERE packageName=? AND systemKey=? AND active=1""",
             n.packageName, n.systemKey).firstOrNull()
         if (previous?.get("fingerprint") == fingerprint ||
@@ -106,7 +106,13 @@ internal class ArchiveStore(
         val former = previous?.get("thread") as? String
         val changedChat = if (shortcut != null || former?.startsWith("s:") == true) {
             shortcut != former
-        } else previousChat != null && n.conversation != null && previousChat != n.conversation
+        } else if (previousChat != null || n.conversation != null) {
+            previousChat != n.conversation
+        } else {
+            // A plain messaging notification can reuse a key for another person.
+            previous?.get("category") == "msg" && n.category == "msg" &&
+                previous["title"] != null && n.title != null && previous["title"] != n.title
+        }
         // Suppress capture only for an exact, app-scoped identity. Names are never exclusion keys.
         val identity = shortcut ?: former?.takeUnless { changedChat }
         if (identity != null && query("""SELECT 1 FROM thread_options

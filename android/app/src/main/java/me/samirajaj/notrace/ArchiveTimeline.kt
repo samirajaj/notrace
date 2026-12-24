@@ -75,8 +75,15 @@ internal fun SQLiteDatabase.timeline(filter: Filter): List<Row> {
         }
         if (term.isNotEmpty()) {
             // Search the current preview only on the latest message, never on every older row.
+            // The first author field can contain the most recent sender ("Group: Maya").
+            // Only the conversation part belongs to every message in the group.
+            val conversation = """CASE
+                WHEN n.conversation IS NOT NULL AND instr(n.author,char(10))>0
+                    THEN substr(n.author,instr(n.author,char(10))+1)
+                WHEN n.conversation IS NOT NULL OR m.sender IS NULL THEN n.author
+                ELSE '' END"""
             if (chat) where("""(instr(a.terms,?) OR instr(m.author,?) OR instr(m.terms,?)
-                OR instr(n.author,?) OR (instr(n.terms,?) AND m.ordinal=(
+                OR instr($conversation,?) OR (instr(n.terms,?) AND m.ordinal=(
                     SELECT max(ordinal) FROM messages WHERE parent=n.id)))""",term,term,term,term,term)
             else where("(instr(a.terms,?) OR instr(n.author,?) OR instr(n.terms,?))",term,term,term)
         }

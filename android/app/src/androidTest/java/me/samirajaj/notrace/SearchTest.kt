@@ -46,6 +46,17 @@ class SearchTest {
         }
     }
 
+    @Test fun latestGroupTitleDoesNotAttributeOtherPeoplesMessagesToTheLastSender() {
+        store.save(item.copy(title = "Club: Maya", conversation = "Club", messages = listOf(
+            Message("Ava", "older", 90), Message("Maya", "newer", 100)
+        )))
+        assertEquals(2, store.page(Filter(query = "Club")).size)
+        assertEquals("newer", store.page(Filter(query = "Maya")).single()["messageBody"])
+        store.save(item.copy(systemKey = "other", category = "msg", title = "Ava", body = "one"))
+        store.save(item.copy(systemKey = "other", category = "msg", title = "Maya", body = "two"))
+        assertEquals(3, store.threads("demo", "", 0).size)
+    }
+
     @Test fun categoriesUseOnlyVisibleTextAndKeepLinksSearchable() {
         store.save(item.copy(body="رمز التحقق ٤٣٢١"))
         store.save(item.copy(body="طلبك جاهز https://example.org",systemKey="b"))
