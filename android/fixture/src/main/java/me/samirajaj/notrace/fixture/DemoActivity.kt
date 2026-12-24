@@ -18,6 +18,10 @@ class DemoActivity : Activity() {
         }
         val channel = "demo"
         manager.createNotificationChannel(NotificationChannel(channel, "Test", NotificationManager.IMPORTANCE_DEFAULT))
+        if (intent.getBooleanExtra("history", false)) {
+            postHistory(manager, channel)
+            return
+        }
         val samples = listOf(
             "Maya" to "The train leaves at 10:15.",
             "فريق التصميم" to "موعد المراجعة غدًا الساعة العاشرة ✨",
@@ -36,5 +40,30 @@ class DemoActivity : Activity() {
             manager.notify(index + 1, post)
         }
         finish()
+    }
+
+    // Three overlapping windows on a single Android key, spanning two archive pages.
+    @Suppress("DEPRECATION")
+    private fun postHistory(manager: NotificationManager, channel: String) {
+        val start = System.currentTimeMillis() - 50_000L
+        val view = TextView(this).apply { text = "Sending synthetic chat updates…" }
+        setContentView(view)
+        listOf(1..20, 16..35, 31..50).forEachIndexed { index, window ->
+            view.postDelayed({
+                val style = Notification.MessagingStyle("Owner").setConversationTitle("Book club")
+                for (line in window) {
+                    val sender = if (line % 2 == 0) "Maya" else "ريم"
+                    style.addMessage("Chapter $line", start + line * 1000L, sender)
+                }
+                val post = Notification.Builder(this, channel)
+                    .setSmallIcon(android.R.drawable.ic_dialog_email)
+                    .setCategory(Notification.CATEGORY_MESSAGE)
+                    .setStyle(style)
+                    .setOnlyAlertOnce(true)
+                    .build()
+                manager.notify(50, post)
+                if (window.last == 50) finish()
+            }, index * 800L)
+        }
     }
 }
