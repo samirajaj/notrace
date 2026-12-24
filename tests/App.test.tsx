@@ -96,3 +96,38 @@ test('cloud sync and historical uploads require explicit opt-in', async () => {
   expect(Cloud.sync).not.toHaveBeenCalled();
   await act(() => app.unmount());
 });
+
+test('onboarded owners can browse, search and find saved entries from the main tabs', async () => {
+  const config = await Native.config();
+  jest
+    .mocked(Native.config)
+    .mockResolvedValueOnce({ ...config, onboarded: true });
+  let app!: ReactTestRenderer;
+  await act(async () => {
+    app = create(<App />);
+  });
+  const tab = (label: string) =>
+    app.root.findAll(
+      node =>
+        node.props.accessibilityRole === 'tab' &&
+        node.props.accessibilityLabel === label,
+    )[0]!;
+  await act(async () => {
+    tab('Search').props.onPress();
+  });
+  expect(app.root.findByType(Search).props.placeholder).toBe(
+    'Search the archive',
+  );
+  await act(async () => {
+    tab('Saved').props.onPress();
+  });
+  await act(async () => {
+    await new Promise<void>(resolve => setTimeout(resolve, 10));
+  });
+  expect(jest.mocked(Native.page).mock.calls.at(-1)?.[2]).toBe(true);
+  await act(async () => {
+    tab('Home').props.onPress();
+  });
+  expect(app.root.findAllByType(Search)).toHaveLength(0);
+  await act(() => app.unmount());
+});

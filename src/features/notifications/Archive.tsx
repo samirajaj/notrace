@@ -1,10 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { View, FlatList, ScrollView, Pressable } from 'react-native';
+import { View, FlatList, ScrollView } from 'react-native';
 import {
   Action,
-  AppIcon,
   Busy,
-  Card,
   Failure,
   Glyph,
   Label,
@@ -14,26 +12,29 @@ import {
 } from '../../components/ui';
 import { Entry, Source, Status } from '../../native/NativeArchive';
 import { Access } from '../permissions/Access';
-import { ranges, Range, dayLabel } from './dates';
+import { ArchiveRow } from './ArchiveRow';
+import { ranges, Range } from './dates';
 import { useArchivePages } from './useArchivePages';
 
 export function Archive({
+  mode,
   status,
   sources,
   open,
   choose,
   revision,
 }: {
+  mode: 'home' | 'find' | 'saved';
   status: Status;
   sources: Source[];
   open: (entry: Entry) => void;
   choose: () => void;
   revision: number;
 }) {
-  const { t, locale, colors } = useTheme();
+  const { t } = useTheme();
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('');
-  const [favorites, star] = useState(false);
+  const [favorites, star] = useState(mode === 'saved');
   const [range, setRange] = useState<Range>('anytime');
   const [filters, expand] = useState(false);
   const list = useRef<FlatList<Entry>>(null);
@@ -48,27 +49,31 @@ export function Archive({
     browsing.current = false;
     refresh();
   }
-  const filtered = Boolean(query || source || favorites || range !== 'anytime');
+  const filtered = Boolean(
+    query || source || (mode !== 'saved' && favorites) || range !== 'anytime',
+  );
   const reset = () => {
     setQuery('');
     setSource('');
-    star(false);
+    star(mode === 'saved');
     setRange('anytime');
   };
   return (
     <View style={[s.fill, s.inset]}>
-      <View style={s.row}>
-        <View style={s.fill}>
-          <Search value={query} set={setQuery} placeholder={t.search} />
+      {mode !== 'home' && (
+        <View style={s.row}>
+          <View style={s.fill}>
+            <Search value={query} set={setQuery} placeholder={t.search} />
+          </View>
+          <Action
+            kind="icon"
+            icon="filter"
+            label={t.filter}
+            selected={filters || range !== 'anytime' || favorites}
+            onPress={() => expand(!filters)}
+          />
         </View>
-        <Action
-          kind="icon"
-          icon="filter"
-          label={t.filter}
-          selected={filters || range !== 'anytime' || favorites}
-          onPress={() => expand(!filters)}
-        />
-      </View>
+      )}
       {filters && (
         <View>
           <ScrollView
@@ -76,11 +81,13 @@ export function Archive({
             contentContainerStyle={s.row}
             showsHorizontalScrollIndicator={false}
           >
-            <Action
-              label={t.favorites}
-              selected={favorites}
-              onPress={() => star(!favorites)}
-            />
+            {mode !== 'saved' && (
+              <Action
+                label={t.favorites}
+                selected={favorites}
+                onPress={() => star(!favorites)}
+              />
+            )}
             {ranges.map(key => (
               <Action
                 key={key}
@@ -141,17 +148,23 @@ export function Archive({
             <View style={[s.inset, s.center]}>
               <Glyph name="archive" size={48} />
               <Label style={s.heading}>
-                {filtered ? t.noResults : t.empty}
+                {filtered
+                  ? t.noResults
+                  : mode === 'saved'
+                  ? t.noSaved
+                  : t.empty}
               </Label>
-              {!filtered && (
+              {!filtered && mode !== 'saved' && (
                 <Label style={s.centered} muted>
                   {t.emptyHint}
                 </Label>
               )}
-              <Action
-                label={filtered ? t.reset : t.choose}
-                onPress={filtered ? reset : choose}
-              />
+              {(filtered || mode !== 'saved') && (
+                <Action
+                  label={filtered ? t.reset : t.choose}
+                  onPress={filtered ? reset : choose}
+                />
+              )}
             </View>
           ) : undefined
         }
@@ -165,57 +178,8 @@ export function Archive({
           ) : undefined
         }
         renderItem={({ item, index }) => {
-          const day = dayLabel(item.posted, locale, t),
-            previous = items[index - 1];
-          const title =
-            item.ordinal < 0
-              ? item.title
-              : [
-                  ...new Set([item.conversation, item.sender].filter(Boolean)),
-                ].join(' · ') || item.title;
-          const body = item.ordinal < 0 ? item.body : item.messageBody;
           return (
-            <View style={s.stack}>
-              {(!previous || day !== dayLabel(previous.posted, locale, t)) && (
-                <Label accessibilityRole="header" style={s.heading}>
-                  {day}
-                </Label>
-              )}
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => open(item)}
-                style={({ pressed }) => pressed && s.faded}
-              >
-                <Card style={s.row}>
-                  <AppIcon pkg={item.packageName} />
-                  <View style={s.fill}>
-                    <View style={s.row}>
-                      <Label numberOfLines={1} style={[s.bold, s.fill]}>
-                        {item.label}
-                      </Label>
-                      {Boolean(item.favorite) && (
-                        <Label
-                          accessibilityLabel={t.favorites}
-                          style={{ color: colors.primary }}
-                        >
-                          ★
-                        </Label>
-                      )}
-                      <Label style={s.caption} muted>
-                        {new Date(item.posted).toLocaleTimeString(locale, {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </Label>
-                    </View>
-                    {Boolean(title) && <Label numberOfLines={1}>{title}</Label>}
-                    <Label muted numberOfLines={2}>
-                      {body || t.noContent}
-                    </Label>
-                  </View>
-                </Card>
-              </Pressable>
-            </View>
+            <ArchiveRow item={item} previous={items[index - 1]} open={open} />
           );
         }}
       />

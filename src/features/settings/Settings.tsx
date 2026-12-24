@@ -15,11 +15,13 @@ import { Access } from '../permissions/Access';
 import { formatSize } from '../statistics/Statistics';
 
 export function Settings({
+  activity,
   config,
   status,
   choose,
   refresh,
 }: {
+  activity: () => void;
   config: Config;
   status: Status;
   choose: () => void;
@@ -40,6 +42,10 @@ export function Settings({
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={s.inset}
     >
+      <Card>
+        <Action label={t.monitoring} icon="apps" onPress={choose} />
+        <Action label={t.stats} icon="stats" onPress={activity} />
+      </Card>
       <CloudSettings />
       <Card>
         <Label style={s.heading}>{t.theme}</Label>
@@ -69,7 +75,6 @@ export function Settings({
       </Card>
       <Label style={s.heading}>{t.access}</Label>
       <Access status={status} />
-      <Action label={t.monitoring} icon="apps" onPress={choose} />
       <Card>
         <Label style={s.heading}>{t.retention}</Label>
         <View style={[s.row, s.wrap]}>

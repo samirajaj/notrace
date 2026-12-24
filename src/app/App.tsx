@@ -3,7 +3,6 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
   AppState,
   View,
-  Pressable,
   BackHandler,
   StatusBar,
   StyleSheet,
@@ -18,7 +17,6 @@ import {
   Label,
   s,
   Theme,
-  useTheme,
   useResource,
   useTask,
 } from '../components/ui';
@@ -30,61 +28,12 @@ import { DetailView } from '../features/notifications/Detail';
 import { Statistics } from '../features/statistics/Statistics';
 import { Settings } from '../features/settings/Settings';
 
-const tabs = ['archive', 'apps', 'stats', 'settings'] as const;
-type Tab = (typeof tabs)[number];
+import { Navigation, Tab } from './Navigation';
+
 const styles = StyleSheet.create({
-  nav: {
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  tab: { gap: 4, paddingVertical: 6 },
   hidden: { display: 'none' },
-  header: { paddingHorizontal: 16, paddingTop: 12, minHeight: 48 },
+  header: { paddingHorizontal: 16, paddingTop: 6, minHeight: 54 },
 });
-function Navigation({
-  current,
-  change,
-}: {
-  current: Tab;
-  change: (tab: Tab) => void;
-}) {
-  const { t, colors } = useTheme();
-  return (
-    <View
-      style={[
-        s.row,
-        styles.nav,
-        { backgroundColor: colors.surface, borderColor: colors.border },
-      ]}
-    >
-      {tabs.map(tab => {
-        const selected = current === tab;
-        const color = selected ? colors.selectedText : colors.textSecondary;
-        return (
-          <Pressable
-            key={tab}
-            accessibilityRole="tab"
-            accessibilityLabel={t[tab]}
-            accessibilityState={{ selected }}
-            onPress={() => change(tab)}
-            style={[
-              s.fill,
-              s.control,
-              styles.tab,
-              selected && { backgroundColor: colors.selected },
-            ]}
-          >
-            <Glyph name={tab === 'archive' ? 'bell' : tab} color={color} />
-            <Label style={[s.caption, s.bold, s.centered, { color }]}>
-              {t[tab]}
-            </Label>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
 
 function Root() {
   const os = useColorScheme();
@@ -95,7 +44,7 @@ function Root() {
   } = useResource(useCallback(() => Native.config(), []));
   const [status, setStatus] = useState<Status>();
   const [failed, fail] = useState(false);
-  const [tab, navigate] = useState<Tab>('archive');
+  const [tab, navigate] = useState<Tab>('home');
   const [entry, open] = useState<Entry>();
   const id = entry?.id;
   const [revision, changed] = useReducer((n: number) => n + 1, 0);
@@ -107,6 +56,7 @@ function Root() {
   );
   const { colors, t, rtl, dark } = theme;
   const task = useTask();
+  const secondary = tab === 'apps' || tab === 'stats';
   const choose = () => navigate('apps');
   const back = () => open(undefined);
   const readStatus = useCallback(
@@ -142,14 +92,14 @@ function Root() {
         back();
         return true;
       }
-      if (tab !== 'archive') {
-        navigate('archive');
+      if (tab !== 'home') {
+        navigate(secondary ? 'settings' : 'home');
         return true;
       }
       return false;
     });
     return () => sub.remove();
-  }, [id, tab]);
+  }, [id, tab, secondary]);
   function show() {
     if (error || failed)
       return (
@@ -183,22 +133,44 @@ function Root() {
     return (
       <>
         <View style={[s.row, styles.header]}>
-          {id !== undefined ? (
-            <Action label={t.back} kind="icon" icon="back" onPress={back} />
-          ) : (
-            <Glyph name={tab === 'archive' ? 'bell' : tab} size={26} />
+          {(entry || secondary) && (
+            <Action
+              label={t.back}
+              kind="icon"
+              icon="back"
+              onPress={entry ? back : () => navigate('settings')}
+            />
           )}
-          <Label accessibilityRole="header" style={[s.title, s.fill]}>
-            {id !== undefined
-              ? t.detail
-              : tab === 'archive'
-              ? 'Notrace'
-              : t[tab]}
+          {tab === 'home' && !entry && <Glyph name="bell" size={25} />}
+          <Label
+            accessibilityRole="header"
+            style={[s.title, s.fill]}
+            numberOfLines={1}
+          >
+            {entry ? t.detail : tab === 'home' ? 'Notrace' : t[tab]}
           </Label>
+          {!entry && tab === 'home' && (
+            <Action
+              label={t.monitoring}
+              icon="apps"
+              kind="icon"
+              onPress={choose}
+            />
+          )}
+          {!entry && tab === 'home' && (
+            <Action
+              label={t.find}
+              icon="search"
+              kind="icon"
+              onPress={() => navigate('find')}
+            />
+          )}
         </View>
-        {tab === 'archive' && (
-          <View style={[s.fill, id !== undefined && styles.hidden]}>
+        {(tab === 'home' || tab === 'find' || tab === 'saved') && (
+          <View style={[s.fill, entry && styles.hidden]}>
             <Archive
+              key={tab}
+              mode={tab}
               status={status}
               sources={config.sources}
               revision={revision}
@@ -221,13 +193,16 @@ function Root() {
         )}
         {tab === 'settings' && (
           <Settings
+            activity={() => navigate('stats')}
             config={config}
             status={status}
             choose={choose}
             refresh={refresh}
           />
         )}
-        {id === undefined && <Navigation current={tab} change={navigate} />}
+        {!secondary && id === undefined && (
+          <Navigation current={tab} change={navigate} />
+        )}
       </>
     );
   }

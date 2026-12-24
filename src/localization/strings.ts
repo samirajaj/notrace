@@ -1,5 +1,9 @@
 export const en = {
   archive: 'Archive',
+  home: 'Home',
+  find: 'Search',
+  saved: 'Saved',
+  noSaved: 'Your saved items will appear here',
   apps: 'Apps',
   stats: 'Activity',
   settings: 'Settings',
@@ -94,6 +98,10 @@ export const en = {
 export type Strings = typeof en;
 export const ar: Strings = {
   archive: 'الأرشيف',
+  home: 'الرئيسية',
+  find: 'البحث',
+  saved: 'المحفوظة',
+  noSaved: 'ستظهر العناصر التي تحفظها هنا',
   apps: 'التطبيقات',
   stats: 'النشاط',
   settings: 'الإعدادات',
