@@ -86,7 +86,9 @@ test('incoming events preserve older pages and a pending request, including time
     state.older();
     state.older();
   });
-  expect(page).toHaveBeenLastCalledWith('', '', false, 0, 0, 100, 8, 2);
+  expect(page).toHaveBeenLastCalledWith('', '', false, 0, 0, 100, 8, 2, {
+    thread: '',
+  });
   await act(async () => app.update(<Reader incoming={1} />));
   await act(async () => resolve([mockSample(1), mockSample(0)]));
   await act(async () => app.update(<Reader incoming={2} />));

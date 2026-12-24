@@ -4,6 +4,7 @@ import { Glyph, Label, s, useTheme } from '../components/ui';
 
 const main = {
   home: 'bell',
+  chats: 'apps',
   find: 'search',
   saved: 'archive',
   settings: 'settings',

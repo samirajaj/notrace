@@ -1,5 +1,11 @@
 export const en = {
   archive: 'Archive',
+  chats: 'Chats',
+  noChats: 'Message notifications from selected apps will appear here.',
+  pin: 'Pin',
+  unpin: 'Unpin',
+  pinned: 'Pinned',
+  findPeople: 'Find a person or chat',
   home: 'Home',
   find: 'Search',
   saved: 'Saved',
@@ -98,6 +104,12 @@ export const en = {
 export type Strings = typeof en;
 export const ar: Strings = {
   archive: 'الأرشيف',
+  chats: 'الدردشات',
+  noChats: 'ستظهر رسائل التطبيقات التي تختارها هنا.',
+  pin: 'تثبيت',
+  unpin: 'إلغاء التثبيت',
+  pinned: 'مثبتة',
+  findPeople: 'بحث عن شخص أو محادثة',
   home: 'الرئيسية',
   find: 'البحث',
   saved: 'المحفوظة',

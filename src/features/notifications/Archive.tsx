@@ -10,7 +10,8 @@ import {
   Search,
   useTheme,
 } from '../../components/ui';
-import { Entry, Source, Status } from '../../native/NativeArchive';
+import { Sources } from './Sources';
+import { Entry, Source, Status, Thread } from '../../native/NativeArchive';
 import { Access } from '../permissions/Access';
 import { ArchiveRow } from './ArchiveRow';
 import { ranges, Range } from './dates';
@@ -18,13 +19,15 @@ import { useArchivePages } from './useArchivePages';
 
 export function Archive({
   mode,
+  thread,
   status,
   sources,
   open,
   choose,
   revision,
 }: {
-  mode: 'home' | 'find' | 'saved';
+  mode: 'home' | 'find' | 'saved' | 'chats';
+  thread?: Thread;
   status: Status;
   sources: Source[];
   open: (entry: Entry) => void;
@@ -40,7 +43,13 @@ export function Archive({
   const list = useRef<FlatList<Entry>>(null);
   const { items, busy, more, error, browsing, pending, refresh, retry, older } =
     useArchivePages(
-      { query, source, favorites, range },
+      {
+        query,
+        source: thread?.packageName ?? source,
+        favorites,
+        range,
+        thread: thread?.thread,
+      },
       revision,
       status.revision,
     );
@@ -100,31 +109,12 @@ export function Archive({
           </ScrollView>
         </View>
       )}
-      {sources.length > 0 && (
-        <View>
-          <ScrollView
-            horizontal
-            contentContainerStyle={s.row}
-            showsHorizontalScrollIndicator={false}
-          >
-            <Action
-              label={t.all}
-              selected={!source}
-              onPress={() => setSource('')}
-            />
-            {sources.map(app => (
-              <Action
-                key={app.packageName}
-                label={app.label}
-                selected={source === app.packageName}
-                onPress={() => setSource(app.packageName)}
-              />
-            ))}
-          </ScrollView>
-        </View>
+      {!thread && (
+        <Sources sources={sources} source={source} setSource={setSource} />
       )}
       {pending && <Action label={t.showLatest} onPress={newest} />}
       <FlatList
+        inverted={Boolean(thread)}
         ref={list}
         data={items}
         keyExtractor={item => `${item.id}/${item.ordinal}`}
@@ -179,7 +169,12 @@ export function Archive({
         }
         renderItem={({ item, index }) => {
           return (
-            <ArchiveRow item={item} previous={items[index - 1]} open={open} />
+            <ArchiveRow
+              bubble={Boolean(thread)}
+              item={item}
+              previous={items[thread ? index + 1 : index - 1]}
+              open={open}
+            />
           );
         }}
       />

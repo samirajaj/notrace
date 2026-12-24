@@ -7,10 +7,11 @@ type Filters = {
   source: string;
   favorites: boolean;
   range: Range;
+  thread?: string;
 };
 
 export function useArchivePages(
-  { query, source, favorites, range }: Filters,
+  { query, source, favorites, range, thread = '' }: Filters,
   revision: number,
   incoming: number,
 ) {
@@ -48,6 +49,7 @@ export function useArchivePages(
           cursor?.posted ?? 0,
           cursor?.id ?? 0,
           cursor?.ordinal ?? -1,
+          { thread },
         );
         if (request.current !== id) return;
         setItems(prev => (cursor ? [...prev, ...page] : page));
@@ -61,7 +63,7 @@ export function useArchivePages(
         }
       }
     },
-    [query, source, favorites, range],
+    [query, source, favorites, range, thread],
   );
 
   useEffect(() => {

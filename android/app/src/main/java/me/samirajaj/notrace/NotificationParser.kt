@@ -44,6 +44,7 @@ internal fun parseNotification(sbn: StatusBarNotification): Snapshot {
         subtext = text(Notification.EXTRA_SUB_TEXT),
         summary = text(Notification.EXTRA_SUMMARY_TEXT),
         conversation = text(Notification.EXTRA_CONVERSATION_TITLE),
+        shortcut = notification.shortcutId?.takeIf { it.isNotBlank() && it.length <= 512 },
         category = notification.category.bounded(128),
         channel = notification.channelId.bounded(512),
         groupKey = if (sbn.isGroup) sbn.groupKey.bounded(1024) else null,

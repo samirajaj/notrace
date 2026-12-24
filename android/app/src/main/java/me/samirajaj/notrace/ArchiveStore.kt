@@ -86,14 +86,18 @@ internal class ArchiveStore(
         digest.update(n.copy(picture = null).toString().toByteArray())
         n.picture?.let { digest.update(it) }
         val fingerprint = Base64.encodeToString(digest.digest(), Base64.NO_WRAP)
-        val previous = query("""SELECT id,fingerprint,posted,filename,conversation FROM notifications
+        val previous = query("""SELECT id,fingerprint,posted,filename,conversation,thread FROM notifications
             LEFT JOIN attachments ON parent=id WHERE packageName=? AND systemKey=? AND active=1""",
             n.packageName, n.systemKey).firstOrNull()
         if (previous?.get("fingerprint") == fingerprint ||
             (previous != null && previous["posted"] as Double > n.posted)) return
 
         val previousChat = previous?.get("conversation") as? String
-        val changedChat = previousChat != null && n.conversation != null && previousChat != n.conversation
+        val shortcut = n.shortcut?.let { "s:$it" }
+        val former = previous?.get("thread") as? String
+        val changedChat = if (shortcut != null || former?.startsWith("s:") == true) {
+            shortcut != former
+        } else previousChat != null && n.conversation != null && previousChat != n.conversation
         val file = n.picture?.takeIf { it.size in 1..524288 }?.let { bytes ->
             images.mkdirs()
             val target = File(images, UUID.randomUUID().toString() + ".jpg")
@@ -123,7 +127,10 @@ internal class ArchiveStore(
                 if (changedChat) removed(n.packageName, n.systemKey)
                 val id = if (previous == null || changedChat) {
                     values.put("captured", now)
-                    db.insertOrThrow("notifications", null, values)
+                    db.insertOrThrow("notifications", null, values).also { inserted ->
+                        db.execSQL("UPDATE notifications SET thread=? WHERE id=?",
+                            arrayOf<Any>(shortcut ?: "n:$inserted", inserted))
+                    }
                 } else {
                     val id = (previous["id"] as Double).toLong()
                     val where = arrayOf(id.toString())
@@ -143,6 +150,12 @@ internal class ArchiveStore(
         if (!changedChat) {
             (previous?.get("filename") as? String)?.let { File(images, it).delete() }
         }
+    }
+
+    fun threads(source: String, query: String, offset: Int) = db.threads(source, query, offset)
+
+    fun threadOption(pkg: String, thread: String, field: String, value: Boolean) = transaction {
+        db.threadOption(pkg, thread, field, value)
     }
 
     fun page(filter: Filter) = db.timeline(filter)

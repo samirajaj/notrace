@@ -6,16 +6,19 @@ import { dayLabel } from './dates';
 
 const styles = StyleSheet.create({
   group: { gap: 8 },
+  bubble: { maxWidth: '92%', alignSelf: 'flex-start', borderTopStartRadius: 2 },
   row: { alignItems: 'flex-start' },
   text: { gap: 3 },
 });
 export function ArchiveRow({
   item,
   previous,
+  bubble,
   open,
 }: {
   item: Entry;
   previous?: Entry;
+  bubble?: boolean;
   open: (entry: Entry) => void;
 }) {
   const { t, locale, colors } = useTheme();
@@ -42,41 +45,58 @@ export function ArchiveRow({
         onPress={() => open(item)}
         style={({ pressed }) => pressed && s.faded}
       >
-        <Card style={[s.row, styles.row]}>
-          <AppIcon pkg={item.packageName} />
-          <View style={[s.fill, styles.text]}>
-            <View style={s.row}>
-              <Label numberOfLines={1} style={[s.bold, s.fill]}>
-                {title || item.label}
-              </Label>
-              {Boolean(item.favorite) && (
-                <Label
-                  accessibilityLabel={t.favorites}
-                  style={{ color: colors.primary }}
-                >
-                  ★
-                </Label>
-              )}
-              <Label style={s.caption} muted>
-                {new Date(item.posted).toLocaleTimeString(locale, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-              </Label>
-            </View>
-            <Label muted numberOfLines={2}>
-              {body || t.noContent}
-            </Label>
-            {Boolean(title) && (
-              <Label
-                numberOfLines={1}
-                style={[s.caption, s.bold, { color: colors.primary }]}
-              >
-                {item.label}
+        {bubble ? (
+          <Card style={styles.bubble}>
+            {item.sender && (
+              <Label style={[s.caption, s.bold, { color: colors.primary }]}>
+                {item.sender}
               </Label>
             )}
-          </View>
-        </Card>
+            <Label>{body || t.noContent}</Label>
+            <Label style={s.caption} muted>
+              {new Date(item.posted).toLocaleTimeString(locale, {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </Label>
+          </Card>
+        ) : (
+          <Card style={[s.row, styles.row]}>
+            <AppIcon pkg={item.packageName} />
+            <View style={[s.fill, styles.text]}>
+              <View style={s.row}>
+                <Label numberOfLines={1} style={[s.bold, s.fill]}>
+                  {title || item.label}
+                </Label>
+                {Boolean(item.favorite) && (
+                  <Label
+                    accessibilityLabel={t.favorites}
+                    style={{ color: colors.primary }}
+                  >
+                    ★
+                  </Label>
+                )}
+                <Label style={s.caption} muted>
+                  {new Date(item.posted).toLocaleTimeString(locale, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </Label>
+              </View>
+              <Label muted numberOfLines={2}>
+                {body || t.noContent}
+              </Label>
+              {Boolean(title) && (
+                <Label
+                  numberOfLines={1}
+                  style={[s.caption, s.bold, { color: colors.primary }]}
+                >
+                  {item.label}
+                </Label>
+              )}
+            </View>
+          </Card>
+        )}
       </Pressable>
     </View>
   );

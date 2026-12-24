@@ -112,4 +112,20 @@ class MessageHistoryTest {
         assertEquals(1.0, rows.last()["favorite"])
         assertEquals(0, store.cloud.pending())
     }
+
+    @Test fun threadIdentityRequiresBothTheSourceAndStableShortcut() {
+        val group = chat.copy(shortcut = "inbox", conversation = "Study group", messages = listOf(first))
+        store.save(group)
+        store.removed("demo", "key")
+        store.save(group.copy(messages = listOf(second)))
+        store.save(group.copy(systemKey = "other", shortcut = "different"))
+        store.monitor("other", "Example", true)
+        store.save(group.copy(packageName = "other"))
+        assertEquals(3, store.threads("", "", 0).size)
+        val rows = store.page(Filter(source = "demo", thread = "s:inbox"))
+        assertEquals(2, rows.size)
+        store.threadOption("demo", "s:different", "pinned", true)
+        assertEquals("s:different", store.threads("demo", "Study", 0).first()["thread"])
+        assertEquals(1, store.threads("other", "", 0).size)
+    }
 }

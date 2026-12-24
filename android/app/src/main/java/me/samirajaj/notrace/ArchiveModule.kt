@@ -12,6 +12,7 @@ import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
@@ -137,10 +138,17 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         }
 
     override fun page(query: String, source: String, favorites: Boolean, start: Double, end: Double,
-        before: Double, beforeId: Double, beforeOrdinal: Double, promise: Promise) = runQuery(promise) {
+        before: Double, beforeId: Double, beforeOrdinal: Double,
+        options: ReadableMap, promise: Promise) = runQuery(promise) {
         page(Filter(query, source, favorites, start.toLong(), end.toLong(),
-            before.toLong(), beforeId.toLong(), beforeOrdinal.toLong()))
+            before.toLong(), beforeId.toLong(), beforeOrdinal.toLong(), options.getString("thread").orEmpty()))
     }
+
+    override fun threads(source: String, query: String, offset: Double, promise: Promise) =
+        runQuery(promise) { threads(source, query, offset.toInt()) }
+
+    override fun threadOption(pkg: String, thread: String, field: String, value: Boolean, promise: Promise) =
+        runQuery(promise) { threadOption(pkg, thread, field, value) }
 
     override fun detail(id: Double, ordinal: Double, promise: Promise) = runQuery(promise) {
         detail(id.toLong(), ordinal.toLong())

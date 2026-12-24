@@ -79,6 +79,6 @@ class ArchiveStoreTest {
             db.version = 1
         }
         assertEquals(item.body, store.detail(1)["body"])
-        assertEquals(4, helper.readableDatabase.version)
+        assertEquals(5, helper.readableDatabase.version)
     }
 }

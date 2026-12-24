@@ -8,7 +8,8 @@ import {
   StyleSheet,
   useColorScheme,
 } from 'react-native';
-import Native, { Entry, Status } from '../native/NativeArchive';
+import { Threads } from '../features/notifications/Threads';
+import Native, { Entry, Status, Thread } from '../native/NativeArchive';
 import {
   Action,
   Busy,
@@ -47,6 +48,7 @@ function Root() {
   const [tab, navigate] = useState<Tab>('home');
   const [entry, open] = useState<Entry>();
   const id = entry?.id;
+  const [thread, selectThread] = useState<Thread>();
   const [revision, changed] = useReducer((n: number) => n + 1, 0);
   const [active, setActive] = useState(AppState.currentState === 'active');
   const theme = appearance(
@@ -59,6 +61,7 @@ function Root() {
   const secondary = tab === 'apps' || tab === 'stats';
   const choose = () => navigate('apps');
   const back = () => open(undefined);
+  const closeThread = () => selectThread(undefined);
   const readStatus = useCallback(
     () =>
       Native.status()
@@ -92,6 +95,10 @@ function Root() {
         back();
         return true;
       }
+      if (thread) {
+        closeThread();
+        return true;
+      }
       if (tab !== 'home') {
         navigate(secondary ? 'settings' : 'home');
         return true;
@@ -99,7 +106,7 @@ function Root() {
       return false;
     });
     return () => sub.remove();
-  }, [id, tab, secondary]);
+  }, [id, tab, secondary, thread]);
   function show() {
     if (error || failed)
       return (
@@ -133,12 +140,14 @@ function Root() {
     return (
       <>
         <View style={[s.row, styles.header]}>
-          {(entry || secondary) && (
+          {(entry || thread || secondary) && (
             <Action
               label={t.back}
               kind="icon"
               icon="back"
-              onPress={entry ? back : () => navigate('settings')}
+              onPress={
+                entry ? back : thread ? closeThread : () => navigate('settings')
+              }
             />
           )}
           {tab === 'home' && !entry && <Glyph name="bell" size={25} />}
@@ -147,7 +156,13 @@ function Root() {
             style={[s.title, s.fill]}
             numberOfLines={1}
           >
-            {entry ? t.detail : tab === 'home' ? 'Notrace' : t[tab]}
+            {entry
+              ? t.detail
+              : thread
+              ? thread.name
+              : tab === 'home'
+              ? 'Notrace'
+              : t[tab]}
           </Label>
           {!entry && tab === 'home' && (
             <Action
@@ -165,11 +180,43 @@ function Root() {
               onPress={() => navigate('find')}
             />
           )}
+          {thread && !entry && (
+            <Action
+              label={thread.pinned ? t.unpin : t.pin}
+              selected={!!thread.pinned}
+              onPress={() =>
+                task(async () => {
+                  const pin = !thread.pinned;
+                  await Native.threadOption(
+                    thread.packageName,
+                    thread.thread,
+                    'pinned',
+                    pin,
+                  );
+                  selectThread({ ...thread, pinned: Number(pin) });
+                  changed();
+                })
+              }
+            />
+          )}
         </View>
-        {(tab === 'home' || tab === 'find' || tab === 'saved') && (
+        {tab === 'chats' && (
+          <View style={[s.fill, thread && styles.hidden]}>
+            <Threads
+              sources={config.sources}
+              open={selectThread}
+              revision={revision + status.revision}
+            />
+          </View>
+        )}
+        {(tab === 'home' ||
+          tab === 'find' ||
+          tab === 'saved' ||
+          (tab === 'chats' && thread)) && (
           <View style={[s.fill, entry && styles.hidden]}>
             <Archive
               key={tab}
+              thread={thread}
               mode={tab}
               status={status}
               sources={config.sources}
@@ -200,7 +247,7 @@ function Root() {
             refresh={refresh}
           />
         )}
-        {!secondary && id === undefined && (
+        {!secondary && !thread && id === undefined && (
           <Navigation current={tab} change={navigate} />
         )}
       </>

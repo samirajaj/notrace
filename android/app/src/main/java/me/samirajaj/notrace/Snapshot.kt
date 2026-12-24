@@ -14,6 +14,7 @@ internal data class Snapshot(
     val subtext: String? = null,
     val summary: String? = null,
     val conversation: String? = null,
+    val shortcut: String? = null,
     val category: String? = null,
     val channel: String? = null,
     val groupKey: String? = null,
@@ -31,6 +32,7 @@ internal data class Filter(
     val before: Long = 0,
     val beforeId: Long = 0,
     val beforeOrdinal: Long = -1,
+    val thread: String = "",
 )
 
 internal fun CharSequence?.bounded(limit: Int = 4096): String? {

@@ -32,6 +32,10 @@ internal fun SQLiteDatabase.timeline(filter: Filter): List<Row> {
             args.addAll(values.map { it.toString() })
         }
         if (!chat) where("NOT EXISTS(SELECT 1 FROM messages WHERE parent=n.id)")
+        if (filter.thread.isNotEmpty()) {
+            require(filter.source.isNotEmpty())
+            where("n.thread=?", filter.thread)
+        }
         if (filter.favorites) where("n.favorite=1")
         if (filter.source.isNotBlank()) where("n.packageName=?", filter.source)
         if (filter.start > 0) where("$time>=?", filter.start)

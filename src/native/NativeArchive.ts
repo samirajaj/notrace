@@ -16,6 +16,18 @@ export type Config = {
   version: string;
   sources: Source[];
 };
+export type Thread = {
+  packageName: string;
+  thread: string;
+  label: string;
+  name: string;
+  preview: string | null;
+  total: number;
+  lastTime: number;
+  pinned: number;
+  excluded: number;
+};
+export type Options = { thread: string };
 export type Entry = {
   id: number;
   ordinal: number;
@@ -83,7 +95,15 @@ export interface Spec extends TurboModule {
     before: number,
     beforeId: number,
     beforeOrdinal: number,
+    options: Options,
   ): Promise<Entry[]>;
+  threads(source: string, query: string, offset: number): Promise<Thread[]>;
+  threadOption(
+    pkg: string,
+    thread: string,
+    field: string,
+    value: boolean,
+  ): Promise<boolean>;
   detail(id: number, ordinal: number): Promise<Detail>;
   star(id: number, favorite: boolean): Promise<boolean>;
   remove(id: number): Promise<boolean>;
