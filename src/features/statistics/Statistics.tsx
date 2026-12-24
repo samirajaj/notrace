@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import Native from '../../native/NativeArchive';
+import { Avatar } from '../../components/Avatar';
 import {
   Busy,
   Card,
@@ -11,59 +12,153 @@ import {
   useTheme,
 } from '../../components/ui';
 
-export function formatSize(bytes: number) {
-  return bytes < 1048576
-    ? Math.ceil(bytes / 1024) + ' KiB'
-    : (bytes / 1048576).toFixed(1) + ' MiB';
+export function formatSize(bytes: number, locale = 'en') {
+  const index = Math.max(
+    0,
+    Math.min(3, Math.floor(Math.log(Math.max(1, bytes)) / Math.log(1024))),
+  );
+  return (
+    (bytes / 1024 ** index).toLocaleString(locale, {
+      maximumFractionDigits: 1,
+    }) +
+    ' ' +
+    ['B', 'KiB', 'MiB', 'GiB'][index]
+  );
+}
+const styles = StyleSheet.create({
+  tile: { flex: 1, minWidth: '42%' },
+  tiles: { gap: 10, flexDirection: 'row', flexWrap: 'wrap' },
+  track: { height: 6, borderRadius: 6, overflow: 'hidden' },
+  chart: { alignItems: 'flex-end' },
+  col: { alignItems: 'center', flex: 1, gap: 6 },
+  bar: { width: 18, borderTopLeftRadius: 5, borderTopRightRadius: 5 },
+});
+function Meter({ part, total }: { part: number; total: number }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.track, { backgroundColor: colors.surfaceMuted }]}>
+      <View
+        style={[
+          s.fill,
+          {
+            backgroundColor: colors.primary,
+            width: `${(part / Math.max(1, total)) * 100}%`,
+          },
+        ]}
+      />
+    </View>
+  );
 }
 export function Statistics({
   count,
   revision,
 }: {
   count: number;
-  revision?: number;
+  revision: number;
 }) {
-  const { t, locale } = useTheme();
+  const { t, locale, colors } = useTheme();
   const { value, error, refresh } = useResource(
     useCallback(() => Native.stats(), []),
     revision,
   );
   if (error) return <Failure retry={refresh} />;
   if (!value) return <Busy />;
-  const pair = (name: string, number: string | number, key = name) => (
-    <View key={key} style={s.row}>
-      <Label style={s.fill}>{name}</Label>
-      <Label style={s.bold}>{number}</Label>
+  const fmt = (n: number) => n.toLocaleString(locale);
+  const size = (n: number) => formatSize(n, locale);
+  const peak = Math.max(1, ...value.days.map(d => d.total));
+  const metrics: [string, number][] = [
+    [t.total, value.total],
+    [t.messages, value.messages],
+    [t.threads, value.threads],
+    [t.unread, value.unread],
+  ];
+  const row = (title: string, text: string) => (
+    <View style={s.row}>
+      <Label style={s.fill} muted>
+        {title}
+      </Label>
+      <Label style={s.bold}>{text}</Label>
     </View>
   );
   return (
     <ScrollView contentContainerStyle={s.inset}>
+      <View style={styles.tiles}>
+        {metrics.map(([label, n]) => (
+          <Card style={styles.tile} key={label}>
+            <Label muted style={s.caption}>
+              {label}
+            </Label>
+            <Label style={[s.title, { color: colors.primary }]}>{fmt(n)}</Label>
+          </Card>
+        ))}
+      </View>
       <Card>
-        <Label muted>{t.total}</Label>
-        <Label style={s.title}>{value.total.toLocaleString(locale)}</Label>
-        {pair(t.monitoring, count)}
-        {pair(t.storage, formatSize(value.bytes))}
+        <Label style={s.heading}>{t.weekChart}</Label>
+        <Label muted style={s.caption}>
+          {t.events}
+        </Label>
+        <View style={[s.row, styles.chart]}>
+          {value.days.map(d => {
+            const date = new Date(d.day + 'T12:00:00');
+            return (
+              <View
+                style={styles.col}
+                accessible
+                accessibilityLabel={
+                  date.toLocaleDateString(locale) + ' · ' + fmt(d.total)
+                }
+                key={d.day}
+              >
+                <Label style={s.caption} adjustsFontSizeToFit numberOfLines={1}>
+                  {fmt(d.total)}
+                </Label>
+                <View
+                  style={[
+                    styles.bar,
+                    {
+                      height: Math.max(3, (76 * d.total) / peak),
+                      backgroundColor: d.total ? colors.primary : colors.border,
+                    },
+                  ]}
+                />
+                <Label style={s.caption} muted>
+                  {fmt(date.getDate())}
+                </Label>
+              </View>
+            );
+          })}
+        </View>
       </Card>
-      <Label style={s.heading}>{t.daily}</Label>
       <Card>
-        {value.days.length ? (
-          value.days.map(d =>
-            pair(
-              new Date(d.day + 'T12:00:00').toLocaleDateString(locale),
-              d.total,
-            ),
-          )
-        ) : (
-          <Label muted>{t.empty}</Label>
+        <Label style={s.heading}>{t.storage}</Label>
+        <Label style={s.title}>{size(value.bytes)}</Label>
+        <Meter part={value.databaseBytes} total={value.bytes} />
+        {row(t.database, size(value.databaseBytes))}
+        {row(t.iconsSize + ' · ' + fmt(value.icons), size(value.iconBytes))}
+        {row(
+          t.imageSize + ' · ' + fmt(value.pictures),
+          size(value.pictureBytes),
         )}
+        {row(t.available, size(value.freeBytes))}
       </Card>
-      <Label style={s.heading}>{t.perApp}</Label>
       <Card>
-        {value.apps.length ? (
-          value.apps.map(a => pair(a.label, a.total, a.packageName))
-        ) : (
-          <Label muted>{t.empty}</Label>
-        )}
+        <Label style={s.heading}>{t.perApp}</Label>
+        {row(t.monitoring, fmt(count))}
+        {!value.apps.length && <Label muted>{t.empty}</Label>}
+        {value.apps.map(a => (
+          <View key={a.packageName} style={s.row}>
+            <Avatar pkg={a.packageName} appIcon={a.appIcon} size={38} />
+            <View style={[s.fill, s.stack]}>
+              {row(a.label, fmt(a.total))}
+              <Meter part={a.total} total={value.apps[0]!.total} />
+              {!!a.unread && (
+                <Label muted style={s.caption}>
+                  {t.unread} · {fmt(a.unread)}
+                </Label>
+              )}
+            </View>
+          </View>
+        ))}
       </Card>
     </ScrollView>
   );
