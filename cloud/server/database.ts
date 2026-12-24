@@ -19,7 +19,8 @@ export function openArchive(file: string) {
     'PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;',
   );
   const version = db.prepare('PRAGMA user_version').get()?.user_version;
-  if (version === 1) return db;
+  if (version === 2) return db;
+  if (version === 1) return upgradeInbox(db);
   if (version !== 0) throw new Error('Unsupported archive version');
   db.exec(`
     BEGIN IMMEDIATE;
@@ -59,6 +60,37 @@ export function openArchive(file: string) {
       PRIMARY KEY(device,remote)
     ) STRICT;
     PRAGMA user_version=1;
+    COMMIT;
+  `);
+  return upgradeInbox(db);
+}
+
+function upgradeInbox(db: DatabaseSync) {
+  db.exec(`
+    BEGIN IMMEDIATE;
+    ALTER TABLE entries ADD COLUMN room TEXT NOT NULL DEFAULT '';
+    ALTER TABLE entries ADD COLUMN roomName TEXT NOT NULL DEFAULT '';
+    ALTER TABLE entries ADD COLUMN isGroup INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE entries ADD COLUMN unread INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE entries ADD COLUMN icon TEXT;
+    ALTER TABLE entries ADD COLUMN portrait TEXT;
+    CREATE INDEX rooms ON entries(device,package,room);
+    CREATE TABLE pictures(
+      digest TEXT PRIMARY KEY NOT NULL, png TEXT NOT NULL
+    ) STRICT;
+    CREATE TABLE messages(
+      parent INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+      ordinal INTEGER NOT NULL, sender TEXT NOT NULL, body TEXT NOT NULL,
+      posted INTEGER NOT NULL, unread INTEGER NOT NULL, portrait TEXT,
+      PRIMARY KEY(parent,ordinal)
+    ) STRICT;
+    CREATE INDEX messageTime ON messages(posted DESC,parent DESC,ordinal DESC);
+    CREATE VIEW events AS SELECT e.id, e.device,e.room,e.roomName,e.package,e.label,e.isGroup,e.icon,
+      e.title,coalesce(m.posted,e.posted) posted,coalesce(m.ordinal,-1) ordinal,
+      coalesce(m.sender,'') sender,coalesce(m.body,nullif(e.body,''),e.expanded) body,
+      coalesce(m.unread,e.unread) unread,e.portrait roomIcon,m.portrait
+      FROM entries e LEFT JOIN messages m ON m.parent=e.id;
+    PRAGMA user_version=2;
     COMMIT;
   `);
   return db;

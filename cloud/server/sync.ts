@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { enrich, prune } from './media.ts';
 import { transaction } from './database.ts';
 import { type Data, integer, parseEntry, RequestError } from './input.ts';
 
@@ -11,8 +12,8 @@ export function removeEntry(db: DatabaseSync, device: number, remote: string) {
 }
 
 const save = `
-  INSERT INTO entries(device,remote,revision,posted,package,label,title,body,expanded,favorite)
-  VALUES(?,?,?,?,?,?,?,?,?,?)
+  INSERT INTO entries(device,remote,revision,posted,package,label,title,body,expanded,favorite,unread)
+  VALUES(?,?,?,?,?,?,?,?,?,?,?)
   ON CONFLICT(device,remote) DO UPDATE SET
     revision=excluded.revision,posted=excluded.posted,
     package=excluded.package,label=excluded.label,title=excluded.title,
@@ -29,6 +30,7 @@ export function synchronize(db: DatabaseSync, device: number, data: Data) {
     throw new RequestError();
   const batch = data.entries.map(parseEntry);
   return transaction(db, () => {
+    let cleanup = false;
     db.prepare('DELETE FROM commands WHERE device=? AND seq<=?').run(
       device,
       ack,
@@ -40,6 +42,7 @@ export function synchronize(db: DatabaseSync, device: number, data: Data) {
     for (const item of batch) {
       if (item.deleted) {
         removeEntry(db, device, item.remote);
+        cleanup = true;
       } else if (!removed.get(device, item.remote)) {
         upsert.run(
           device,
@@ -52,9 +55,15 @@ export function synchronize(db: DatabaseSync, device: number, data: Data) {
           item.body,
           item.expanded,
           item.favorite,
+          item.unread,
         );
+        if (item.inbox !== undefined) {
+          enrich(db, device, item.remote, item.revision, item.inbox);
+          cleanup = true;
+        }
       }
     }
+    if (cleanup) prune(db);
     db.prepare('UPDATE devices SET seen=? WHERE id=?').run(Date.now(), device);
     const changes = db
       .prepare(

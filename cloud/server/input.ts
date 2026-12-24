@@ -54,5 +54,7 @@ export function parseEntry(raw: unknown) {
     body: text(item.body, 4096),
     expanded: text(item.expanded, 16384),
     favorite: Number(item.favorite),
+    unread: Number(item.unread !== false),
+    inbox: item.inbox,
   } as const;
 }

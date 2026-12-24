@@ -1,6 +1,7 @@
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import { fold, transaction } from './database.ts';
 import { type Data, integer, RequestError, text } from './input.ts';
+import { prune } from './media.ts';
 import { removeEntry } from './sync.ts';
 
 export function browse(db: DatabaseSync, data: Data) {
@@ -111,9 +112,10 @@ export function edit(db: DatabaseSync, data: Data) {
       .prepare('SELECT device,remote FROM entries WHERE id=?')
       .get(id);
     if (!item) throw new RequestError(404);
-    if (action === 'remove')
+    if (action === 'remove') {
       removeEntry(db, Number(item.device), String(item.remote));
-    else
+      prune(db);
+    } else
       db.prepare('UPDATE entries SET favorite=? WHERE id=?').run(
         Number(action === 'star'),
         id,
