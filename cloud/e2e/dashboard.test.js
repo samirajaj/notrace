@@ -29,8 +29,8 @@ test('scoped filters, read confirmations and a compact Arabic inbox preserve pri
   assert.match(await page.locator('#content').innerText(), /<img src=x>/);
   assert.equal(await page.locator('#content img').count(), 0);
   await click('#close');
-  await click('.star');
-  await page.locator('.star[aria-pressed=true]').waitFor();
+  await click('#results .star');
+  await page.locator('#results .star[aria-pressed=true]').waitFor();
   await click('#stars');
   await page.locator('#search').fill('absent');
   await page.locator('.empty').waitFor();
