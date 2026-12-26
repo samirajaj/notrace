@@ -8,6 +8,7 @@ import {
   StyleSheet,
   useColorScheme,
 } from 'react-native';
+import { SavingProvider } from '../features/permissions/SavingProvider';
 import { Header } from './Header';
 
 import { Threads } from '../features/notifications/Threads';
@@ -130,6 +131,12 @@ function Root() {
     });
     return () => sub.remove();
   }, [id, tab, thread, secondary, goBack, closeThread]);
+  const finish = (selectApps: boolean) =>
+    task(async () => {
+      await Native.preference('onboarded', 'yes');
+      refresh();
+      if (selectApps) choose();
+    });
   function show() {
     if (error || failed)
       return (
@@ -151,13 +158,7 @@ function Root() {
               refresh();
             })
           }
-          finish={() =>
-            task(async () => {
-              await Native.preference('onboarded', 'yes');
-              refresh();
-              choose();
-            })
-          }
+          finish={finish}
         />
       );
     return (
@@ -277,7 +278,19 @@ function Root() {
           rtl ? s.rtl : s.ltr,
         ]}
       >
-        {config?.appLock && !active ? null : show()}
+        {config?.appLock && !active ? null : config && status ? (
+          <SavingProvider
+            active={active}
+            status={status}
+            count={config.sources.filter(app => app.enabled).length}
+            check={readStatus}
+            choose={config.onboarded ? choose : () => finish(true)}
+          >
+            {show()}
+          </SavingProvider>
+        ) : (
+          show()
+        )}
       </SafeAreaView>
     </Theme.Provider>
   );

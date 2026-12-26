@@ -124,7 +124,7 @@ export const en = {
   settings: 'Settings',
   intro: 'Keep a private history of the notifications you choose.',
   consent:
-    'Android grants access to all notifications. Notrace saves messages, sender details, times, icons and supported pictures only from apps you select. Nothing is selected yet.',
+    'Android grants access to all notifications. Only chosen apps’ previews, senders, times and images are saved.',
   privacy:
     'The archive stays on your phone unless you pair a private server. Reading a saved preview won’t open the source app or dismiss its notification.',
   limits:
@@ -336,9 +336,9 @@ export const ar: Strings = {
   apps: 'التطبيقات',
   stats: 'النشاط',
   settings: 'الإعدادات',
-  intro: 'احتفظ بسجلّ خاص لإشعارات التطبيقات التي تختارها.',
+  intro: 'سجلّ خاص لإشعاراتك.',
   consent:
-    'يتيح أندرويد الوصول إلى كل الإشعارات. يحفظ التطبيق الرسائل ومعلومات المرسلين والأوقات والأيقونات والصور المدعومة للتطبيقات التي تختارها فقط. لم تحدد أي تطبيق بعد.',
+    'يتيح أندرويد الوصول لكل الإشعارات. نحتفظ بالنص والمرسل والوقت والصور للتطبيقات التي تختارها فقط.',
   privacy:
     'يبقى الأرشيف على هاتفك ما لم تربطه بخادم خاص. قراءة المعاينة المحفوظة لا تفتح التطبيق الأصلي ولا تزيل إشعاره.',
   limits:

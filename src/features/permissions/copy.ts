@@ -1,5 +1,7 @@
 const en = {
   title: 'Notification saving',
+  local: 'Your archive stays on this phone unless you pair your own server.',
+  control: 'You can turn access off at any time.',
   setup: 'Set up saving',
   off: 'Saving is off',
   offHint: 'Tap to allow access to notifications.',
@@ -26,12 +28,12 @@ const en = {
   select: 'Choose Notrace if Android shows a list of apps.',
   switchOn: 'Turn on “Allow notification access” and confirm.',
   blocked: 'Is the switch unavailable?',
-  restriction: 'If Android shows “Restricted settings”',
+  restriction: 'Restricted settings',
   trust:
-    'This protection limits access to sensitive information. Continue only if you trust this installation of Notrace.',
+    'If Android shows “Restricted settings”, continue only if you trust this copy of Notrace.',
   appInfo: 'Open app info',
   menu: 'In Notrace app info, look for “Allow restricted settings”. It may be under More (⋮).',
-  unlock: 'If you trust the app, select it and confirm your identity if asked.',
+  unlock: 'Select it and confirm your identity if asked.',
   return: 'Return here to turn on notification access.',
   missing:
     'If the option is missing, check notification access first. Some phones don’t need this step.',
@@ -55,6 +57,8 @@ const en = {
 };
 const ar: typeof en = {
   title: 'حفظ الإشعارات',
+  local: 'يبقى الأرشيف على هاتفك ما لم تربطه بخادمك الخاص.',
+  control: 'يمكنك إلغاء الوصول في أي وقت.',
   setup: 'إعداد حفظ الإشعارات',
   off: 'حفظ الإشعارات متوقف',
   offHint: 'اضغط للسماح بالوصول إلى الإشعارات.',
@@ -77,16 +81,16 @@ const ar: typeof en = {
   restored: 'جاهز لحفظ الإشعارات الجديدة',
   needsAccess: 'السماح بالوصول إلى الإشعارات',
   why: 'يتيح أندرويد الوصول إلى جميع الإشعارات. يحفظ Notrace إشعارات التطبيقات التي تختارها فقط.',
-  open: 'فتح إعدادات الإشعارات',
+  open: 'فتح إعدادات الوصول',
   select: 'اختر Notrace إذا ظهرت قائمة التطبيقات.',
   switchOn: 'فعّل «السماح بالوصول إلى الإشعارات» ثم أكّد اختيارك.',
   blocked: 'خيار السماح غير متاح؟',
-  restriction: 'إذا ظهرت «الإعدادات المحظورة»',
+  restriction: 'الإعدادات المحظورة',
   trust:
-    'يحمي هذا القيد معلوماتك الحساسة. تابع فقط إذا كنت تثق بمصدر هذه النسخة من Notrace.',
+    'إذا ظهرت رسالة «الإعدادات المحظورة»، تابع فقط إذا كنت تثق بمصدر نسخة Notrace.',
   appInfo: 'فتح معلومات التطبيق',
   menu: 'في معلومات Notrace ابحث عن «السماح بالإعدادات المحظورة». قد تجده ضمن قائمة المزيد (⋮).',
-  unlock: 'إذا كنت تثق بالتطبيق، اختر السماح وأكّد هويتك إذا طُلب منك ذلك.',
+  unlock: 'اختر السماح وأكّد هويتك إذا طُلب منك ذلك.',
   return: 'ارجع إلى هنا لتفعيل الوصول إلى الإشعارات.',
   missing:
     'إذا لم تجد الخيار، تحقّق من إذن الإشعارات أولًا. بعض الهواتف لا تحتاج هذه الخطوة.',

@@ -55,6 +55,11 @@ test('explains access before sending the owner to Android settings', async () =>
   });
   expect(JSON.stringify(app.toJSON())).toContain('Notrace');
   expect(Native.openSettings).not.toHaveBeenCalled();
+  const setup = app.root
+    .findAllByType(Action)
+    .find(p => p.props.label === 'Set up saving');
+  await act(async () => setup!.props.onPress());
+  expect(Native.openSettings).not.toHaveBeenCalled();
   const grant = app.root
     .findAllByType(Action)
     .find(p => p.props.label === 'Open notification access');

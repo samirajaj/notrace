@@ -17,10 +17,11 @@ export function useSaving(
   count: number,
   check: () => void,
   success: string,
+  active = true,
 ) {
   const [timedOut, expire] = useState(false);
   const [attempt, increase] = useState(0);
-  const waiting = status.granted && !status.connected;
+  const waiting = active && status.granted && !status.connected;
   const state = savingState(status, count, timedOut);
   const hadProblem = useRef(false);
   useEffect(() => {
@@ -51,5 +52,5 @@ export function useSaving(
     increase(value => value + 1);
     Native.reconnect().then(check, check);
   }
-  return { state, retry };
+  return { state, retry } as const;
 }

@@ -1,11 +1,19 @@
 import React from 'react';
-import { ScrollView, Image, StyleSheet, View } from 'react-native';
+import {
+  ScrollView,
+  Image,
+  useWindowDimensions,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Action, Label, Card, Glyph, s, useTheme } from '../../components/ui';
 import type { Status } from '../../native/NativeArchive';
-import { Access } from '../permissions/Access';
+import { useSavingControls } from '../permissions/SavingProvider';
+import { savingCopy } from '../permissions/copy';
 
 const styles = StyleSheet.create({
   art: { width: 116, height: 116 },
+  smallArt: { width: 70, height: 70 },
   language: { alignSelf: 'flex-end' },
   line: { alignItems: 'flex-start' },
   name: { fontSize: 34, fontWeight: '700' },
@@ -16,14 +24,19 @@ export function Onboarding({
   language,
 }: {
   status: Status;
-  finish: () => void;
+  finish: (selectApps: boolean) => void;
   language: () => void;
 }) {
   const { dark, t, rtl } = useTheme();
+  const saving = useSavingControls();
+  const c = savingCopy(rtl);
+  const canChoose = status.granted && status.connected;
+  const { height, fontScale } = useWindowDimensions();
+  const compact = height / fontScale < 700;
   const notes = [
     ['bell', t.consent],
-    ['lock', t.privacy],
-    ['info', t.limits],
+    ['lock', c.local],
+    ['info', c.control],
   ] as const;
   return (
     <ScrollView contentContainerStyle={[s.inset, s.grow]}>
@@ -37,7 +50,7 @@ export function Onboarding({
       </View>
       <View style={[s.center, s.grow]}>
         <Image
-          style={styles.art}
+          style={[styles.art, compact && styles.smallArt]}
           source={
             dark
               ? require('../../../assets/branding/onboarding-dark.png')
@@ -59,12 +72,20 @@ export function Onboarding({
           </View>
         ))}
       </Card>
-      <Access status={status} />
-      <Action
-        kind={status.granted ? 'solid' : 'plain'}
-        label={status.granted ? t.choose : t.skip}
-        onPress={finish}
-      />
+      <View>
+        <Action
+          kind="solid"
+          label={
+            canChoose
+              ? t.choose
+              : saving?.state === 'stalled'
+              ? c.help
+              : c.setup
+          }
+          onPress={canChoose ? () => finish(true) : () => saving?.open()}
+        />
+        <Action kind="plain" label={c.later} onPress={() => finish(false)} />
+      </View>
     </ScrollView>
   );
 }
