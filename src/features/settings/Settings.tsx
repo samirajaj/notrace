@@ -1,168 +1,131 @@
-import React, { useCallback } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import React from 'react';
+import { ScrollView, View, StyleSheet, Pressable } from 'react-native';
 import Native, { Config, Status } from '../../native/NativeArchive';
-import {
-  Action,
-  Card,
-  Label,
-  s,
-  useTheme,
-  useResource,
-  useTask,
-} from '../../components/ui';
+import { Card, Glyph, Label, s, useTheme, useTask } from '../../components/ui';
+import { Disclosure } from '../../components/Disclosure';
 import { Privacy } from './Privacy';
+import { Storage } from './Storage';
+import { Choice, Toggle } from './Preference';
 import { CloudSettings } from '../cloud/CloudSettings';
+import { copy } from '../cloud/copy';
 import { Access } from '../permissions/Access';
-import { formatSize } from '../statistics/Statistics';
 
+const styles = StyleSheet.create({
+  link: { minHeight: 48, gap: 12 },
+  links: { paddingVertical: 4 },
+  next: { transform: [{ rotate: '180deg' }] },
+});
 export function Settings({
-  activity,
   config,
   status,
   choose,
   refresh,
 }: {
-  activity: () => void;
   config: Config;
   status: Status;
   choose: () => void;
   refresh: () => void;
 }) {
-  const { t } = useTheme();
-  const storage = useResource(useCallback(() => Native.stats(), []));
+  const { t, locale, rtl, colors } = useTheme();
   const task = useTask();
+  const [revision, updated] = React.useReducer(n => n + 1, 0);
   function save(key: string, value: string) {
     task(async () => {
       await Native.preference(key, value);
+      if (
+        key === 'retention' ||
+        key === 'expireCodes' ||
+        key.startsWith('keep:')
+      )
+        updated();
       refresh();
-      storage.refresh();
     });
   }
+  const monitored = config.sources.filter(app => app.enabled).length;
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={s.inset}
     >
-      <Card>
-        <Action label={t.monitoring} icon="apps" onPress={choose} />
-        <Action label={t.stats} icon="stats" onPress={activity} />
+      <Card style={styles.links}>
+        <Pressable
+          accessibilityRole="button"
+          style={[s.row, styles.link]}
+          onPress={choose}
+        >
+          <Glyph name="apps" />
+          <Label style={[s.fill, s.bold]}>{t.monitoring}</Label>
+          <Label muted>{monitored.toLocaleString(locale)}</Label>
+          <View style={styles.next}>
+            <Glyph name="back" size={18} color={colors.textSecondary} />
+          </View>
+        </Pressable>
       </Card>
-      <Privacy config={config} refresh={refresh} save={save} />
-      <CloudSettings />
-      <Card>
-        <Label style={s.heading}>{t.theme}</Label>
-        <View style={[s.row, s.wrap]}>
-          {(['system', 'light', 'dark'] as const).map(key => (
-            <Action
-              key={key}
-              label={t[key]}
-              selected={config.theme === key}
-              onPress={() => save('theme', key)}
-            />
-          ))}
-        </View>
-        <Label style={s.heading}>{t.reading}</Label>
-        <Action
+      <Disclosure title={t.theme} icon="moon" initial>
+        <Choice
+          title={t.language}
+          value={config.language}
+          options={{ en: 'English', ar: 'العربية' }}
+          icon="globe"
+          change={v => save('language', v)}
+        />
+        <Choice
+          title={t.colorScheme}
+          value={config.theme}
+          options={{ system: t.system, light: t.light, dark: t.dark }}
+          icon="moon"
+          change={v => save('theme', v)}
+        />
+        <Toggle
+          label={t.grouped}
+          checked={config.byApp}
+          change={on => save('inboxOrder', on ? 'app' : 'recent')}
+        />
+        <Toggle
+          label={t.compact}
+          checked={config.density === 'compact'}
+          change={on => save('density', on ? 'compact' : 'comfortable')}
+        />
+        <Toggle
+          label={t.largeText}
+          checked={config.textSize === 'large'}
+          change={on => save('textSize', on ? 'large' : 'normal')}
+        />
+        <Toggle
           label={t.classify}
-          selected={config.categories}
-          onPress={() => save('categories', config.categories ? 'no' : 'yes')}
+          checked={config.categories}
+          change={on => save('categories', on ? 'yes' : 'no')}
         />
-        <View style={[s.row, s.wrap]}>
-          <Action
-            label={t.compact}
-            selected={config.density === 'compact'}
-            onPress={() =>
-              save(
-                'density',
-                config.density === 'compact' ? 'comfortable' : 'compact',
-              )
-            }
-          />
-          <Action
-            label={t.largeText}
-            selected={config.textSize === 'large'}
-            onPress={() =>
-              save('textSize', config.textSize === 'large' ? 'normal' : 'large')
-            }
-          />
-        </View>
-        <Label style={s.heading}>{t.language}</Label>
-        <View style={[s.row, s.wrap]}>
-          <Action
-            label="English"
-            selected={config.language === 'en'}
-            onPress={() => save('language', 'en')}
-          />
-          <Action
-            label="العربية"
-            selected={config.language === 'ar'}
-            onPress={() => save('language', 'ar')}
-          />
-        </View>
-      </Card>
-      <Label style={s.heading}>{t.access}</Label>
-      <Access status={status} />
-      <Card>
-        <Label style={s.heading}>{t.retention}</Label>
-        <View style={[s.row, s.wrap]}>
-          {[0, 7, 30, 90].map(days => (
-            <Action
-              key={days}
-              selected={days === config.retention}
-              label={days ? days + ' ' + t.days : t.forever}
-              onPress={() => {
-                if (!days) {
-                  save('retention', '0');
-                  return;
-                }
-                Alert.alert(t.retention, t.confirmRetention, [
-                  { text: t.cancel },
-                  {
-                    text: t.apply,
-                    onPress: () => save('retention', String(days)),
-                  },
-                ]);
-              }}
-            />
-          ))}
-        </View>
-        <Label muted>{t.retentionHint}</Label>
-        <Label style={s.bold}>
-          {t.storage} ·{' '}
-          {storage.value
-            ? formatSize(storage.value.bytes)
-            : storage.error
-            ? t.error
-            : t.loading}
-        </Label>
-        <Action
-          label={t.clear}
-          icon="trash"
-          onPress={() =>
-            Alert.alert(t.clear, t.confirmClear, [
-              { text: t.cancel },
-              {
-                text: t.remove,
-                onPress: () =>
-                  task(async () => {
-                    await Native.clear();
-                    storage.refresh();
-                    refresh();
-                  }),
-              },
-            ])
-          }
-        />
-      </Card>
-      <Card>
-        <Label style={s.heading}>{t.about}</Label>
+      </Disclosure>
+      <Privacy config={config} refresh={refresh} save={save} />
+      <Storage
+        revision={revision}
+        config={config}
+        refresh={refresh}
+        save={save}
+      />
+      <Disclosure icon="cloud" title={copy(rtl).title}>
+        <CloudSettings />
+      </Disclosure>
+      <Disclosure
+        icon="bell"
+        title={t.access}
+        initial={!status.granted || status.failed}
+      >
+        <Access status={status} />
+      </Disclosure>
+      <Disclosure
+        title={t.about}
+        icon="info"
+        summary={t.version + ' ' + config.version}
+      >
         <Label>{t.privacy}</Label>
         <Label muted>{t.limits}</Label>
         <Label>
           {t.version} {config.version}
         </Label>
         <Label selectable>github.com/samirajaj/notrace</Label>
-      </Card>
+      </Disclosure>
     </ScrollView>
   );
 }

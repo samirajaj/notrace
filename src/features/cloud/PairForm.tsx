@@ -120,7 +120,13 @@ export function PairForm({
         disabled={busy || !origin.trim() || !/^[a-f\d]{16}$/i.test(code.trim())}
         onPress={confirm}
       />
-      <Action label={t.cancel} kind="plain" disabled={busy} onPress={close} />
+      <Action
+        label={t.cancel}
+        kind="icon"
+        icon="close"
+        disabled={busy}
+        onPress={close}
+      />
     </>
   );
 }

@@ -3,7 +3,6 @@ import { Alert } from 'react-native';
 import {
   Action,
   Busy,
-  Card,
   Failure,
   Label,
   s,
@@ -63,9 +62,10 @@ function Linked({
       ) : null}
       {!revoked && (
         <Action
+          icon="reset"
           label={busy ? t.loading : c.sync}
           disabled={busy}
-          kind="solid"
+          kind="icon"
           onPress={() => run(() => Cloud.sync())}
         />
       )}
@@ -109,14 +109,9 @@ export function CloudSettings() {
     return (
       <>
         <Label muted>{c.off}</Label>
-        <Action label={c.connect} onPress={() => setOpen(true)} />
+        <Action icon="cloud" label={c.connect} onPress={() => setOpen(true)} />
       </>
     );
   }
-  return (
-    <Card>
-      <Label style={s.heading}>{c.title}</Label>
-      {content()}
-    </Card>
-  );
+  return content();
 }

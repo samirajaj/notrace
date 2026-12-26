@@ -3,6 +3,8 @@ import { act, create, ReactTestRenderer } from 'react-test-renderer';
 import { Switch } from 'react-native';
 import Cloud from '../src/native/NativeCloud';
 import { CloudSettings } from '../src/features/cloud/CloudSettings';
+import { Settings } from '../src/features/settings/Settings';
+import { Toggle } from '../src/features/settings/Preference';
 import { Apps } from '../src/features/applications/Apps';
 import { Action, Search } from '../src/components/ui';
 import App from '../src/app/App';
@@ -26,6 +28,7 @@ jest.mock('../src/native/NativeArchive', () => ({
     retention: 0,
     version: 'test',
   })),
+  stats: jest.fn(async () => ({ bytes: 2048 })),
   status: jest.fn(async () => ({
     granted: false,
     connected: false,
@@ -97,6 +100,41 @@ test('cloud sync and historical uploads require explicit opt-in', async () => {
   expect(app.root.findAllByType(Action)[0]!.props.disabled).toBe(true);
   expect(Cloud.pair).not.toHaveBeenCalled();
   expect(Cloud.sync).not.toHaveBeenCalled();
+  await act(() => app.unmount());
+});
+
+test('opening privacy preferences does not opt into capture, transfers or auto-read', async () => {
+  const config = await Native.config();
+  const status = await Native.status();
+  jest.clearAllMocks();
+  let app!: ReactTestRenderer;
+  await act(async () => {
+    app = create(
+      <Settings
+        config={config}
+        status={status}
+        choose={jest.fn()}
+        refresh={jest.fn()}
+      />,
+    );
+  });
+  const labels = () => app.root.findAllByType(Toggle);
+  expect(labels()).toHaveLength(4);
+  const privacy = app.root.findAll(
+    node =>
+      node.props.accessibilityRole === 'button' &&
+      node.props.accessibilityState?.expanded === false,
+  )[0]!;
+  await act(async () => privacy.props.onPress());
+  const auto = labels().find(
+    el => el.props.label === 'Mark visible messages as read',
+  )!;
+  expect(auto.findByType(Switch).props.value).toBe(false);
+  expect(Native.preference).not.toHaveBeenCalled();
+  expect(Native.monitor).not.toHaveBeenCalled();
+  expect(Cloud.pair).not.toHaveBeenCalled();
+  await act(async () => auto.props.change(true));
+  expect(Native.preference).toHaveBeenCalledWith('autoRead', 'yes');
   await act(() => app.unmount());
 });
 

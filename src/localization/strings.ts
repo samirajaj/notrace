@@ -1,4 +1,6 @@
 export const en = {
+  colorScheme: 'Theme',
+  appLock: 'App lock',
   recent: 'Recent first',
   grouped: 'Group by app',
   showPreviews: 'Show previews',
@@ -50,7 +52,7 @@ export const en = {
     'Authentication was not completed. Check your device screen lock and try again.',
   lockHint:
     'Use device authentication when returning to Notrace. Notification capture continues while locked.',
-  privacyTitle: 'Privacy & storage',
+  privacyTitle: 'Privacy',
   expireCodes: 'Expire codes after 15 minutes',
   expireHint:
     'Remove recognized codes at the next cleanup after 15 minutes, including favorites? Classification can make mistakes.',
@@ -211,6 +213,8 @@ export const en = {
 };
 export type Strings = typeof en;
 export const ar: Strings = {
+  colorScheme: 'سمة الألوان',
+  appLock: 'قفل التطبيق',
   recent: 'حسب الأحدث',
   grouped: 'حسب التطبيق',
   showPreviews: 'إظهار المعاينات',
@@ -261,7 +265,7 @@ export const ar: Strings = {
   lockFailed: 'لم يكتمل التحقق. تأكد من تفعيل قفل شاشة الجهاز ثم حاول مجددًا.',
   lockHint:
     'استخدم قفل الهاتف أو البصمة المدعومة عند العودة إلى التطبيق. يستمر حفظ الإشعارات أثناء القفل.',
-  privacyTitle: 'الخصوصية والتخزين',
+  privacyTitle: 'الخصوصية',
   expireCodes: 'حذف رموز التحقق بعد ١٥ دقيقة',
   expireHint:
     'حذف الرموز المكتشفة عند أول تنظيف بعد ١٥ دقيقة، بما فيها المفضلة؟ قد يخطئ التصنيف.',

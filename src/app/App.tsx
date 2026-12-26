@@ -253,7 +253,6 @@ function Root() {
         )}
         {tab === 'settings' && (
           <Settings
-            activity={() => navigate('stats')}
             config={config}
             status={status}
             choose={choose}
