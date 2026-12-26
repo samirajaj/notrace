@@ -1,18 +1,35 @@
-import React, { useEffect, useState } from 'react';
-import { FlatList, View, ScrollView } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { FlatList, View, Pressable, StyleSheet } from 'react-native';
 import {
   Action,
   Busy,
   Failure,
   Label,
-  Search,
+  Glyph,
   s,
   useTheme,
 } from '../../components/ui';
+import { Avatar } from '../../components/Avatar';
 import Native, { Thread, Source, Status } from '../../native/NativeArchive';
 import { Access } from '../permissions/Access';
-import { Sources } from './Sources';
+import { InboxTools, InboxFilter } from './InboxTools';
 import { ThreadRow } from './ThreadRow';
+
+const styles = StyleSheet.create({
+  group: { paddingHorizontal: 16, minHeight: 56, paddingTop: 6, gap: 12 },
+  end: { paddingBottom: 12 },
+});
+type Props = {
+  sources: Source[];
+  status: Status;
+  choose: () => void;
+  open: (thread: Thread) => void;
+  revision: number;
+  search: () => void;
+  archive: () => void;
+  grouped: boolean;
+  order: (grouped: boolean) => void;
+};
 
 export function Threads({
   sources,
@@ -20,16 +37,14 @@ export function Threads({
   choose,
   open,
   revision,
-}: {
-  sources: Source[];
-  status: Status;
-  choose: () => void;
-  open: (thread: Thread) => void;
-  revision: number;
-}) {
-  const { t } = useTheme();
-  const [filter, apply] = useState('all');
-  const [query, search] = useState('');
+  search,
+  archive,
+  grouped,
+  order,
+}: Props) {
+  const { t, colors } = useTheme();
+  const [filter, apply] = useState<InboxFilter>('all');
+  const [folded, fold] = useState<string[]>([]);
   const [source, select] = useState('');
   const [offset, next] = useState(0);
   const [items, setItems] = useState<Thread[]>([]);
@@ -37,72 +52,78 @@ export function Threads({
   const [busy, loading] = useState(true);
   const [error, fail] = useState(false);
   const [attempt, retry] = useState(0);
-  useEffect(() => next(0), [revision]);
+  useEffect(() => next(0), [revision, grouped]);
   useEffect(() => {
     let live = true;
     loading(true);
     fail(false);
-    const timer = setTimeout(
-      () => {
-        Native.threads(source, query, offset, filter)
-          .then(page => {
-            if (!live) return;
-            setItems(prev =>
-              offset ? prev.slice(0, offset).concat(page) : page,
-            );
-            setMore(page.length === 40);
-          })
-          .catch(() => live && fail(true))
-          .finally(() => live && loading(false));
-      },
-      query ? 200 : 0,
-    );
+    const timer = setTimeout(() => {
+      Native.threads(source, '', offset, filter)
+        .then(page => {
+          if (!live) return;
+          setItems(prev =>
+            offset ? prev.slice(0, offset).concat(page) : page,
+          );
+          setMore(page.length === 40);
+        })
+        .catch(() => live && fail(true))
+        .finally(() => live && loading(false));
+    }, 0);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [query, source, offset, revision, attempt, filter]);
+  }, [grouped, source, offset, revision, attempt, filter]);
+  const rows = useMemo(
+    () =>
+      items.flatMap((item, i) => {
+        const header =
+          grouped && items[i - 1]?.packageName !== item.packageName;
+        return [
+          ...(header ? [{ item, header: true }] : []),
+          ...(!grouped || !folded.includes(item.packageName)
+            ? [{ item, header: false }]
+            : []),
+        ];
+      }),
+    [grouped, items, folded],
+  );
+  const reset = () => {
+    next(0);
+    fold([]);
+  };
   return (
-    <View style={[s.fill, s.inset]}>
-      <Search
-        value={query}
-        set={value => {
-          search(value);
-          next(0);
+    <View
+      style={[
+        s.fill,
+        { backgroundColor: grouped ? colors.background : colors.surface },
+      ]}
+    >
+      <InboxTools
+        archive={archive}
+        choose={choose}
+        grouped={grouped}
+        order={v => {
+          reset();
+          order(v);
         }}
-        placeholder={t.findPeople}
+        search={search}
+        filter={filter}
+        setFilter={v => {
+          reset();
+          apply(v);
+        }}
+        source={source}
+        sources={sources}
+        setSource={v => {
+          reset();
+          select(v);
+        }}
       />
-      <View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={s.row}
-        >
-          {(['all', 'unread', 'groups', 'alerts', 'chats'] as const).map(f => (
-            <Action
-              key={f}
-              selected={filter === f}
-              label={t[f]}
-              onPress={() => {
-                apply(f);
-                next(0);
-              }}
-            />
-          ))}
-        </ScrollView>
-      </View>
-      {sources.length > 1 && (
-        <Sources
-          sources={sources}
-          source={source}
-          setSource={value => {
-            select(value);
-            next(0);
-          }}
-        />
-      )}
       <FlatList
-        data={items}
+        key={JSON.stringify([source, filter, grouped])}
+        data={rows}
+        contentContainerStyle={styles.end}
         ListHeaderComponent={
           !status.granted || !status.connected || status.failed ? (
             <Access status={status} />
@@ -112,14 +133,14 @@ export function Threads({
           if (more && !busy && !error) next(items.length);
         }}
         onEndReachedThreshold={0.4}
-        keyExtractor={item => item.packageName + '/' + item.thread}
+        keyExtractor={({ item, header }) =>
+          item.packageName + (header ? '' : '/' + item.thread)
+        }
         ListEmptyComponent={
           !busy && !error ? (
             <View style={s.inset}>
               <Label style={s.centered} muted>
-                {query || source || filter !== 'all'
-                  ? t.noResults
-                  : t.emptyHint}
+                {source || filter !== 'all' ? t.noResults : t.emptyHint}
               </Label>
               <Action label={t.choose} onPress={choose} />
             </View>
@@ -131,10 +152,38 @@ export function Threads({
           ) : error ? (
             <Failure retry={() => retry(attempt + 1)} />
           ) : more ? (
-            <Action label={t.more} onPress={() => next(items.length)} />
+            <Action
+              kind="icon"
+              icon="down"
+              label={t.more}
+              onPress={() => next(items.length)}
+            />
           ) : undefined
         }
-        renderItem={({ item }) => <ThreadRow item={item} open={open} />}
+        renderItem={({ item: { item, header } }) => {
+          if (!header)
+            return <ThreadRow grouped={grouped} item={item} open={open} />;
+          const pkg = item.packageName;
+          const closed = folded.includes(pkg);
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: !closed }}
+              style={[s.row, styles.group]}
+              onPress={() =>
+                fold(closed ? folded.filter(p => p !== pkg) : [...folded, pkg])
+              }
+            >
+              <Avatar pkg={pkg} appIcon={item.appIcon} size={34} />
+              <Label style={[s.bold, s.fill]}>{item.label}</Label>
+              <Glyph
+                name={closed ? 'expand' : 'up'}
+                size={18}
+                color={colors.textSecondary}
+              />
+            </Pressable>
+          );
+        }}
       />
     </View>
   );

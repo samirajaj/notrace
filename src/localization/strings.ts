@@ -1,4 +1,9 @@
 export const en = {
+  recent: 'Recent first',
+  grouped: 'Group by app',
+  showPreviews: 'Show previews',
+  appFilter: 'Source app',
+  shortAlerts: 'Alerts',
   close: 'Close',
   clearSearch: 'Clear search',
   inbox: 'Inbox',
@@ -206,6 +211,11 @@ export const en = {
 };
 export type Strings = typeof en;
 export const ar: Strings = {
+  recent: 'حسب الأحدث',
+  grouped: 'حسب التطبيق',
+  showPreviews: 'إظهار المعاينات',
+  appFilter: 'التطبيق المرسل',
+  shortAlerts: 'التنبيهات',
   close: 'إغلاق',
   clearSearch: 'مسح البحث',
   inbox: 'الوارد',

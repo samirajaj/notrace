@@ -100,7 +100,7 @@ test('cloud sync and historical uploads require explicit opt-in', async () => {
   await act(() => app.unmount());
 });
 
-test('onboarded owners can browse, search and find saved entries from the main tabs', async () => {
+test('owners search from the inbox and navigate between three primary destinations', async () => {
   const config = await Native.config();
   jest
     .mocked(Native.config)
@@ -116,11 +116,17 @@ test('onboarded owners can browse, search and find saved entries from the main t
         node.props.accessibilityLabel === label,
     )[0]!;
   await act(async () => {
-    tab('Search').props.onPress();
+    app.root.findByProps({ accessibilityRole: 'search' }).props.onPress();
   });
   expect(app.root.findByType(Search).props.placeholder).toBe(
     'Search the archive',
   );
+  await act(async () => {
+    app.root
+      .findAllByType(Action)
+      .find(el => el.props.label === 'Back')!
+      .props.onPress();
+  });
   await act(async () => {
     tab('Saved').props.onPress();
   });
@@ -131,9 +137,13 @@ test('onboarded owners can browse, search and find saved entries from the main t
   await act(async () => {
     tab('Inbox').props.onPress();
   });
-  expect(app.root.findByType(Search).props.placeholder).toBe(
-    'Search people or messages',
-  );
+  expect(
+    app.root.findByProps({ accessibilityRole: 'search' }).props
+      .accessibilityLabel,
+  ).toBe('Search people or messages');
+  expect(tab('Search')).toBeUndefined();
+  expect(tab('Settings')).toBeUndefined();
+  expect(tab('Activity')).toBeDefined();
   expect(Native.mark).not.toHaveBeenCalled();
   await act(() => app.unmount());
 });

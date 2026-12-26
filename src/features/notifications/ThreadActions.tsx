@@ -32,6 +32,8 @@ export function ThreadActions({
   return (
     <Action
       label={t.chatOptions}
+      kind="icon"
+      icon="more"
       onPress={() =>
         Alert.alert(thread.label, scope, [
           {

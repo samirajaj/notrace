@@ -8,17 +8,13 @@ import {
   StyleSheet,
   useColorScheme,
 } from 'react-native';
-import { Avatar } from '../components/Avatar';
-import { hiddenPreview } from '../features/notifications/Categories';
-import { ThreadActions } from '../features/notifications/ThreadActions';
+import { Header } from './Header';
+import { ThreadHeader } from '../features/notifications/ThreadHeader';
 import { Threads } from '../features/notifications/Threads';
 import Native, { Entry, Status, Thread } from '../native/NativeArchive';
 import {
-  Action,
   Busy,
   Failure,
-  Glyph,
-  Label,
   s,
   Theme,
   useResource,
@@ -32,11 +28,10 @@ import { DetailView } from '../features/notifications/Detail';
 import { Statistics } from '../features/statistics/Statistics';
 import { Settings } from '../features/settings/Settings';
 
-import { Navigation, Tab } from './Navigation';
+import { Navigation, Tab, Primary } from './Navigation';
 
 const styles = StyleSheet.create({
   hidden: { display: 'none' },
-  header: { paddingHorizontal: 16, paddingTop: 6, minHeight: 54 },
 });
 
 function Root() {
@@ -63,11 +58,25 @@ function Root() {
     config?.categories,
     config?.privateMode,
   );
-  const { colors, t, rtl, dark } = theme;
+  const { colors, rtl, dark } = theme;
   const task = useTask();
-  const secondary = tab === 'apps' || tab === 'home';
-  const goBack = () => navigate(tab === 'apps' ? 'settings' : 'inbox');
+  const [origin, remember] = useState<Primary>('inbox');
+  const secondary =
+    tab === 'apps' || tab === 'home' || tab === 'settings' || tab === 'find';
+  const goBack = useCallback(
+    () => navigate(tab === 'apps' ? 'settings' : origin),
+    [tab, origin],
+  );
   const choose = () => navigate('apps');
+  const settings = () => {
+    if (!secondary) remember(tab);
+    navigate('settings');
+  };
+  const save = (key: string, value: string) =>
+    task(async () => {
+      await Native.preference(key, value);
+      refresh();
+    });
   const back = () => open(undefined);
   const closeThread = () => {
     selectThread(undefined);
@@ -111,13 +120,14 @@ function Root() {
         return true;
       }
       if (tab !== 'inbox') {
-        navigate(tab === 'apps' ? 'settings' : 'inbox');
+        if (secondary) goBack();
+        else navigate('inbox');
         return true;
       }
       return false;
     });
     return () => sub.remove();
-  }, [id, tab, thread]);
+  }, [id, tab, thread, secondary, goBack]);
   function show() {
     if (error || failed)
       return (
@@ -150,91 +160,41 @@ function Root() {
       );
     return (
       <>
-        <View style={[s.row, styles.header]}>
-          {(entry || thread || secondary) && (
-            <Action
-              label={t.back}
-              kind="icon"
-              icon="back"
-              onPress={entry ? back : thread ? closeThread : goBack}
-            />
-          )}
-          {tab === 'inbox' && !thread && !entry && (
-            <Glyph name="bell" size={25} />
-          )}
-          {thread && !entry && (
-            <Avatar
-              size={38}
-              pkg={thread.packageName}
-              appIcon={thread.appIcon}
-              name={
-                !thread.alert && !hiddenPreview(thread.kind, theme.privateMode)
-                  ? thread.name
-                  : null
-              }
-              image={
-                hiddenPreview(thread.kind, theme.privateMode) || thread.alert
-                  ? null
-                  : thread.isGroup
-                  ? thread.largeIcon
-                  : thread.portrait || thread.largeIcon
-              }
-            />
-          )}
-          <View style={s.fill}>
-            <Label
-              accessibilityRole="header"
-              style={thread ? s.heading : s.title}
-              numberOfLines={1}
-            >
-              {entry
-                ? t.detail
-                : thread
-                ? hiddenPreview(thread.kind, theme.privateMode)
-                  ? thread.label
-                  : thread.name
-                : tab === 'home'
-                ? t.archive
-                : t[tab]}
-            </Label>
-            {thread && !entry && (
-              <Label muted style={s.caption} numberOfLines={2}>
-                {thread.label} · {thread.alert ? t.alerts : t.messages} (
-                {thread.total.toLocaleString(theme.locale)})
-              </Label>
-            )}
-          </View>
-          {!entry && !thread && tab === 'inbox' && (
-            <Action
-              label={t.monitoring}
-              icon="apps"
-              kind="icon"
-              onPress={choose}
-            />
-          )}
-          {!entry && !thread && tab === 'inbox' && (
-            <Action
-              label={t.archive}
-              icon="archive"
-              kind="icon"
-              onPress={() => navigate('home')}
-            />
-          )}
-          {thread && !entry && (
-            <ThreadActions
-              thread={thread}
-              update={item => {
-                selectThread(item);
-                changed();
-              }}
-            />
-          )}
-        </View>
+        {thread && !entry ? (
+          <ThreadHeader
+            thread={thread}
+            back={closeThread}
+            update={v => {
+              selectThread(v);
+              changed();
+            }}
+          />
+        ) : (
+          <Header
+            page={tab}
+            detail={!!entry}
+            settings={settings}
+            back={entry ? back : secondary ? goBack : undefined}
+            togglePrivacy={() =>
+              save('private', config.privateMode ? 'no' : 'yes')
+            }
+          />
+        )}
         {tab === 'inbox' && (
           <View style={[s.fill, thread && styles.hidden]}>
             <Threads
               status={status}
               choose={choose}
+              grouped={!!config.byApp}
+              order={v => save('inboxOrder', v ? 'app' : 'recent')}
+              search={() => {
+                remember('inbox');
+                navigate('find');
+              }}
+              archive={() => {
+                remember('inbox');
+                navigate('home');
+              }}
               sources={config.sources}
               open={selectThread}
               revision={revision + status.revision}
