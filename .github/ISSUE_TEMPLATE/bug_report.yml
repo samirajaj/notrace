@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a problem with the Android app, dashboard or sync.
+labels: [bug, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Use made-up notifications and names. Remove personal data, server addresses, keys and pairing codes from text and images.
+        [Report a security vulnerability privately](https://github.com/samirajaj/notrace/security/advisories/new).
+
+        يمكنك الكتابة بالعربية. البلاغ علني، لذا استخدم بيانات وهمية واحذف أي معلومات شخصية أو رموز ربط.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected area
+      options:
+        - Android app
+        - Web dashboard
+        - Pairing and sync
+        - Accessibility
+        - Other or unsure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Notrace version
+      description: Check Settings → Privacy & about on Android, or share the dashboard version if known.
+      placeholder: e.g. 0.5.0
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Describe the problem. Include any error message after removing private details.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      placeholder: |
+        1. Open the inbox.
+        2. Search for a test conversation.
+        3. Clear the search.
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: environment
+    attributes:
+      label: Device and software
+      description: Device model and Android version, or browser and hosting setup.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Only attach images with fictional data. Check the status bar and browser address bar too.

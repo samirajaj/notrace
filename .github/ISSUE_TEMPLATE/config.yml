@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/samirajaj/notrace/discussions/new?category=q-a
+    about: Get help with installation, permissions or the dashboard in English or Arabic.
+  - name: Report a security vulnerability privately
+    url: https://github.com/samirajaj/notrace/security/advisories/new
+    about: Send sensitive security reports directly to the maintainers.

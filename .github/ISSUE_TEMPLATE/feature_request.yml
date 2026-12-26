@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest an improvement or describe a use case.
+labels: [enhancement, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Arabic are welcome. Use fictional examples in this public request.
+
+        يمكنك الكتابة بالعربية. استخدم أمثلة وهمية لحماية خصوصيتك.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected area
+      options:
+        - Android app
+        - Web dashboard
+        - Pairing and sync
+        - Accessibility
+        - Other or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      placeholder: When I search a long conversation, I often need to…
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to change?
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Include alternatives or a sketch if helpful. Leave out private notifications and credentials.
