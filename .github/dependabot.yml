@@ -1,0 +1,34 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /cloud/e2e
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    groups:
+      npm-maintenance:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    groups:
+      workflow-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+
+  - package-ecosystem: docker
+    directory: /cloud
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
