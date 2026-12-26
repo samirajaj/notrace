@@ -2,7 +2,7 @@ import { roomAvatar } from './avatars.js';
 import { dayLabel } from './dates.js';
 import { action, icon } from './icons.js';
 import { el, t, lang } from './locale.js';
-import { node, api, button, dialog, run, iconButton } from './ui.js';
+import { node, api, button, run, iconButton } from './ui.js';
 import { sensitive } from './highlight.js';
 import { showThread, cancelThread } from './reader.js';
 
@@ -112,35 +112,6 @@ async function load(more, refresh, selectedId = null) {
   el('roomMore').hidden = !data.more;
 }
 
-async function activity() {
-  const { summary, apps } = await api('stats');
-  const panel = node('section', undefined, 'metrics');
-  const row = (name, value) => {
-    const line = node('div');
-    line.append(node('span', name), node('strong', value));
-    panel.append(line);
-  };
-  row(t('savedCount'), summary.notifications.toLocaleString(lang));
-  for (const key of ['messages', 'unread', 'images'])
-    row(t(key), summary[key === 'images' ? 'icons' : key].toLocaleString(lang));
-  row(
-    t('disk'),
-    (summary.bytes / 1048576).toLocaleString(lang, {
-      maximumFractionDigits: 2,
-    }) + ' MiB',
-  );
-  panel.append(node('small', t('statsHint')), node('h3', t('apps')));
-  for (const app of apps) {
-    row(app.label, app.total.toLocaleString(lang));
-    const meter = node('meter');
-    meter.max = Math.max(1, summary.total);
-    meter.value = app.total;
-    meter.setAttribute('aria-label', app.label);
-    panel.append(meter);
-  }
-  dialog(t('activity'), panel);
-}
-
 export function setupInbox(refresh) {
   const reload = () => load(false, refresh);
   const controls = ['', 'unread', 'groups', 'alerts'].map((value, index) => {
@@ -163,9 +134,8 @@ export function setupInbox(refresh) {
   el('choices').replaceChildren(...controls);
   action('reload', 'refresh', t('refresh'));
   action('roomMore', 'down', t('more'));
-  for (const key of ['all', 'stars', 'sources'])
+  for (const key of ['all', 'stars', 'sources', 'activity'])
     el(key).addEventListener('click', clearInbox, true);
-  el('activity').onclick = () => run(activity, el('activity'));
   el('inbox').onclick = () => {
     clearInbox();
     el('archive').hidden = true;

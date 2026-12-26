@@ -137,19 +137,6 @@
   font-size: 0.75rem;
   font-weight: 650;
 }
-.metrics {
-  display: grid;
-  gap: 10px;
-}
-.metrics > div {
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-  overflow-wrap: anywhere;
-}
-.metrics meter {
-  width: 100%;
-}
 @media (max-width: 1020px) {
   #conversations {
     display: block;

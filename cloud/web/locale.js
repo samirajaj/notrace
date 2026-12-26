@@ -1,6 +1,16 @@
 import { action } from './icons.js';
 
 const words = {
+  breakdown: ['Activity by app', 'النشاط حسب التطبيق'],
+  counted: [
+    'Each message counts once. Notifications without individual messages count as one item.',
+    'تُحسب كل رسالة مرة واحدة. ويُحسب الإشعار الذي لا يحتوي على رسائل فردية كعنصر واحد.',
+  ],
+  storage: ['Cloud storage', 'التخزين السحابي'],
+  noStats: [
+    'Your app activity will appear here after the first sync.',
+    'سيظهر نشاط تطبيقاتك بعد أول مزامنة.',
+  ],
   aboutThread: ['About this conversation', 'معلومات المحادثة'],
   chatEmpty: ['No conversations yet', 'لا توجد محادثات بعد'],
   pickHint: [

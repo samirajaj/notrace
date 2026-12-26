@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/avatars.css" />
     <link rel="stylesheet" href="/inbox.css" />
     <link rel="stylesheet" href="/reader.css" />
+    <link rel="stylesheet" href="/activity.css" />
     <link rel="stylesheet" href="/compact.css" />
     <script type="module" src="/app.js"></script>
   </head>
@@ -72,6 +73,13 @@
           </footer>
         </div>
       </aside>
+      <section class="feed" id="analytics" hidden>
+        <header>
+          <h1 data-t="activity"></h1>
+          <button id="refreshStats"></button>
+        </header>
+        <div id="stats" role="status"></div>
+      </section>
       <section id="conversations" hidden>
         <div class="rooms">
           <header>

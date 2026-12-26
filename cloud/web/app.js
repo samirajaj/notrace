@@ -1,4 +1,5 @@
 import './tooltips.js';
+import { setupActivity, clearActivity } from './activity.js';
 import { setupShell, mountWorkspace } from './shell.js';
 import { collectIcons, clearIcons } from './avatars.js';
 import { action } from './icons.js';
@@ -26,6 +27,8 @@ let request = 0;
 const refresh = () => load(false);
 function refreshAfterEdit() {
   clearInbox();
+  clearActivity();
+  reset();
   return refresh();
 }
 const link = () => phones(refreshAfterEdit);
@@ -51,6 +54,7 @@ function lock() {
   ++request;
   entries = [];
   clearInbox();
+  clearActivity();
   reset();
   el('modal').close();
   el('login').reset();
@@ -92,10 +96,11 @@ bind(refresh, () => {
   ++request;
 });
 setupInbox(refreshAfterEdit);
+setupActivity();
 function update() {
   if (
     document.hidden ||
-    !el('conversations').hidden ||
+    el('archive').hidden ||
     el('workspace').hidden ||
     document.querySelector('dialog[open]') ||
     entries.length > 30
