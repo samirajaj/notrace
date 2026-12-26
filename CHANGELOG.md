@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/samirajaj/notrace/releases/tag/v0.5.0) · 2026-12-26
+
+- Set up notification access with illustrated English and Arabic instructions. Open optional help when Android restricts the switch.
+- Check saving status in Settings, including the number of selected apps and the last saved notification time. Retry a delayed connection without leaving the app.
+- Show a single inbox prompt when action is needed. Keep conversations and search results clear of setup prompts.
+- Keep guidance readable with enlarged text and landscape navigation.
+- The self-hosted dashboard now includes responsive navigation, icon tooltips, a dedicated activity view and clearer pairing controls.
+
 ## [0.4.0](https://github.com/samirajaj/notrace/releases/tag/v0.4.0) · 2026-12-26
 
 - Browse recent conversations or group them by app. Collapse sections, hide previews and search directly from the inbox.

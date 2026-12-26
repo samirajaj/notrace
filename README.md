@@ -30,10 +30,11 @@ Android screenshots use the separate Demo Inbox emulator fixture. All names and 
 
 Requires Android 8.1 (API 27) or later. The current build targets API 37.
 
-1. Download the [signed Android APK](https://github.com/samirajaj/notrace/releases/download/v0.4.0/Notrace-0.4.0.apk) and its [SHA-256 checksum](https://github.com/samirajaj/notrace/releases/download/v0.4.0/Notrace-0.4.0.apk.sha256) for [v0.4.0](https://github.com/samirajaj/notrace/releases/tag/v0.4.0). Verify the file digest and compare the [signing certificate fingerprint](docs/RELEASE.md#sign-on-a-trusted-machine) against a trusted record.
+1. Download the [signed Android APK](https://github.com/samirajaj/notrace/releases/download/v0.5.0/Notrace-0.5.0.apk) and its [SHA-256 checksum](https://github.com/samirajaj/notrace/releases/download/v0.5.0/Notrace-0.5.0.apk.sha256) for [v0.5.0](https://github.com/samirajaj/notrace/releases/tag/v0.5.0). Verify the file digest and compare the [signing certificate fingerprint](docs/RELEASE.md#sign-on-a-trusted-machine) against a trusted record.
 2. Open the APK on your device. Allow installation from that source only if you trust it. The separately identified preview is for testing. Unsigned APKs cannot be installed.
-3. Read the access explanation, tap **Open notification access** and enable Notrace in Android settings. Return to the app and choose the apps to archive. If device policy blocks access, capture stays unavailable.
-4. To stop, switch off an app or revoke notification access in Android settings. Existing records remain until deleted or expired.
+3. Tap **Set up saving** and review what Android shares. Open notification access, enable Notrace and return to choose apps. To skip setup, tap **Maybe later**.
+4. If the switch is unavailable, tap **Is the switch unavailable?** for help with [Android restricted settings](https://support.google.com/android/answer/12623953). Only proceed if you trust the installation. Device policies can prevent access.
+5. Check **Settings → Notification saving** for connection status and the last saved notification time. To stop saving, deselect an app or revoke access. Existing records remain until deleted or expired.
 
 ## Private dashboard
 
