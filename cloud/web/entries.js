@@ -1,3 +1,4 @@
+import { appAvatar } from './avatars.js';
 import { emphasize, sensitive } from './highlight.js';
 import { el, t, lang } from './locale.js';
 import { node, button, dialog, api } from './ui.js';
@@ -58,11 +59,7 @@ function card(entry, refresh) {
     hour: '2-digit',
     minute: '2-digit',
   });
-  preview.append(
-    node('span', Array.from(label)[0], 'avatar'),
-    summary,
-    node('time', time),
-  );
+  preview.append(appAvatar(entry), summary, node('time', time));
   const star = button(
     entry.favorite ? '★' : '☆',
     () => change(entry, favorite(entry), refresh),

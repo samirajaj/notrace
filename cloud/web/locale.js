@@ -1,6 +1,8 @@
 import { action } from './icons.js';
 
 const words = {
+  menu: ['Apps and settings', 'التطبيقات والإعدادات'],
+  navigation: ['Main navigation', 'التنقل الرئيسي'],
   showKey: ['Show owner key', 'إظهار مفتاح المالك'],
   hideKey: ['Hide owner key', 'إخفاء مفتاح المالك'],
   dark: ['Use dark theme', 'استخدام المظهر الداكن'],

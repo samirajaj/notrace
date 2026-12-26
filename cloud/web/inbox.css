@@ -189,18 +189,13 @@
   #workspace:has(.viewing:not([hidden])) aside {
     display: none;
   }
-  #workspace:has(.viewing:not([hidden])) #conversations {
-    padding-top: 62px;
+  #workspace:has(.viewing:not([hidden])) {
+    padding-bottom: 0;
   }
-  nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  #conversations {
+    height: calc(100dvh - var(--dock));
   }
-  nav button {
-    white-space: normal;
-    gap: 6px;
-    padding: 6px;
-    margin: 0;
-    overflow-wrap: anywhere;
+  .viewing #reader {
+    height: calc(100dvh - 24px);
   }
 }

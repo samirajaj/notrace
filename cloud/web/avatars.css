@@ -1,0 +1,59 @@
+.avatar,
+.face {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  font-size: 1.05rem;
+  font-weight: 650;
+  border-radius: 12px;
+}
+.avatar img,
+.face img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+}
+.tone0 {
+  background: #ede9fe;
+  color: #5135ab;
+}
+.tone1 {
+  background: #d6f3eb;
+  color: #145d53;
+}
+.tone2 {
+  background: #ffe6ce;
+  color: #8b441a;
+}
+.tone3 {
+  background: #dbeafe;
+  color: #254a8d;
+}
+.tone4 {
+  background: #fce0e9;
+  color: #912351;
+}
+[data-theme='dark'] .tone0 {
+  background: #392e5e;
+  color: #d7c8ff;
+}
+[data-theme='dark'] .tone1 {
+  background: #183e3c;
+  color: #92e2d9;
+}
+[data-theme='dark'] .tone2 {
+  background: #513226;
+  color: #ffca9e;
+}
+[data-theme='dark'] .tone3 {
+  background: #233b60;
+  color: #b0d1ff;
+}
+[data-theme='dark'] .tone4 {
+  background: #502a41;
+  color: #ffc2db;
+}

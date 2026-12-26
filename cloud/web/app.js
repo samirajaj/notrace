@@ -1,4 +1,6 @@
 import './tooltips.js';
+import { setupShell, mountWorkspace } from './shell.js';
+import { collectIcons, clearIcons } from './avatars.js';
 import { action } from './icons.js';
 import { el, localize, t } from './locale.js';
 import { api, run } from './ui.js';
@@ -7,6 +9,7 @@ import { phones } from './devices.js';
 import { bind, filters, navigation, reset } from './filters.js';
 import { setupInbox, clearInbox } from './inbox.js';
 localize();
+setupShell();
 
 function revealKey(visible) {
   el('key').type = visible ? 'text' : 'password';
@@ -37,8 +40,8 @@ async function load(next) {
   if (serial !== request) return;
   entries = next ? entries.concat(data.entries) : data.entries;
   el('alert').hidden = true;
-  el('welcome').hidden = true;
-  el('workspace').hidden = false;
+  if (el('workspace').hidden) mountWorkspace(true);
+  collectIcons(data);
   el('more').hidden = !data.more;
   const filtered = navigation(data, refresh);
   render(entries, refresh, link, filtered);
@@ -52,8 +55,8 @@ function lock() {
   el('modal').close();
   el('login').reset();
   revealKey(false);
-  el('workspace').hidden = true;
-  el('welcome').hidden = false;
+  clearIcons();
+  mountWorkspace(false);
   for (const id of [
     'sources',
     'results',
@@ -92,7 +95,7 @@ function update() {
     document.hidden ||
     !el('conversations').hidden ||
     el('workspace').hidden ||
-    el('modal').open ||
+    document.querySelector('dialog[open]') ||
     entries.length > 30
   )
     return;

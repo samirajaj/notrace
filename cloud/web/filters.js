@@ -1,4 +1,5 @@
-import { el, t } from './locale.js';
+import { appAvatar } from './avatars.js';
+import { el, t, lang } from './locale.js';
 import { button, node, run } from './ui.js';
 
 let source = '';
@@ -78,9 +79,15 @@ export function navigation({ sources, counts, matches }, refresh) {
       favorite = false;
       return refresh();
     });
-    choice.title = app.package;
+    choice.dataset.tip = app.package;
+    const label = node('span', app.label || app.package, 'appName');
+    label.dir = 'auto';
     choice.setAttribute('aria-pressed', String(source === app.package));
-    choice.append(node('span', app.label || app.package), node('b', app.count));
+    choice.append(
+      appAvatar(app),
+      label,
+      node('b', app.count.toLocaleString(lang)),
+    );
     return choice;
   });
   el('sources').replaceChildren(...options);

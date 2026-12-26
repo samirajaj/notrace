@@ -10,12 +10,13 @@
     <link rel="stylesheet" href="/dashboard.css" />
     <link rel="stylesheet" href="/dialogs.css" />
     <link rel="stylesheet" href="/entries.css" />
-    <link rel="stylesheet" href="/compact.css" />
+    <link rel="stylesheet" href="/avatars.css" />
     <link rel="stylesheet" href="/inbox.css" />
+    <link rel="stylesheet" href="/compact.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <div class="preferences">
+    <div class="preferences" id="preferences">
       <button id="language" class="plain"></button>
       <button id="theme"></button>
     </div>
@@ -49,33 +50,25 @@
       </form>
     </main>
     <main id="workspace" hidden>
-      <aside>
-        <div class="brand">
-          <img src="/mark.svg" width="38" alt="" /> Notrace
+      <aside id="sidebar">
+        <div class="brand" dir="ltr">
+          <img src="/mark.svg" width="36" alt="" /> Notrace
         </div>
-        <nav>
-          <button id="inbox">
-            <img src="/icons/bell.png" alt="" /><span data-t="inbox"></span>
-          </button>
-          <button id="all">
-            <img src="/icons/archive.png" alt="" /><span data-t="all"></span
-            ><b></b>
-          </button>
-          <button id="stars">
-            <span aria-hidden="true">☆</span><span data-t="stars"></span><b></b>
-          </button>
-          <button id="activity">
-            <img src="/icons/stats.png" alt="" /><span data-t="activity"></span>
-          </button>
+        <nav data-label="navigation">
+          <button id="inbox"><span data-t="inbox"></span></button>
+          <button id="all"><span data-t="all"></span><b></b></button>
+          <button id="stars"><span data-t="stars"></span><b></b></button>
+          <button id="activity"><span data-t="activity"></span></button>
+          <button id="menu" aria-haspopup="dialog"></button>
         </nav>
-        <h3 data-t="apps"></h3>
-        <div id="sources"></div>
-        <footer>
-          <button id="devices">
-            <img src="/icons/apps.png" alt="" /><span data-t="devices"></span>
-          </button>
-          <button id="logout" data-t="logout"></button>
-        </footer>
+        <div id="tools">
+          <h3 data-t="apps"></h3>
+          <div id="sources"></div>
+          <footer id="footer">
+            <button id="devices"></button
+            ><button id="logout" class="danger"></button>
+          </footer>
+        </div>
       </aside>
       <section id="conversations" hidden>
         <div class="rooms">
@@ -134,6 +127,12 @@
         <button id="more" data-t="more" hidden></button>
       </section>
     </main>
+    <dialog id="drawer" aria-labelledby="menuTitle">
+      <header>
+        <h2 id="menuTitle" data-t="menu"></h2>
+        <button id="collapse"></button>
+      </header>
+    </dialog>
     <dialog id="modal" aria-labelledby="title">
       <header>
         <h2 id="title"></h2>

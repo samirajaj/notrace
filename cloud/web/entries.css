@@ -23,17 +23,7 @@
   background: var(--paper);
   color: inherit;
 }
-.avatar {
-  font-size: 1.2rem;
-  flex: none;
-  background: var(--tint);
-  color: var(--accent);
-  border-radius: 14px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-}
+
 .summary {
   flex: 1;
   min-width: 0;
