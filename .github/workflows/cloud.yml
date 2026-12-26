@@ -16,6 +16,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.13.0
+          cache: npm
+          cache-dependency-path: cloud/e2e/package-lock.json
+      - name: Test the English and Arabic dashboard in Chrome
+        working-directory: cloud/e2e
+        run: |
+          npm ci --ignore-scripts
+          npm test
       - name: Run API and SQLite tests in the runtime image
         run: docker build -f cloud/Dockerfile --target tests .
       - name: Check HTTPS configuration without requesting a certificate

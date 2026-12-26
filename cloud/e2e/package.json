@@ -1,0 +1,11 @@
+{
+  "name": "notrace-dashboard-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test dashboard.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
