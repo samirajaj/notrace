@@ -142,6 +142,39 @@ test('retry uses the failed older cursor and new searches discard late results',
   expect(state.error).toBe(false);
 });
 
+test('message context starts with the exact ordinal and can load the preceding page', async () => {
+  const focus = mockSample(7);
+  function Context() {
+    state = useArchivePages(
+      {
+        query: '',
+        range: 'anytime',
+        favorites: false,
+        thread: 'room',
+        source: 'demo',
+        focus,
+        since: 100,
+        sort: 'oldest',
+      },
+      0,
+      0,
+    );
+    return null;
+  }
+  page
+    .mockResolvedValueOnce([focus, mockSample(8)])
+    .mockResolvedValueOnce([mockSample(6), mockSample(5)]);
+  await act(async () => {
+    app = create(<Context />);
+  });
+  await act(async () => {
+    jest.advanceTimersByTime(0);
+  });
+  expect(page.mock.calls[0]?.slice(3, 8)).toEqual([100, 0, 100, 8, 6]);
+  await act(async () => state.earlier());
+  expect(state.items.map(x => x.ordinal)).toEqual([5, 6, 7, 8]);
+});
+
 test('copying an older message excludes the latest preview', async () => {
   jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});
   await act(async () => {

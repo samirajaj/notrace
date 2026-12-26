@@ -2,20 +2,21 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Avatar } from '../../components/Avatar';
 import { Action, Label, s, useTheme } from '../../components/ui';
-import { Thread } from '../../native/NativeArchive';
+
 import { hiddenPreview } from './Categories';
-import { ThreadActions } from './ThreadActions';
+import { ChatActions, ThreadActions } from './ThreadActions';
 
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 6, minHeight: 64, gap: 6 },
   avatar: { marginEnd: 4 },
 });
-type Props = {
-  thread: Thread;
+type Props = ChatActions & {
   back: () => void;
-  update: (thread: Thread) => void;
+  search: () => void;
+  searching: boolean;
 };
-export function ThreadHeader({ thread, back, update }: Props) {
+export function ThreadHeader({ back, search, searching, ...actions }: Props) {
+  const { thread } = actions;
   const { t, colors, privateMode, locale } = useTheme();
   const hidden = hiddenPreview(thread.kind, privateMode);
   const name = hidden ? thread.label : thread.name;
@@ -52,7 +53,13 @@ export function ThreadHeader({ thread, back, update }: Props) {
             .join(' · ')}
         </Label>
       </View>
-      <ThreadActions thread={thread} update={update} />
+      <Action
+        label={searching ? t.close : t.searchThread}
+        kind="icon"
+        icon={searching ? 'close' : 'search'}
+        onPress={search}
+      />
+      <ThreadActions {...actions} />
     </View>
   );
 }

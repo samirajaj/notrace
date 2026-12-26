@@ -9,7 +9,7 @@ import {
   useColorScheme,
 } from 'react-native';
 import { Header } from './Header';
-import { ThreadHeader } from '../features/notifications/ThreadHeader';
+
 import { Threads } from '../features/notifications/Threads';
 import Native, { Entry, Status, Thread } from '../native/NativeArchive';
 import {
@@ -46,6 +46,7 @@ function Root() {
   const [tab, navigate] = useState<Tab>('inbox');
   const [entry, open] = useState<Entry>();
   const id = entry?.id;
+  const [match, focus] = useState<{ item: Entry; query: string }>();
   const [thread, selectThread] = useState<Thread>();
   const [revision, changed] = useReducer((n: number) => n + 1, 0);
   const [active, setActive] = useState(AppState.currentState === 'active');
@@ -78,10 +79,11 @@ function Root() {
       refresh();
     });
   const back = () => open(undefined);
-  const closeThread = () => {
+  const closeThread = useCallback(() => {
     selectThread(undefined);
-    changed();
-  };
+    focus(undefined);
+    if (tab === 'inbox') changed();
+  }, [tab]);
   const readStatus = useCallback(
     () =>
       Native.status()
@@ -127,7 +129,7 @@ function Root() {
       return false;
     });
     return () => sub.remove();
-  }, [id, tab, thread, secondary, goBack]);
+  }, [id, tab, thread, secondary, goBack, closeThread]);
   function show() {
     if (error || failed)
       return (
@@ -160,16 +162,7 @@ function Root() {
       );
     return (
       <>
-        {thread && !entry ? (
-          <ThreadHeader
-            thread={thread}
-            back={closeThread}
-            update={v => {
-              selectThread(v);
-              changed();
-            }}
-          />
-        ) : (
+        {(!thread || entry) && (
           <Header
             page={tab}
             detail={!!entry}
@@ -201,15 +194,30 @@ function Root() {
             />
           </View>
         )}
-        {(tab === 'home' ||
-          tab === 'find' ||
-          tab === 'saved' ||
-          (tab === 'inbox' && thread)) && (
-          <View style={[s.fill, entry && styles.hidden]}>
+        {(tab === 'home' || tab === 'find' || tab === 'saved') && (
+          <View style={[s.fill, (entry || thread) && styles.hidden]}>
             <Archive
               key={tab}
+              mode={tab}
+              status={status}
+              sources={config.sources}
+              revision={revision}
+              open={open}
+              choose={choose}
+              context={(item, query, chat) => {
+                focus({ item, query });
+                selectThread(chat);
+              }}
+            />
+          </View>
+        )}
+        {thread && (
+          <View style={[s.fill, entry && styles.hidden]}>
+            <Archive
+              mode="chats"
               thread={thread}
-              mode={tab === 'inbox' ? 'chats' : tab}
+              target={match}
+              close={closeThread}
               autoRead={!!config.autoRead && active && !entry}
               threadChanged={selectThread}
               status={status}
@@ -224,7 +232,7 @@ function Root() {
           <DetailView
             id={entry.id}
             ordinal={entry.ordinal}
-            onRemove={thread ? () => selectThread(undefined) : undefined}
+            onRemove={thread ? closeThread : undefined}
             onRead={delta => {
               if (thread)
                 selectThread({

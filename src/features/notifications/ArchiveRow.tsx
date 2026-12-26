@@ -1,15 +1,30 @@
 import React from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Avatar } from '../../components/Avatar';
-import { Card, Label, s, useTheme } from '../../components/ui';
+import { Card, Glyph, Label, s, useTheme } from '../../components/ui';
 import { Entry } from '../../native/NativeArchive';
 import { hiddenPreview } from './Categories';
 import { Highlight } from './Highlight';
 import { dayLabel } from './dates';
 
 const styles = StyleSheet.create({
-  group: { gap: 8 },
-  bubble: { maxWidth: '84%', minWidth: '55%', gap: 4, borderTopStartRadius: 2 },
+  group: { gap: 6 },
+  day: {
+    alignSelf: 'center',
+    borderRadius: 15,
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+  },
+  stamp: { alignSelf: 'flex-end', gap: 6 },
+  dot: { height: 6, width: 6, borderRadius: 3 },
+  chosen: { borderWidth: 1 },
+  bubble: {
+    maxWidth: '90%',
+    flexShrink: 1,
+    gap: 4,
+    borderTopStartRadius: 3,
+    paddingVertical: 8,
+  },
   avatar: {
     height: 34,
     width: 34,
@@ -24,6 +39,7 @@ const styles = StyleSheet.create({
 export function ArchiveRow({
   item,
   query,
+  target,
   selected,
   toggle,
   previous,
@@ -35,6 +51,7 @@ export function ArchiveRow({
 }: {
   item: Entry;
   query: string;
+  target?: boolean;
   selected: boolean;
   toggle: (entry: Entry) => void;
   previous?: Entry;
@@ -64,7 +81,12 @@ export function ArchiveRow({
       {(!previous || day !== dayLabel(previous.posted, locale, t)) && (
         <Label
           accessibilityRole="header"
-          style={[s.caption, s.bold, { color: colors.primary }]}
+          style={[
+            s.caption,
+            s.bold,
+            styles.day,
+            { color: colors.textSecondary, backgroundColor: colors.surface },
+          ]}
         >
           {day}
         </Label>
@@ -84,64 +106,65 @@ export function ArchiveRow({
         style={({ pressed }) => pressed && s.faded}
       >
         {selected && (
-          <Label style={[s.bold, { color: colors.primary }]}>
-            ✓ {t.selected}
-          </Label>
+          <View accessible accessibilityLabel={t.selected}>
+            <Glyph name="check" size={18} />
+          </View>
         )}
         {bubble ? (
           <View style={[s.row, styles.row]}>
             {!hidden && showAuthor && item.sender && (
               <Avatar size={34} name={item.sender} image={item.portrait} />
             )}
-            <Card style={styles.bubble}>
-              <View style={s.row}>
-                {showAuthor || hidden ? (
-                  <Label
-                    numberOfLines={1}
-                    style={[
-                      s.fill,
-                      s.caption,
-                      s.bold,
-                      { color: colors.primary },
-                    ]}
-                  >
-                    <Highlight
-                      text={hidden ? item.label : item.sender || item.label}
-                      query={query}
-                    />
-                  </Label>
-                ) : (
-                  <View style={s.fill} />
-                )}
-                {unseen && (
-                  <Label
-                    accessibilityLabel={t.unread}
-                    style={[s.caption, { color: colors.primary }]}
-                  >
-                    ●
-                  </Label>
-                )}
-                {Boolean(item.favorite) && (
-                  <Label
-                    accessibilityLabel={t.favorites}
-                    style={{ color: colors.primary }}
-                  >
-                    ★
-                  </Label>
-                )}
-                <Label style={s.caption} muted>
-                  {new Date(item.posted).toLocaleTimeString(locale, {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+            <Card
+              style={[
+                styles.bubble,
+                compact && styles.dense,
+                (selected || target) && [
+                  styles.chosen,
+                  {
+                    borderColor: colors.primary,
+                    backgroundColor: colors.selected,
+                  },
+                ],
+              ]}
+            >
+              {(showAuthor || hidden) && (
+                <Label
+                  numberOfLines={1}
+                  style={[s.bold, { color: colors.primary }]}
+                >
+                  <Highlight
+                    text={hidden ? item.label : item.sender || item.label}
+                    query={query}
+                  />
                 </Label>
-              </View>
+              )}
               <Label>
                 <Highlight
                   text={body || item.mime || t.noContent}
                   query={query}
                 />
               </Label>
+              <View style={[s.row, styles.stamp]}>
+                {unseen && (
+                  <View
+                    accessible
+                    accessibilityLabel={t.unread}
+                    style={[styles.dot, { backgroundColor: colors.primary }]}
+                  />
+                )}
+                {!!item.favorite && (
+                  <View accessible accessibilityLabel={t.favorites}>
+                    <Glyph name="bookmark" size={15} />
+                  </View>
+                )}
+                <Label muted style={s.caption}>
+                  {new Date(item.posted).toLocaleTimeString(locale, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </Label>
+              </View>
             </Card>
           </View>
         ) : (
@@ -157,13 +180,10 @@ export function ArchiveRow({
                 <Label numberOfLines={1} style={[s.bold, s.fill]}>
                   <Highlight text={title || item.label} query={query} />
                 </Label>
-                {Boolean(item.favorite) && (
-                  <Label
-                    accessibilityLabel={t.favorites}
-                    style={{ color: colors.primary }}
-                  >
-                    ★
-                  </Label>
+                {!!item.favorite && (
+                  <View accessible accessibilityLabel={t.favorites}>
+                    <Glyph name="bookmark" size={16} />
+                  </View>
                 )}
                 <Label style={s.caption} muted>
                   {new Date(item.posted).toLocaleTimeString(locale, {
@@ -175,14 +195,6 @@ export function ArchiveRow({
               <Label muted numberOfLines={compact ? 1 : 2}>
                 <Highlight text={body || t.noContent} query={query} />
               </Label>
-              {!hidden && !compact && Boolean(title) && (
-                <Label
-                  numberOfLines={1}
-                  style={[s.caption, s.bold, { color: colors.primary }]}
-                >
-                  {item.label}
-                </Label>
-              )}
             </View>
           </Card>
         )}

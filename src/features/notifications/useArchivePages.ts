@@ -4,6 +4,7 @@ import { interval, Range, afterDay } from './dates';
 
 type Filters = {
   since?: number;
+  focus?: Entry;
   query: string;
   source: string;
   favorites: boolean;
@@ -21,6 +22,7 @@ export function useArchivePages(
   {
     query,
     since = 0,
+    focus,
     source,
     favorites,
     range,
@@ -66,9 +68,10 @@ export function useArchivePages(
           favorites,
           since || start,
           end,
-          cursor?.posted ?? 0,
-          cursor?.id ?? 0,
-          cursor?.ordinal ?? -1,
+          // Start on the matching ordinal even when several messages share its timestamp.
+          cursor?.posted ?? focus?.posted ?? 0,
+          cursor?.id ?? focus?.id ?? 0,
+          cursor?.ordinal ?? (focus ? focus.ordinal - 1 : -1),
           { thread, sender, content, sort, folder, score: cursor?.score ?? 0 },
         );
         if (request.current !== id) return;
@@ -86,6 +89,7 @@ export function useArchivePages(
     [
       query,
       since,
+      focus,
       source,
       favorites,
       range,

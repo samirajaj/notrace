@@ -1,38 +1,36 @@
 import React, { useState, useRef } from 'react';
-import { dayLabel } from './dates';
+import { ThreadHeader } from './ThreadHeader';
 import { View, FlatList, StyleSheet } from 'react-native';
 import {
   Action,
-  Busy,
-  Failure,
-  Glyph,
   Label,
   s,
   Search,
   useTheme,
+  useTask,
 } from '../../components/ui';
 import { useReading } from './useReading';
 import { useSelection } from './useSelection';
-import { Categories } from './Categories';
-import { Sources } from './Sources';
+
 import Native, {
   Entry,
   Source,
   Status,
   Thread,
 } from '../../native/NativeArchive';
-import { Access } from '../permissions/Access';
-import { ArchiveRow } from './ArchiveRow';
+import { Timeline } from './Timeline';
 import { initial, SearchFilters } from './SearchFilters';
 import { useArchivePages } from './useArchivePages';
 
 const styles = StyleSheet.create({
-  rail: { position: 'absolute', end: 0, bottom: 6, gap: 4 },
-  compact: { gap: 5 },
-  railSpace: { paddingBottom: 110 },
+  bar: { paddingHorizontal: 16, paddingVertical: 4, gap: 4 },
+  results: { minHeight: 32 },
 });
 export function Archive({
   mode,
+  context,
+  target,
+  close,
   autoRead = false,
   threadChanged,
   thread,
@@ -44,6 +42,9 @@ export function Archive({
 }: {
   mode: 'home' | 'find' | 'saved' | 'chats';
   thread?: Thread;
+  target?: { item: Entry; query: string };
+  close?: () => void;
+  context?: (entry: Entry, query: string, chat: Thread) => void;
   autoRead?: boolean;
   threadChanged?: (thread: Thread) => void;
   status: Status;
@@ -52,7 +53,10 @@ export function Archive({
   choose: () => void;
   revision: number;
 }) {
-  const { t, locale, compact } = useTheme();
+  const { t, locale, colors } = useTheme();
+  const task = useTask();
+  const [searching, showSearch] = useState(false);
+  const [match, focus] = useState(target);
   const [anchor, setAnchor] = useState(0);
   const visible = useRef(
     ({
@@ -66,10 +70,13 @@ export function Archive({
   ).current;
   async function jump() {
     const day = await Native.pickDate(anchor || Date.now());
-    if (day != null) edit({ ...options, range: 'anytime', from: day, to: day });
+    if (day != null) {
+      showSearch(true);
+      edit({ ...options, range: 'anytime', from: day, to: day });
+    }
   }
   const [query, setQuery] = useState('');
-  const [source, setSource] = useState('');
+
   const [options, edit] = useState(initial);
   const selection = useSelection(mode === 'saved');
   const favorites =
@@ -86,43 +93,20 @@ export function Archive({
     options.range === 'anytime' &&
     !options.from &&
     options.sort === 'newest';
-  const since = normal ? first : 0;
+  const hit = normal && !searching ? match : undefined;
+  const since = normal && !searching ? hit?.item.posted ?? first : 0;
   const inverted = !!thread && !since && !query && options.sort === 'newest';
   const reading = useReading(
     thread,
-    autoRead && normal && !filters && !selection.active,
+    autoRead && normal && !match && !searching && !filters && !selection.active,
     threadChanged,
   );
-  const callbacks = useRef([
-    {
-      viewabilityConfig: { itemVisiblePercentThreshold: 1 },
-      onViewableItemsChanged: visible,
-    },
-    {
-      viewabilityConfig: {
-        itemVisiblePercentThreshold: 70,
-        minimumViewTime: 1100,
-      },
-      onViewableItemsChanged: reading.viewable,
-    },
-  ]).current;
-  const {
-    items,
-    busy,
-    more,
-    error,
-    browsing,
-    pending,
-    refresh,
-    retry,
-    older,
-    earlier,
-    hasEarlier,
-  } = useArchivePages(
+  const page = useArchivePages(
     {
       query,
-      source: thread?.packageName ?? source,
       ...options,
+      source: thread?.packageName ?? options.source,
+      focus: hit?.item,
       since,
       sort: since ? 'oldest' : options.sort,
       folder: selection.folder,
@@ -132,8 +116,9 @@ export function Archive({
     revision + selection.version,
     status.revision,
   );
+  const { items, busy, browsing, refresh, pending, hasEarlier } = page;
   const firstUnseen =
-    since && reading.count ? items.findIndex(reading.unseen) : -1;
+    since && !hit && reading.count ? items.findIndex(reading.unseen) : -1;
   function newest() {
     list.current?.scrollToOffset({ offset: 0, animated: false });
     browsing.current = false;
@@ -141,7 +126,7 @@ export function Archive({
   }
   const filtered = Boolean(
     query ||
-      source ||
+      options.source ||
       options.favorites ||
       options.from ||
       options.range !== 'anytime' ||
@@ -151,38 +136,123 @@ export function Archive({
   );
   const reset = () => {
     setQuery('');
-    setSource('');
     edit(initial);
   };
+  const edge = since > 0 || inverted;
+  function latest() {
+    if (since) {
+      focus(undefined);
+      begin(0);
+    } else if (pending) newest();
+    else list.current?.scrollToOffset({ offset: 0, animated: true });
+  }
+  const request = useRef(0);
+  React.useEffect(
+    () => () => {
+      request.current++;
+    },
+    [query, options],
+  );
+  function visit(item: Entry) {
+    if (item.ordinal < 0 || (!context && !searching)) {
+      open(item);
+      return;
+    }
+    if (thread) {
+      focus({ item, query });
+      reset();
+      showSearch(false);
+      return;
+    }
+    task(async () => {
+      const token = ++request.current;
+      const chat = await Native.threadFor(item.id);
+      if (request.current === token) context?.(item, query, chat);
+    });
+  }
+  const earlierAvailable =
+    hasEarlier && !!since && (!!hit || since > (thread?.firstTime ?? 0));
   return (
-    <View style={[s.fill, s.inset]}>
-      {selection.controls}
-      {mode === 'home' && !selection.active && (
-        <Categories
-          value={options.content}
-          select={content => edit({ ...options, content })}
+    <View style={s.fill}>
+      {thread && close && threadChanged && (
+        <ThreadHeader
+          thread={thread}
+          update={threadChanged}
+          count={reading.count}
+          back={close}
+          searching={searching}
+          search={() => {
+            reset();
+            showSearch(!searching);
+          }}
+          first={
+            thread.firstUnread && reading.count
+              ? () => {
+                  focus(undefined);
+                  begin(thread.firstUnread || 0);
+                  reset();
+                  showSearch(false);
+                  list.current?.scrollToOffset({ offset: 0, animated: false });
+                }
+              : undefined
+          }
+          markAll={reading.markAll}
+          jump={() => task(jump)}
         />
       )}
-      {!selection.active && mode !== 'home' && (
-        <View style={s.row}>
-          <View style={s.fill}>
-            <Search
-              value={query}
-              set={setQuery}
-              placeholder={thread ? t.searchThread : t.search}
+      {(selection.active || !thread || searching || pending) && (
+        <View style={[styles.bar, { backgroundColor: colors.surface }]}>
+          {selection.controls}
+          {!selection.active && (!thread || searching) && (
+            <>
+              <Search
+                value={query}
+                set={setQuery}
+                autoFocus={mode === 'find' || searching}
+                placeholder={thread ? t.searchThread : t.search}
+              >
+                <Action
+                  kind="icon"
+                  icon="filter"
+                  label={t.filter}
+                  selected={filters || filtered}
+                  onPress={() => expand(true)}
+                />
+              </Search>
+              {filtered && (
+                <View style={[s.row, styles.results]}>
+                  <Label muted style={[s.fill, s.caption]}>
+                    {busy
+                      ? t.loading
+                      : t.results +
+                        ' · ' +
+                        (items[0]?.matches ?? 0).toLocaleString(locale)}
+                  </Label>
+                  <Action
+                    label={t.reset}
+                    kind="icon"
+                    icon="reset"
+                    onPress={reset}
+                  />
+                </View>
+              )}
+            </>
+          )}
+          {pending && (
+            <Action
+              icon={edge ? 'down' : 'up'}
+              label={t.showLatest}
+              onPress={() => {
+                if (since) latest();
+                else newest();
+              }}
             />
-          </View>
-          <Action
-            kind="icon"
-            icon="filter"
-            label={t.filter}
-            selected={filters || filtered}
-            onPress={() => expand(!filters)}
-          />
+          )}
         </View>
       )}
       {filters && (
         <SearchFilters
+          sources={sources}
           value={options}
           commit={edit}
           close={() => expand(false)}
@@ -190,148 +260,33 @@ export function Archive({
           chat={!!thread}
         />
       )}
-      {(!thread || filtered) &&
-        (mode !== 'home' || !!options.from) &&
-        (filtered || items.length > 0) && (
-          <View style={s.row}>
-            <Label muted style={[s.fill, s.caption]}>
-              {busy
-                ? t.loading
-                : t.results + ' · ' + (items[0]?.matches ?? 0).toLocaleString()}
-            </Label>
-            {filtered && (
-              <Action label={t.reset} kind="plain" onPress={reset} />
-            )}
-          </View>
-        )}
-      {!thread && !selection.active && sources.length > 1 && (
-        <Sources sources={sources} source={source} setSource={setSource} />
-      )}
-      {pending && <Action label={t.showLatest} onPress={newest} />}
-      {/* Keep floating controls inside the scrollable area, above the reading bar. */}
-      <View style={s.fill}>
-        <FlatList
-          inverted={inverted}
-          ref={list}
-          data={items}
-          keyExtractor={item => `${item.id}/${item.ordinal}`}
-          keyboardShouldPersistTaps="handled"
-          key={since ? 'first' : inverted ? 'bottom' : 'top'}
-          viewabilityConfigCallbackPairs={callbacks}
-          maintainVisibleContentPosition={
-            since > (thread?.firstTime ?? 0)
-              ? { minIndexForVisible: 1 }
-              : undefined
-          }
-          contentContainerStyle={[
-            compact ? styles.compact : s.stack,
-            items.length > 6 && styles.railSpace,
-          ]}
-          refreshing={busy && items.length > 0 && !more}
-          onScroll={event => {
-            browsing.current = event.nativeEvent.contentOffset.y > 24;
-          }}
-          scrollEventThrottle={100}
-          onEndReached={!error && more && !busy ? older : undefined}
-          onEndReachedThreshold={0.45}
-          onRefresh={newest}
-          ListHeaderComponent={
-            hasEarlier && since > (thread?.firstTime ?? 0) ? (
-              <Action label={t.earlier} onPress={earlier} disabled={busy} />
-            ) : !status.granted || !status.connected || status.failed ? (
-              <Access status={status} />
-            ) : undefined
-          }
-          ListEmptyComponent={
-            !busy && !error ? (
-              <View style={[s.inset, s.center]}>
-                <Glyph name="archive" size={48} />
-                <Label style={s.heading}>
-                  {filtered
-                    ? t.noResults
-                    : mode === 'saved'
-                    ? t.noSaved
-                    : t.empty}
-                </Label>
-                {!filtered && mode !== 'saved' && (
-                  <Label style={s.centered} muted>
-                    {t.emptyHint}
-                  </Label>
-                )}
-                {(filtered || mode !== 'saved') && (
-                  <Action
-                    label={filtered ? t.reset : t.choose}
-                    onPress={filtered ? reset : choose}
-                  />
-                )}
-              </View>
-            ) : undefined
-          }
-          ListFooterComponent={
-            error ? (
-              <Failure retry={retry} />
-            ) : busy ? (
-              <Busy />
-            ) : more ? (
-              <Action label={t.more} onPress={older} />
-            ) : items.length ? (
-              <Label muted style={[s.caption, s.centered]}>
-                {t.end} · {items.length.toLocaleString(locale)}
-              </Label>
-            ) : undefined
-          }
-          renderItem={({ item, index }) => {
-            return (
-              <ArchiveRow
-                query={query}
-                bubble={!!thread && !thread.alert}
-                showAuthor={!!thread?.isGroup}
-                unseen={reading.unseen(item)}
-                firstUnread={index === firstUnseen}
-                item={item}
-                previous={items[inverted ? index + 1 : index - 1]}
-                selected={selection.contains(item)}
-                toggle={selection.toggle}
-                open={selection.active ? selection.toggle : open}
-              />
-            );
-          }}
-        />
-        {!selection.active && anchor > 0 && items.length > 0 && (
-          <View style={styles.rail}>
-            <Action label={dayLabel(anchor, locale, t)} onPress={jump} />
-            <Action
-              kind="solid"
-              label={inverted ? t.newest : t.top}
-              onPress={() =>
-                list.current?.scrollToOffset({ offset: 0, animated: true })
-              }
-            />
-          </View>
-        )}
-      </View>
-      {!!thread && normal && !selection.active && (
-        <View style={s.row}>
-          {!!reading.count && (
-            <View style={s.fill}>
-              <Action
-                label={t.markAll + ' · ' + reading.count.toLocaleString(locale)}
-                onPress={reading.markAll}
-              />
-            </View>
-          )}
-          {!!since && (more || items.length > 6) && (
-            <Action kind="plain" label={t.newest} onPress={() => begin(0)} />
-          )}
-          {!since && !!thread.firstUnread && !!reading.count && (
-            <Action
-              kind="plain"
-              label={t.firstUnread}
-              onPress={() => begin(thread.firstUnread || 0)}
-            />
-          )}
-        </View>
-      )}
+
+      <Timeline
+        {...{
+          page,
+          selection,
+          reading,
+          visible,
+          thread,
+          hit,
+          query,
+          since,
+          status,
+          filtered,
+          reset,
+          choose,
+          visit,
+          mode,
+          inverted,
+          firstUnseen,
+          earlierAvailable,
+          latest,
+          newest,
+          edge,
+          anchor,
+          list,
+        }}
+      />
     </View>
   );
 }
