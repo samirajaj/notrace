@@ -1,5 +1,7 @@
 version: 2
 
+# Dependabot requires a schedule. A zero limit leaves routine upgrades for
+# manual review before major releases or quarterly. Security fixes stay enabled.
 updates:
   - package-ecosystem: npm
     directories:
@@ -7,28 +9,38 @@ updates:
       - /cloud/e2e
     schedule:
       interval: weekly
-    open-pull-requests-limit: 1
+    open-pull-requests-limit: 0
     groups:
-      npm-maintenance:
-        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 1
+    open-pull-requests-limit: 0
     groups:
-      workflow-actions:
+      actions-security:
+        applies-to: security-updates
         patterns: ["*"]
 
   - package-ecosystem: gradle
     directory: /android
     schedule:
       interval: weekly
-    open-pull-requests-limit: 1
+    open-pull-requests-limit: 0
+    groups:
+      gradle-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directory: /cloud
     schedule:
       interval: weekly
-    open-pull-requests-limit: 1
+    open-pull-requests-limit: 0
+    groups:
+      docker-security:
+        applies-to: security-updates
+        patterns: ["*"]
