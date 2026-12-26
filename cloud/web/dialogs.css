@@ -128,17 +128,71 @@ dialog section {
 dialog p {
   white-space: pre-wrap;
 }
-dialog .line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-}
-.device {
-  display: grid;
-  gap: 8px;
-}
 body:has(dialog[open]) {
   overflow: hidden;
+}
+dialog form {
+  padding-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.confirmActions button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+button.remove {
+  background: #b42336;
+  color: #fff;
+}
+button.remove:hover {
+  background: #901629;
+}
+.device {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.device > .icon {
+  color: var(--accent);
+}
+.device div {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+}
+.device button {
+  color: var(--danger);
+}
+.pairing {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 16px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+.pairing > bdi {
+  margin-bottom: 10px;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.code {
+  color: var(--selected);
+  font-size: clamp(1rem, 5vw, 1.35rem);
+  font-family: ui-monospace, monospace;
+  user-select: all;
+  overflow-wrap: anywhere;
+  padding-block: 6px;
+}
+.remaining {
+  font-variant-numeric: tabular-nums;
+}
+dialog section {
+  grid-template-columns: minmax(0, 1fr);
 }

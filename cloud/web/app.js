@@ -56,6 +56,7 @@ function lock() {
   clearInbox();
   clearActivity();
   reset();
+  el('confirmation').close('cancel');
   el('modal').close();
   el('login').reset();
   revealKey(false);

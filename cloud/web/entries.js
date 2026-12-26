@@ -3,10 +3,10 @@ import { clock, dayLabel } from './dates.js';
 import { emphasize, sensitive } from './highlight.js';
 import { icon } from './icons.js';
 import { el, t, lang } from './locale.js';
-import { node, button, dialog, api, iconButton } from './ui.js';
+import { node, button, dialog, api, iconButton, ask } from './ui.js';
 
 async function change(entry, action, refresh) {
-  if (action === 'remove' && !confirm(t('removeConfirm'))) return;
+  if (action === 'remove' && !(await ask('remove', 'removeConfirm'))) return;
   await api('edit', { id: entry.id, action });
   el('modal').close();
   await refresh();

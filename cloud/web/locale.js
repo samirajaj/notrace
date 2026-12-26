@@ -1,6 +1,20 @@
 import { action } from './icons.js';
 
 const words = {
+  noDevices: ['No phones are linked yet.', 'لا توجد هواتف مرتبطة بعد.'],
+  synced: ['Last sync', 'آخر مزامنة'],
+  server: ['Server address', 'عنوان الخادم'],
+  oneTime: ['Single-use code', 'رمز لمرة واحدة'],
+  expires: ['Expires in', 'تنتهي الصلاحية خلال'],
+  codeExpired: [
+    'Code expired. Request a new code to pair.',
+    'انتهت صلاحية الرمز. اطلب رمزًا جديدًا للربط.',
+  ],
+  cancel: ['Cancel', 'إلغاء'],
+  originError: [
+    'Open the configured dashboard address and try again.',
+    'افتح عنوان لوحة التحكم المضبوط على الخادم وحاول مجددًا.',
+  ],
   breakdown: ['Activity by app', 'النشاط حسب التطبيق'],
   counted: [
     'Each message counts once. Notifications without individual messages count as one item.',
@@ -114,7 +128,7 @@ const words = {
   ],
   pair: ['Pair a phone', 'ربط هاتف'],
   instructions: [
-    'In Notrace, open Settings → Cloud sync and enter this address and one-time code. The code expires after five minutes.',
+    'In Notrace, open Settings → Cloud sync and enter this address and one-time code. Use it within five minutes.',
     'في تطبيق Notrace افتح الإعدادات ثم المزامنة السحابية وأدخل هذا العنوان والرمز المؤقت. ينتهي الرمز بعد خمس دقائق.',
   ],
   phone: ['Phone', 'الهاتف'],

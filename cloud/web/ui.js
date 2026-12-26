@@ -20,6 +20,21 @@ export function iconButton(name, label, handler, style) {
   return item;
 }
 
+export function ask(label, question, destructive = true) {
+  const box = el('confirmation');
+  el('confirmTitle').textContent = t(label);
+  el('question').textContent = t(question);
+  el('accept').textContent = t(label);
+  el('accept').className = destructive ? 'remove' : 'primary';
+  box.returnValue = 'cancel';
+  box.showModal();
+  return new Promise(resolve => {
+    box.addEventListener('close', () => resolve(box.returnValue === 'accept'), {
+      once: true,
+    });
+  });
+}
+
 let timer;
 export async function run(action, control) {
   if (control) control.disabled = true;
@@ -34,6 +49,8 @@ export async function run(action, control) {
         ? 'limited'
         : error.status === 401
         ? 'expired'
+        : error.status === 403
+        ? 'originError'
         : 'error',
     );
     message.hidden = false;
@@ -65,6 +82,7 @@ export function dialog(title, ...children) {
 
 el('close').onclick = () => el('modal').close();
 el('modal').onclose = () => {
+  if (el('modal').open) return;
   el('content').replaceChildren();
   el('title').textContent = '';
 };

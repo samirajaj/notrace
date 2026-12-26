@@ -2,7 +2,7 @@ import { dayLabel } from './dates.js';
 import { roomAvatar } from './avatars.js';
 import { icon } from './icons.js';
 import { el, t, lang } from './locale.js';
-import { node, api, button, iconButton, dialog, run } from './ui.js';
+import { node, api, button, iconButton, dialog, run, ask } from './ui.js';
 import { sensitive } from './highlight.js';
 import { detail } from './entries.js';
 import { message } from './message.js';
@@ -65,8 +65,9 @@ export async function showThread(
   });
   toggle.setAttribute('aria-expanded', 'false');
   field.append(icon('search'), search);
-  const mark = iconButton('read', t('markAll'), () => {
-    if (confirm(t('confirmRead'))) return change({ id: room.id, all: true });
+  const mark = iconButton('read', t('markAll'), async () => {
+    if (await ask('markAll', 'confirmRead', false))
+      return change({ id: room.id, all: true });
   });
   head.append(close, info, toggle, mark);
   let serial = 0,

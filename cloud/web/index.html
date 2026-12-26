@@ -174,6 +174,20 @@
       </header>
       <section id="content"></section>
     </dialog>
+    <dialog
+      id="confirmation"
+      aria-labelledby="confirmTitle"
+      aria-describedby="question"
+    >
+      <form method="dialog">
+        <h2 id="confirmTitle"></h2>
+        <p id="question"></p>
+        <div class="confirmActions">
+          <button value="cancel" data-t="cancel" autofocus></button>
+          <button value="accept" id="accept"></button>
+        </div>
+      </form>
+    </dialog>
     <div role="alert" id="alert" hidden></div>
   </body>
 </html>
