@@ -1,3 +1,4 @@
+import { Disclosure } from '../../components/Disclosure';
 import { Avatar } from '../../components/Avatar';
 import { FolderPicker } from './FolderPicker';
 import React, { useCallback, useState } from 'react';
@@ -22,7 +23,15 @@ import {
 } from '../../components/ui';
 import Native from '../../native/NativeArchive';
 
-const styles = StyleSheet.create({ picture: { width: '100%', height: 240 } });
+const styles = StyleSheet.create({
+  picture: { width: '100%', height: 240 },
+  tools: {
+    justifyContent: 'space-between',
+    gap: 0,
+    paddingVertical: 0,
+    paddingHorizontal: 4,
+  },
+});
 export function DetailView({
   id,
   ordinal,
@@ -100,7 +109,6 @@ export function DetailView({
   ];
   return (
     <ScrollView contentContainerStyle={s.inset}>
-      <Label muted>{t.disclaimer}</Label>
       <Card>
         <View style={s.row}>
           <Avatar
@@ -128,69 +136,83 @@ export function DetailView({
           </Label>
         )}
       </Card>
-      <Action
-        label={unread ? t.markRead : t.markUnread}
-        onPress={() =>
-          task(async () => {
-            await Native.mark([{ id, ordinal }], unread);
-            onRead?.(unread ? -1 : 1);
-            refresh();
-            changed();
-          })
-        }
-      />
-      {message && <Label muted>{t.messageScope}</Label>}
-      {organize && (
-        <FolderPicker
-          items={[{ id, ordinal }]}
-          folder={0}
-          close={() => showFolders(false)}
-          done={() => {
-            showFolders(false);
-            changed();
-          }}
-        />
-      )}
-      <Action
-        icon="archive"
-        label={t.moveTo}
-        onPress={() => showFolders(true)}
-      />
-      {message && (
+      <Card style={[s.row, s.wrap, styles.tools]}>
         <Action
-          label={message.starred ? t.unsaveMessage : t.saveMessage}
-          selected={!!message.starred}
+          kind="icon"
+          icon={unread ? 'read' : 'mail'}
+          label={unread ? t.markRead : t.markUnread}
           onPress={() =>
             task(async () => {
-              await Native.saveMessage(id, ordinal, !message.starred);
+              await Native.mark([{ id, ordinal }], unread);
+              onRead?.(unread ? -1 : 1);
               refresh();
               changed();
             })
           }
         />
-      )}
 
-      <Action
-        selected={Boolean(n.favorite)}
-        label={n.favorite ? t.unfavorite : t.favorite}
-        onPress={() =>
-          task(async () => {
-            await Native.star(id, !n.favorite);
-            refresh();
-            changed();
-          })
-        }
-      />
-      <Action
-        label={t.copy}
-        disabled={!copy}
-        onPress={() =>
-          task(async () => {
-            await Native.copyText(copy);
-            ToastAndroid.show(t.copied, ToastAndroid.SHORT);
-          })
-        }
-      />
+        {organize && (
+          <FolderPicker
+            items={[{ id, ordinal }]}
+            folder={0}
+            close={() => showFolders(false)}
+            done={() => {
+              showFolders(false);
+              changed();
+            }}
+          />
+        )}
+        <Action
+          kind="icon"
+          icon="folder"
+          label={t.moveTo}
+          onPress={() => showFolders(true)}
+        />
+        {message && (
+          <Action
+            kind="icon"
+            icon="bookmark"
+            label={message.starred ? t.unsaveMessage : t.saveMessage}
+            selected={!!message.starred}
+            onPress={() =>
+              task(async () => {
+                await Native.saveMessage(id, ordinal, !message.starred);
+                refresh();
+                changed();
+              })
+            }
+          />
+        )}
+
+        <Action
+          kind="icon"
+          icon="star"
+          selected={Boolean(n.favorite)}
+          label={n.favorite ? t.unfavorite : t.favorite}
+          onPress={() =>
+            task(async () => {
+              await Native.star(id, !n.favorite);
+              refresh();
+              changed();
+            })
+          }
+        />
+        <Action
+          kind="icon"
+          icon="copy"
+          label={t.copy}
+          disabled={!copy}
+          onPress={() =>
+            task(async () => {
+              await Native.copyText(copy);
+              ToastAndroid.show(t.copied, ToastAndroid.SHORT);
+            })
+          }
+        />
+      </Card>
+      <Label muted style={s.caption}>
+        {message ? t.messageScope : t.disclaimer}
+      </Label>
       {(preview.length > 0 || n.picture) && (
         <Card>
           {message && <Label style={s.heading}>{t.latestPreview}</Label>}
@@ -207,8 +229,7 @@ export function DetailView({
           )}
         </Card>
       )}
-      <Card>
-        <Label style={s.heading}>{t.moreDetails}</Label>
+      <Disclosure title={t.moreDetails} icon="info">
         {(
           [
             ['smallIcon', n.smallIcon],
@@ -232,8 +253,9 @@ export function DetailView({
             </View>
           ) : null,
         )}
-      </Card>
+      </Disclosure>
       <Action
+        kind="icon"
         icon="trash"
         label={t.remove}
         onPress={() =>

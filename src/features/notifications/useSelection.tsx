@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, View, ScrollView, Alert } from 'react-native';
+import { BackHandler, View, Alert } from 'react-native';
 import { Action, Label, s, useTheme, useTask } from '../../components/ui';
 import Native, { ItemKey } from '../../native/NativeArchive';
 import { copySelection, FolderPicker } from './FolderPicker';
@@ -51,13 +51,26 @@ export function useSelection(saved: boolean) {
       )}
       {active ? (
         <View>
-          <ScrollView horizontal contentContainerStyle={s.row}>
+          <View style={[s.row, s.wrap]}>
             <Action
-              label={t.cancel + ' · ' + items.length}
+              label={t.cancel}
+              icon="close"
+              kind="icon"
               onPress={() => setItems([])}
             />
-            <Action label={t.moveTo} onPress={() => show(true)} />
+            <Label accessibilityLabel={t.selected} style={s.bold}>
+              {items.length}
+            </Label>
+            <View style={s.fill} />
             <Action
+              kind="icon"
+              icon="folder"
+              label={t.moveTo}
+              onPress={() => show(true)}
+            />
+            <Action
+              kind="icon"
+              icon="copy"
               label={t.copy}
               onPress={() =>
                 task(async () => {
@@ -68,6 +81,8 @@ export function useSelection(saved: boolean) {
             />
             {folder > 0 && (
               <Action
+                kind="icon"
+                icon="unfile"
                 label={t.unfile}
                 onPress={() =>
                   task(async () => {
@@ -77,12 +92,13 @@ export function useSelection(saved: boolean) {
                 }
               />
             )}
-          </ScrollView>
+          </View>
         </View>
       ) : saved ? (
         <View style={s.row}>
           <Action
-            icon="archive"
+            kind="icon"
+            icon="folder"
             label={t.folders}
             selected={folder > 0}
             onPress={() => show(true)}

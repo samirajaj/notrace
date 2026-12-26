@@ -150,6 +150,21 @@ test('copying an older message excludes the latest preview', async () => {
     );
   });
   expect(Native.detail).toHaveBeenCalledWith(8, 0);
+  const controls = app.root.findAllByType(Action);
+  expect(controls.map(el => el.props.icon)).toEqual([
+    'mail',
+    'folder',
+    'bookmark',
+    'star',
+    'copy',
+    'trash',
+  ]);
+  expect(controls.every(el => el.props.kind === 'icon' && el.props.label)).toBe(
+    true,
+  );
+  expect(JSON.stringify(app.toJSON())).not.toContain(
+    'Notification information',
+  );
   const copy = app.root
     .findAllByType(Action)
     .find(el => el.props.label === 'Copy text');

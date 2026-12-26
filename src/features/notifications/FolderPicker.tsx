@@ -1,8 +1,7 @@
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Sheet } from '../../components/Sheet';
 import React, { useCallback, useState } from 'react';
 import {
   Alert,
-  Modal,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -13,7 +12,6 @@ import {
   Action,
   Busy,
   Failure,
-  Label,
   s,
   useResource,
   useTask,
@@ -22,8 +20,6 @@ import {
 import Native, { ItemKey } from '../../native/NativeArchive';
 
 const styles = StyleSheet.create({
-  shade: { flex: 1, justifyContent: 'flex-end' },
-  sheet: { maxHeight: '85%', borderTopStartRadius: 24, borderTopEndRadius: 24 },
   input: {
     borderWidth: 1,
     borderRadius: 12,
@@ -43,7 +39,6 @@ export function FolderPicker({
   items: ItemKey[];
   folder: number;
 }) {
-  const { bottom } = useSafeAreaInsets();
   const { t, colors, rtl } = useTheme();
   const [name, setName] = useState('');
   const task = useTask();
@@ -60,107 +55,86 @@ export function FolderPicker({
       done(id, label);
     });
   return (
-    <Modal transparent onRequestClose={close} animationType="slide">
-      <View
-        style={[
-          styles.shade,
-          rtl ? s.rtl : s.ltr,
-          { backgroundColor: colors.text + '44' },
-        ]}
-      >
-        <View
+    <Sheet title={adding ? t.moveTo : t.folders} close={close}>
+      <View style={s.row}>
+        <TextInput
+          value={name}
+          onChangeText={setName}
+          maxLength={60}
+          placeholder={t.newFolder}
+          accessibilityLabel={t.newFolder}
+          placeholderTextColor={colors.textSecondary}
           style={[
-            s.inset,
-            styles.sheet,
-            { backgroundColor: colors.surface, paddingBottom: bottom + 12 },
+            s.fill,
+            styles.input,
+            s.body,
+            rtl ? s.arabicInput : s.english,
+            { color: colors.text, borderColor: colors.border },
           ]}
-        >
-          <View style={s.row}>
-            <Label style={[s.heading, s.fill]}>
-              {adding ? t.moveTo : t.folders}
-            </Label>
-            <Action kind="plain" label={t.cancel} onPress={close} />
-          </View>
-          <View style={s.row}>
-            <TextInput
-              value={name}
-              onChangeText={setName}
-              maxLength={60}
-              placeholder={t.newFolder}
-              accessibilityLabel={t.newFolder}
-              placeholderTextColor={colors.textSecondary}
-              style={[
-                s.fill,
-                styles.input,
-                s.body,
-                rtl ? s.arabicInput : s.english,
-                { color: colors.text, borderColor: colors.border },
-              ]}
-            />
-            <Action
-              label={t.create}
-              kind="solid"
-              disabled={!name.trim()}
-              onPress={() =>
-                task(async () =>
-                  choose(await Native.createFolder(name.trim()), name.trim()),
-                )
-              }
-            />
-          </View>
-          <ScrollView
-            contentContainerStyle={s.stack}
-            keyboardShouldPersistTaps="handled"
-          >
-            {!adding && (
-              <Action
-                label={t.favorites}
-                selected={!folder}
-                onPress={() => done(0)}
-              />
-            )}
-            {error ? (
-              <Failure retry={refresh} />
-            ) : !value ? (
-              <Busy />
-            ) : (
-              value.map(f => (
-                <View key={f.id} style={s.row}>
-                  <View style={s.fill}>
-                    <Action
-                      label={f.name + ' · ' + f.total}
-                      selected={folder === f.id}
-                      onPress={() => choose(f.id, f.name)}
-                    />
-                  </View>
-                  {!adding && (
-                    <Action
-                      label={t.deleteFolder}
-                      kind="icon"
-                      icon="trash"
-                      onPress={() =>
-                        Alert.alert(t.deleteFolder, t.keepEntries, [
-                          { text: t.cancel },
-                          {
-                            text: t.remove,
-                            onPress: () =>
-                              task(async () => {
-                                await Native.deleteFolder(f.id);
-                                if (f.id === folder) done(0);
-                                else refresh();
-                              }),
-                          },
-                        ])
-                      }
-                    />
-                  )}
-                </View>
-              ))
-            )}
-          </ScrollView>
-        </View>
+        />
+        <Action
+          label={t.create}
+          kind="icon"
+          icon="plus"
+          disabled={!name.trim()}
+          onPress={() =>
+            task(async () =>
+              choose(await Native.createFolder(name.trim()), name.trim()),
+            )
+          }
+        />
       </View>
-    </Modal>
+      <ScrollView
+        contentContainerStyle={s.stack}
+        keyboardShouldPersistTaps="handled"
+      >
+        {!adding && (
+          <Action
+            label={t.favorites}
+            selected={!folder}
+            onPress={() => done(0)}
+          />
+        )}
+        {error ? (
+          <Failure retry={refresh} />
+        ) : !value ? (
+          <Busy />
+        ) : (
+          value.map(f => (
+            <View key={f.id} style={s.row}>
+              <View style={s.fill}>
+                <Action
+                  label={f.name + ' · ' + f.total}
+                  selected={folder === f.id}
+                  onPress={() => choose(f.id, f.name)}
+                />
+              </View>
+              {!adding && (
+                <Action
+                  label={t.deleteFolder}
+                  kind="icon"
+                  icon="trash"
+                  onPress={() =>
+                    Alert.alert(t.deleteFolder, t.keepEntries, [
+                      { text: t.cancel },
+                      {
+                        text: t.remove,
+                        onPress: () =>
+                          task(async () => {
+                            await Native.deleteFolder(f.id);
+                            if (f.id === folder) done(0);
+                            else refresh();
+                          }),
+                      },
+                    ])
+                  }
+                />
+              )}
+            </View>
+          ))
+        )}
+      </ScrollView>
+    </Sheet>
   );
 }
 
