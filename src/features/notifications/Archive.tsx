@@ -274,7 +274,6 @@ export function Archive({
           hit,
           query,
           since,
-          status,
           filtered,
           reset,
           choose,

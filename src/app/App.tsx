@@ -177,7 +177,6 @@ function Root() {
         {tab === 'inbox' && (
           <View style={[s.fill, thread && styles.hidden]}>
             <Threads
-              status={status}
               choose={choose}
               grouped={!!config.byApp}
               order={v => save('inboxOrder', v ? 'app' : 'recent')}
@@ -253,12 +252,7 @@ function Root() {
           />
         )}
         {tab === 'settings' && (
-          <Settings
-            config={config}
-            status={status}
-            choose={choose}
-            refresh={refresh}
-          />
+          <Settings config={config} choose={choose} refresh={refresh} />
         )}
         {!secondary && !thread && id === undefined && (
           <Navigation current={tab} change={navigate} />

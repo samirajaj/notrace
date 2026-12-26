@@ -110,17 +110,11 @@ test('cloud sync and historical uploads require explicit opt-in', async () => {
 
 test('opening privacy preferences does not opt into capture, transfers or auto-read', async () => {
   const config = await Native.config();
-  const status = await Native.status();
   jest.clearAllMocks();
   let app!: ReactTestRenderer;
   await act(async () => {
     app = create(
-      <Settings
-        config={config}
-        status={status}
-        choose={jest.fn()}
-        refresh={jest.fn()}
-      />,
+      <Settings config={config} choose={jest.fn()} refresh={jest.fn()} />,
     );
   });
   const labels = () => app.root.findAllByType(Toggle);

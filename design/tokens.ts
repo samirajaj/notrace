@@ -10,6 +10,11 @@ export const tokens = {
     onPrimary: '#FFFFFF',
     selected: '#EDE9FE',
     selectedText: '#4338CA',
+    notice: '#FFF4E4',
+    noticeText: '#82410E',
+    problem: '#FFEDF0',
+    problemText: '#942244',
+    success: '#14624E',
   },
   dark: {
     background: '#121421',
@@ -22,6 +27,11 @@ export const tokens = {
     onPrimary: '#17112D',
     selected: '#332A54',
     selectedText: '#DDD6FE',
+    notice: '#392C26',
+    noticeText: '#FFCA9E',
+    problem: '#412838',
+    problemText: '#FFBED1',
+    success: '#92E2D9',
   },
   avatars: {
     light: [

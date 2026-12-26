@@ -9,8 +9,7 @@ import {
   s,
   useTheme,
 } from '../../components/ui';
-import { Entry, Status, Thread } from '../../native/NativeArchive';
-import { Access } from '../permissions/Access';
+import { Entry, Thread } from '../../native/NativeArchive';
 import { ArchiveRow } from './ArchiveRow';
 import type { useSelection } from './useSelection';
 import type { useArchivePages } from './useArchivePages';
@@ -39,7 +38,6 @@ type Props = {
   hit?: { item: Entry; query: string };
   query: string;
   since: number;
-  status: Status;
   filtered: boolean;
   reset: () => void;
   choose: () => void;
@@ -63,7 +61,6 @@ export function Timeline({
   hit,
   query,
   since,
-  status,
   filtered,
   reset,
   choose,
@@ -129,8 +126,6 @@ export function Timeline({
               onPress={earlier}
               disabled={busy}
             />
-          ) : !status.granted || !status.connected || status.failed ? (
-            <Access status={status} />
           ) : undefined
         }
         ListEmptyComponent={

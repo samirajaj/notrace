@@ -10,7 +10,8 @@ import {
   useTheme,
 } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
-import Native, { Thread, Source, Status } from '../../native/NativeArchive';
+import Native, { Thread, Source } from '../../native/NativeArchive';
+import { useSavingControls } from '../permissions/SavingProvider';
 import { Access } from '../permissions/Access';
 import { InboxTools, InboxFilter } from './InboxTools';
 import { ThreadRow } from './ThreadRow';
@@ -21,7 +22,6 @@ const styles = StyleSheet.create({
 });
 type Props = {
   sources: Source[];
-  status: Status;
   choose: () => void;
   open: (thread: Thread) => void;
   revision: number;
@@ -31,9 +31,32 @@ type Props = {
   order: (grouped: boolean) => void;
 };
 
+function EmptyInbox({ filtered }: { filtered: boolean }) {
+  const { t } = useTheme();
+  const saving = useSavingControls();
+  if (filtered)
+    return (
+      <View style={s.inset}>
+        <Label style={s.centered} muted>
+          {t.noResults}
+        </Label>
+      </View>
+    );
+  if (saving?.state === 'checking') return <Busy />;
+  if (saving?.state !== 'ready') return null;
+  return (
+    <View style={[s.inset, s.center]}>
+      <Glyph name="archive" size={40} />
+      <Label style={[s.heading, s.centered]}>{t.empty}</Label>
+      <Label style={s.centered} muted>
+        {t.emptyHint}
+      </Label>
+    </View>
+  );
+}
+
 export function Threads({
   sources,
-  status,
   choose,
   open,
   revision,
@@ -124,11 +147,7 @@ export function Threads({
         key={JSON.stringify([source, filter, grouped])}
         data={rows}
         contentContainerStyle={styles.end}
-        ListHeaderComponent={
-          !status.granted || !status.connected || status.failed ? (
-            <Access status={status} />
-          ) : undefined
-        }
+        ListHeaderComponent={<Access placement="inbox" />}
         onEndReached={() => {
           if (more && !busy && !error) next(items.length);
         }}
@@ -138,12 +157,7 @@ export function Threads({
         }
         ListEmptyComponent={
           !busy && !error ? (
-            <View style={s.inset}>
-              <Label style={s.centered} muted>
-                {source || filter !== 'all' ? t.noResults : t.emptyHint}
-              </Label>
-              <Action label={t.choose} onPress={choose} />
-            </View>
+            <EmptyInbox filtered={!!source || filter !== 'all'} />
           ) : undefined
         }
         ListFooterComponent={

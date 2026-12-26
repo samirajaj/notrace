@@ -5,7 +5,7 @@ import { savingCopy } from './copy';
 import { SavingSheet } from './SavingSheet';
 import { useSaving, SavingState } from './useSaving';
 
-type Controls = { state: SavingState; open: () => void };
+type Controls = { state: SavingState; open: () => void; choose: () => void };
 const Context = createContext<Controls | undefined>(undefined);
 export const useSavingControls = () => useContext(Context);
 
@@ -36,7 +36,7 @@ export function SavingProvider({
   const [visible, show] = useState(false);
   const close = () => show(false);
   return (
-    <Context.Provider value={{ state, open: () => show(true) }}>
+    <Context.Provider value={{ state, choose, open: () => show(true) }}>
       {children}
       {visible && (
         <SavingSheet

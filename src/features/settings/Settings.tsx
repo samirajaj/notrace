@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, View, StyleSheet, Pressable } from 'react-native';
-import Native, { Config, Status } from '../../native/NativeArchive';
+import Native, { Config } from '../../native/NativeArchive';
 import { Card, Glyph, Label, s, useTheme, useTask } from '../../components/ui';
 import { Disclosure } from '../../components/Disclosure';
 import { Privacy } from './Privacy';
@@ -12,17 +12,16 @@ import { Access } from '../permissions/Access';
 
 const styles = StyleSheet.create({
   link: { minHeight: 48, gap: 12 },
-  links: { paddingVertical: 4 },
+  links: { paddingVertical: 4, gap: 0 },
+  separator: { height: StyleSheet.hairlineWidth, marginStart: 34 },
   next: { transform: [{ rotate: '180deg' }] },
 });
 export function Settings({
   config,
-  status,
   choose,
   refresh,
 }: {
   config: Config;
-  status: Status;
   choose: () => void;
   refresh: () => void;
 }) {
@@ -48,6 +47,8 @@ export function Settings({
       contentContainerStyle={s.inset}
     >
       <Card style={styles.links}>
+        <Access placement="settings" />
+        <View style={[styles.separator, { backgroundColor: colors.border }]} />
         <Pressable
           accessibilityRole="button"
           style={[s.row, styles.link]}
@@ -106,13 +107,6 @@ export function Settings({
       />
       <Disclosure icon="cloud" title={copy(rtl).title}>
         <CloudSettings />
-      </Disclosure>
-      <Disclosure
-        icon="bell"
-        title={t.access}
-        initial={!status.granted || status.failed}
-      >
-        <Access status={status} />
       </Disclosure>
       <Disclosure
         title={t.about}
