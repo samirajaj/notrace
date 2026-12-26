@@ -8,6 +8,7 @@ import {
   Image,
   ActivityIndicator,
   Alert,
+  ToastAndroid,
 } from 'react-native';
 import type { TextProps, ViewProps } from 'react-native';
 import { tokens } from '../../design/tokens';
@@ -121,11 +122,12 @@ export function Action({
 }: {
   label: string;
   onPress: () => void;
-  icon?: IconName;
-  kind?: 'solid' | 'soft' | 'plain' | 'icon';
   selected?: boolean;
   disabled?: boolean;
-}) {
+} & (
+  | { kind: 'icon'; icon: IconName }
+  | { kind?: 'solid' | 'soft' | 'plain'; icon?: IconName }
+)) {
   const { colors } = useTheme();
   const solid = kind === 'solid';
   const backgroundColor = solid
@@ -149,6 +151,11 @@ export function Action({
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}
+      onLongPress={
+        kind === 'icon'
+          ? () => ToastAndroid.show(label, ToastAndroid.SHORT)
+          : undefined
+      }
       style={({ pressed }) => [
         s.row,
         s.control,
@@ -169,19 +176,19 @@ export function Search({
   value,
   set,
   placeholder,
+  children,
+  autoFocus,
 }: {
+  children?: React.ReactNode;
+  autoFocus?: boolean;
   value: string;
   set: (v: string) => void;
   placeholder: string;
 }) {
-  const { colors, rtl } = useTheme();
+  const { colors, rtl, t } = useTheme();
   return (
     <View
-      style={[
-        s.row,
-        s.button,
-        { backgroundColor: colors.surfaceMuted, borderRadius: layout.rounded },
-      ]}
+      style={[s.row, styles.search, { backgroundColor: colors.surfaceMuted }]}
     >
       <Glyph name="search" color={colors.textSecondary} />
       <TextInput
@@ -196,14 +203,33 @@ export function Search({
         placeholder={placeholder}
         autoCorrect={false}
         autoCapitalize="none"
+        autoFocus={autoFocus}
         maxLength={128}
         value={value}
         onChangeText={set}
         returnKeyType="search"
       />
+      {value.length > 0 && (
+        <Action
+          label={t.clearSearch}
+          kind="icon"
+          icon="close"
+          onPress={() => set('')}
+        />
+      )}
+      {children}
     </View>
   );
 }
+const styles = StyleSheet.create({
+  search: {
+    minHeight: layout.target,
+    paddingStart: layout.padding,
+    paddingEnd: 4,
+    borderRadius: tokens.radius.large,
+    gap: 4,
+  },
+});
 
 const cache = new Map<string, string>();
 export function AppIcon({ pkg, small }: { pkg: string; small?: boolean }) {
@@ -250,7 +276,7 @@ export function Failure({ retry }: { retry: () => void }) {
   return (
     <View style={s.inset}>
       <Label accessibilityRole="alert">{t.error}</Label>
-      <Action label={t.retry} onPress={retry} />
+      <Action kind="icon" icon="reset" label={t.retry} onPress={retry} />
     </View>
   );
 }

@@ -1,4 +1,6 @@
 export const en = {
+  close: 'Close',
+  clearSearch: 'Clear search',
   inbox: 'Inbox',
   groups: 'Groups',
   unread: 'Unread',
@@ -204,6 +206,8 @@ export const en = {
 };
 export type Strings = typeof en;
 export const ar: Strings = {
+  close: 'إغلاق',
+  clearSearch: 'مسح البحث',
   inbox: 'الوارد',
   groups: 'المجموعات',
   unread: 'غير المقروء',
