@@ -103,7 +103,7 @@ export function stats(db: DatabaseSync) {
     .get();
   const apps = db
     .prepare(
-      `SELECT max(label) label,count(*) total FROM events
+      `SELECT package,max(label) label,count(*) total FROM events
     GROUP BY package ORDER BY total DESC LIMIT 50`,
     )
     .all();

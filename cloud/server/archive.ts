@@ -59,7 +59,7 @@ export function browse(db: DatabaseSync, data: Data) {
   const entries = db
     .prepare(
       `
-    SELECT * FROM (SELECT id,posted,label,package,title,substr(body,1,320) AS body,
+    SELECT * FROM (SELECT id,posted,label,package,icon,title,substr(body,1,320) AS body,
                   favorite,${score} AS score FROM entries WHERE ${filters.join(
         ' AND ',
       )})
@@ -82,8 +82,24 @@ export function browse(db: DatabaseSync, data: Data) {
   `,
     )
     .get();
+  // A page carries each shared app icon once. Portraits stay in the inbox.
+  const page = entries.slice(0, 30);
+  const icons = new Set(
+    page.flatMap(item => (typeof item.icon === 'string' ? [item.icon] : [])),
+  );
+  const pictures = icons.size
+    ? db
+        .prepare(
+          `SELECT digest,png FROM pictures WHERE digest IN (${Array.from(
+            icons,
+            () => '?',
+          ).join(',')})`,
+        )
+        .all(...icons)
+    : [];
   return {
-    entries: entries.slice(0, 30),
+    entries: page,
+    pictures,
     more: entries.length > 30,
     matches,
     sources,
