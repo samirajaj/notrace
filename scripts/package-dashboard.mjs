@@ -15,9 +15,9 @@ const files = [
   'cloud/package.json',
   'assets/branding/app-icon.svg',
 ];
-const html = git('show', 'HEAD:cloud/web/index.html');
+const styles = git('show', 'HEAD:cloud/web/icons.css');
 const icons = Array.from(
-  html.matchAll(/src="\/icons\/([a-z-]+\.png)"/g),
+  styles.matchAll(/url\(['"]?\/icons\/([a-z-]+\.png)/g),
   match => match[1],
 );
 for (const icon of new Set(icons)) {

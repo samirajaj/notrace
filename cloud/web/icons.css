@@ -1,0 +1,157 @@
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  pointer-events: none;
+}
+.icon:empty {
+  background: currentColor;
+  mask: var(--glyph) center/contain no-repeat;
+}
+.icon svg {
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.glyph-filled svg {
+  fill: currentColor;
+}
+[dir='rtl'] :is(.glyph-back, .glyph-logout) {
+  transform: scaleX(-1);
+}
+.glyph-apps {
+  --glyph: url('/icons/apps.png');
+}
+.glyph-archive {
+  --glyph: url('/icons/archive.png');
+}
+.glyph-back {
+  --glyph: url('/icons/back.png');
+}
+.glyph-bell {
+  --glyph: url('/icons/bell.png');
+}
+.glyph-calendar {
+  --glyph: url('/icons/calendar.png');
+}
+.glyph-chat {
+  --glyph: url('/icons/chat.png');
+}
+.glyph-check {
+  --glyph: url('/icons/check.png');
+}
+.glyph-close {
+  --glyph: url('/icons/close.png');
+}
+.glyph-cloud {
+  --glyph: url('/icons/cloud.png');
+}
+.glyph-copy {
+  --glyph: url('/icons/copy.png');
+}
+.glyph-down {
+  --glyph: url('/icons/down.png');
+}
+.glyph-eye {
+  --glyph: url('/icons/eye.png');
+}
+.glyph-eye-off {
+  --glyph: url('/icons/eye-off.png');
+}
+.glyph-filter {
+  --glyph: url('/icons/filter.png');
+}
+.glyph-globe {
+  --glyph: url('/icons/globe.png');
+}
+.glyph-info {
+  --glyph: url('/icons/info.png');
+}
+.glyph-lock {
+  --glyph: url('/icons/lock.png');
+}
+.glyph-mail {
+  --glyph: url('/icons/mail.png');
+}
+.glyph-moon {
+  --glyph: url('/icons/moon.png');
+}
+.glyph-people {
+  --glyph: url('/icons/people.png');
+}
+.glyph-plus {
+  --glyph: url('/icons/plus.png');
+}
+.glyph-read {
+  --glyph: url('/icons/read.png');
+}
+.glyph-reset {
+  --glyph: url('/icons/reset.png');
+}
+.glyph-search {
+  --glyph: url('/icons/search.png');
+}
+.glyph-star {
+  --glyph: url('/icons/star.png');
+}
+.glyph-stats {
+  --glyph: url('/icons/stats.png');
+}
+.glyph-storage {
+  --glyph: url('/icons/storage.png');
+}
+.glyph-trash {
+  --glyph: url('/icons/trash.png');
+}
+.glyph-up {
+  --glyph: url('/icons/up.png');
+}
+button.action {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  justify-content: center;
+  margin: 0;
+  background: transparent;
+  color: var(--muted);
+  flex: none;
+}
+button.action:hover,
+button.action[aria-expanded='true'],
+button.action[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--selected);
+}
+button.danger:hover {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+#tip {
+  position: fixed;
+  z-index: 20;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  padding: 7px 12px;
+  max-width: min(19rem, calc(100vw - 16px));
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+@media (forced-colors: active) {
+  .icon:empty {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+  #tip {
+    border: 1px solid;
+  }
+}

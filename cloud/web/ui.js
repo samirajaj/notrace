@@ -1,3 +1,4 @@
+import { describe } from './icons.js';
 import { el, t } from './locale.js';
 
 export function node(tag, text, style) {
@@ -10,6 +11,12 @@ export function node(tag, text, style) {
 export function button(label, action, style) {
   const item = node('button', label, style);
   item.onclick = () => run(action, item);
+  return item;
+}
+
+export function iconButton(name, label, handler, style) {
+  const item = button('', handler, style);
+  describe(item, name, label);
   return item;
 }
 

@@ -1,4 +1,10 @@
+import { action } from './icons.js';
+
 const words = {
+  showKey: ['Show owner key', 'إظهار مفتاح المالك'],
+  hideKey: ['Hide owner key', 'إخفاء مفتاح المالك'],
+  dark: ['Use dark theme', 'استخدام المظهر الداكن'],
+  light: ['Use light theme', 'استخدام المظهر الفاتح'],
   any: ['All', 'الكل'],
   searchThread: ['Search this conversation', 'ابحث في هذه المحادثة'],
   searchInbox: ['Search people and messages', 'ابحث عن شخص أو رسالة'],
@@ -108,6 +114,8 @@ export const t = key => words[key][lang === 'ar' ? 1 : 0];
 
 function applyTheme(value) {
   document.documentElement.dataset.theme = value;
+  const dark = value === 'dark';
+  action('theme', dark ? 'sun' : 'moon', t(dark ? 'light' : 'dark'));
 }
 export function localize() {
   document.documentElement.lang = lang;
@@ -121,7 +129,12 @@ export function localize() {
       document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(localStorage.theme);
   };
-  el('language').textContent = lang === 'ar' ? 'English' : 'العربية';
+  action(
+    'language',
+    'globe',
+    lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية',
+  );
+  action('close', 'close', t('close'));
   el('language').onclick = () => {
     localStorage.lang = lang === 'ar' ? 'en' : 'ar';
     location.reload();

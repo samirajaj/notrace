@@ -6,6 +6,7 @@
     <title>Notrace</title>
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/base.css" />
+    <link rel="stylesheet" href="/icons.css" />
     <link rel="stylesheet" href="/dashboard.css" />
     <link rel="stylesheet" href="/dialogs.css" />
     <link rel="stylesheet" href="/entries.css" />
@@ -16,23 +17,35 @@
   <body>
     <div class="preferences">
       <button id="language" class="plain"></button>
-      <button id="theme" class="plain" data-t="theme"></button>
+      <button id="theme"></button>
     </div>
     <main id="welcome">
       <form id="login" class="panel">
-        <img src="/mark.svg" width="68" height="68" alt="" />
+        <div class="emblem">
+          <img src="/mark.svg" width="68" height="68" alt="" />
+        </div>
         <h1>Notrace</h1>
         <p data-t="welcome"></p>
         <label for="key" data-t="key"></label>
-        <input
-          id="key"
-          type="password"
-          required
-          autocomplete="current-password"
-          maxlength="128"
-        />
-        <button class="primary" data-t="login"></button>
-        <small data-t="private"></small>
+        <div class="keyField">
+          <span class="icon glyph-lock" aria-hidden="true"></span>
+          <input
+            id="key"
+            type="password"
+            dir="ltr"
+            required
+            autocomplete="current-password"
+            maxlength="128"
+            spellcheck="false"
+            autocapitalize="off"
+          />
+          <button type="button" id="reveal"></button>
+        </div>
+        <button class="primary" type="submit" data-t="login"></button>
+        <small
+          ><span class="icon glyph-cloud" aria-hidden="true"></span
+          ><span data-t="private"></span
+        ></small>
       </form>
     </main>
     <main id="workspace" hidden>
@@ -121,10 +134,10 @@
         <button id="more" data-t="more" hidden></button>
       </section>
     </main>
-    <dialog id="modal">
+    <dialog id="modal" aria-labelledby="title">
       <header>
         <h2 id="title"></h2>
-        <button id="close" data-label="close">×</button>
+        <button id="close"></button>
       </header>
       <section id="content"></section>
     </dialog>

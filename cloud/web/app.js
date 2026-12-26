@@ -1,10 +1,23 @@
-import { el, localize } from './locale.js';
+import './tooltips.js';
+import { action } from './icons.js';
+import { el, localize, t } from './locale.js';
 import { api, run } from './ui.js';
 import { render } from './entries.js';
 import { phones } from './devices.js';
 import { bind, filters, navigation, reset } from './filters.js';
 import { setupInbox, clearInbox } from './inbox.js';
 localize();
+
+function revealKey(visible) {
+  el('key').type = visible ? 'text' : 'password';
+  action(
+    'reveal',
+    visible ? 'eye-off' : 'eye',
+    t(visible ? 'hideKey' : 'showKey'),
+  );
+}
+revealKey(false);
+el('reveal').onclick = () => revealKey(el('key').type === 'password');
 let entries = [];
 let request = 0;
 const refresh = () => load(false);
@@ -38,6 +51,7 @@ function lock() {
   reset();
   el('modal').close();
   el('login').reset();
+  revealKey(false);
   el('workspace').hidden = true;
   el('welcome').hidden = false;
   for (const id of [
@@ -58,6 +72,7 @@ el('login').onsubmit = event => {
   run(async () => {
     const key = el('key').value.trim();
     el('key').value = '';
+    revealKey(false);
     await api('login', { key });
     await refresh();
   }, event.submitter);

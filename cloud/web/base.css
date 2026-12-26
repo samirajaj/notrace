@@ -2,28 +2,34 @@
   box-sizing: border-box;
 }
 :root {
-  font: 16px/1.55 system-ui, sans-serif;
-  --bg: #f8fafc;
+  font: 100%/1.5 system-ui, sans-serif;
+  --bg: #f5f6fa;
   --paper: #fff;
-  --muted: #62677d;
-  --ink: #171b32;
-  --line: #e2e5ef;
-  --accent: #4f46e5;
-  --on: #fff;
-  --tint: #ede9fe;
   --subtle: #f1f2f8;
+  --muted: #62677d;
+  --ink: #181b2d;
+  --line: #e5e7f0;
+  --accent: #5941cc;
+  --on: #fff;
+  --selected: #4338ca;
+  --tint: #ede9fe;
+  --danger: #b42336;
+  --danger-bg: #ffe8eb;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #141827;
-  --paper: #1e2436;
+  --bg: #121421;
+  --paper: #1d2031;
+  --subtle: #25293c;
   --muted: #b5bbd0;
   --ink: #f8fafc;
-  --line: #343b50;
-  --accent: #a78bfa;
+  --line: #30344a;
+  --accent: #bba8ff;
   --on: #17112d;
+  --selected: #ddd6fe;
   --tint: #332a54;
-  --subtle: #262c40;
+  --danger: #ffa4ad;
+  --danger-bg: #482232;
 }
 [hidden] {
   display: none !important;
@@ -40,11 +46,17 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(1.55rem, 3vw, 2rem);
-  letter-spacing: -0.035em;
+  font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+h2 {
+  font-size: 1.18rem;
+  line-height: 1.4;
 }
 :lang(ar) {
   letter-spacing: normal;
+  line-height: 1.65;
 }
 h3,
 small,
@@ -52,22 +64,33 @@ time {
   font-size: 0.84rem;
   color: var(--muted);
 }
+h1,
+h2,
+h3,
 p,
-small {
+small,
+bdi,
+b {
   overflow-wrap: anywhere;
 }
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
   border-radius: 12px;
   padding: 10px 15px;
   min-height: 48px;
 }
-input {
+input,
+select {
   background: var(--paper);
   border: 1px solid var(--line);
   min-width: 0;
+}
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 button {
   font-weight: 550;
@@ -75,30 +98,37 @@ button {
   border: 0;
   background: var(--subtle);
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
   justify-content: center;
+  -webkit-tap-highlight-color: transparent;
 }
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.62;
   cursor: wait;
 }
 button:hover,
 .plain:hover {
   background: var(--tint);
-  color: var(--accent);
+  color: var(--selected);
 }
 button.primary {
   background: var(--accent);
   color: var(--on);
+  font-weight: 650;
 }
 button.primary:hover {
-  opacity: 0.9;
+  filter: brightness(0.93);
 }
 .plain {
   background: transparent;
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition: background-color 0.15s, color 0.15s;
+  }
 }
