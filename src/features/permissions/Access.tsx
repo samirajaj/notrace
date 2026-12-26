@@ -19,7 +19,8 @@ export function Access({ status }: { status: Status }) {
       </View>
       {status.failed && <Label accessibilityRole="alert">{t.warning}</Label>}
       <Action
-        kind="solid"
+        kind={status.granted ? 'icon' : 'solid'}
+        icon="settings"
         label={t.allow}
         onPress={() =>
           Native.openSettings().catch(() => Alert.alert(t.unavailable))

@@ -1,11 +1,13 @@
 import React from 'react';
 import { ScrollView, Image, StyleSheet, View } from 'react-native';
-import { Action, Label, s, useTheme } from '../../components/ui';
+import { Action, Label, Card, Glyph, s, useTheme } from '../../components/ui';
 import type { Status } from '../../native/NativeArchive';
 import { Access } from '../permissions/Access';
 
 const styles = StyleSheet.create({
-  art: { width: 152, height: 152 },
+  art: { width: 116, height: 116 },
+  language: { alignSelf: 'flex-end' },
+  line: { alignItems: 'flex-start' },
   name: { fontSize: 34, fontWeight: '700' },
 });
 export function Onboarding({
@@ -18,8 +20,21 @@ export function Onboarding({
   language: () => void;
 }) {
   const { dark, t, rtl } = useTheme();
+  const notes = [
+    ['bell', t.consent],
+    ['lock', t.privacy],
+    ['info', t.limits],
+  ] as const;
   return (
     <ScrollView contentContainerStyle={[s.inset, s.grow]}>
+      <View style={styles.language}>
+        <Action
+          kind="plain"
+          icon="globe"
+          label={rtl ? 'English' : 'العربية'}
+          onPress={language}
+        />
+      </View>
       <View style={[s.center, s.grow]}>
         <Image
           style={styles.art}
@@ -34,19 +49,21 @@ export function Onboarding({
         </Label>
         <Label style={[s.heading, s.centered]}>{t.intro}</Label>
       </View>
-      <Label>{t.consent}</Label>
-      <Label muted>{t.privacy}</Label>
-      <Label muted>{t.limits}</Label>
+      <Card>
+        {notes.map(([icon, text]) => (
+          <View key={icon} style={[s.row, styles.line]}>
+            <Glyph name={icon} size={20} />
+            <Label muted={icon !== 'bell'} style={s.fill}>
+              {text}
+            </Label>
+          </View>
+        ))}
+      </Card>
       <Access status={status} />
       <Action
         kind={status.granted ? 'solid' : 'plain'}
         label={status.granted ? t.choose : t.skip}
         onPress={finish}
-      />
-      <Action
-        kind="plain"
-        label={rtl ? 'English' : 'العربية'}
-        onPress={language}
       />
     </ScrollView>
   );

@@ -1,11 +1,9 @@
 import React, { useCallback, useState } from 'react';
-import { FlatList, Switch, View } from 'react-native';
+import { FlatList, Switch, View, StyleSheet } from 'react-native';
 import Native, { Source } from '../../native/NativeArchive';
 import {
-  Action,
   AppIcon,
   Busy,
-  Card,
   Failure,
   Label,
   s,
@@ -15,6 +13,17 @@ import {
   useTheme,
 } from '../../components/ui';
 
+import { TabStrip } from '../../components/TabStrip';
+const styles = StyleSheet.create({
+  row: {
+    minHeight: 68,
+    paddingVertical: 8,
+    gap: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  hint: { paddingBottom: 8 },
+  page: { paddingHorizontal: 16, paddingTop: 6 },
+});
 export function Apps({
   sources,
   refresh,
@@ -42,29 +51,25 @@ export function Apps({
         .includes(query.trim().toLowerCase()),
   );
   return (
-    <View style={[s.fill, s.inset]}>
-      <Label muted>{t.hint}</Label>
+    <View style={[s.fill, styles.page, { backgroundColor: colors.surface }]}>
       <Search value={query} set={set} placeholder={t.searchApps} />
-      <View style={[s.row, s.wrap]}>
-        <Action
-          label={t.all}
-          selected={!only}
-          onPress={() => showOnly(false)}
-        />
-        <Action
-          label={t.monitoring + ' · ' + monitored.size}
-          selected={only}
-          onPress={() => showOnly(true)}
-        />
-      </View>
+      <TabStrip
+        items={[t.all, t.monitoring + ' · ' + monitored.size]}
+        current={only ? t.monitoring + ' · ' + monitored.size : t.all}
+        change={label => showOnly(label !== t.all)}
+      />
       <FlatList
         data={items}
         keyExtractor={app => app.packageName}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={s.stack}
+        ListHeaderComponent={
+          <Label muted style={[s.caption, styles.hint]}>
+            {t.hint}
+          </Label>
+        }
         ListEmptyComponent={<Label muted>{t.noResults}</Label>}
         renderItem={({ item }) => (
-          <Card style={s.row}>
+          <View style={[s.row, styles.row, { borderColor: colors.border }]}>
             <AppIcon pkg={item.packageName} />
             <View style={s.fill}>
               <Label style={s.bold}>{item.label}</Label>
@@ -91,7 +96,7 @@ export function Apps({
                 })
               }
             />
-          </Card>
+          </View>
         )}
       />
     </View>

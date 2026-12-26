@@ -4,6 +4,7 @@ import Native from '../../native/NativeArchive';
 import { Avatar } from '../../components/Avatar';
 import {
   Busy,
+  Glyph,
   Card,
   Failure,
   Label,
@@ -26,12 +27,12 @@ export function formatSize(bytes: number, locale = 'en') {
   );
 }
 const styles = StyleSheet.create({
-  tile: { flex: 1, minWidth: '42%' },
+  tile: { flex: 1, minWidth: '42%', gap: 2, paddingVertical: 4 },
   tiles: { gap: 10, flexDirection: 'row', flexWrap: 'wrap' },
   track: { height: 6, borderRadius: 6, overflow: 'hidden' },
   chart: { alignItems: 'flex-end' },
   col: { alignItems: 'center', flex: 1, gap: 6 },
-  bar: { width: 18, borderTopLeftRadius: 5, borderTopRightRadius: 5 },
+  bar: { width: '65%', borderTopLeftRadius: 6, borderTopRightRadius: 6 },
 });
 function Meter({ part, total }: { part: number; total: number }) {
   const { colors } = useTheme();
@@ -82,21 +83,19 @@ export function Statistics({
   );
   return (
     <ScrollView contentContainerStyle={s.inset}>
-      <View style={styles.tiles}>
-        {metrics.map(([label, n]) => (
-          <Card style={styles.tile} key={label}>
-            <Label muted style={s.caption}>
-              {label}
-            </Label>
-            <Label style={[s.title, { color: colors.primary }]}>{fmt(n)}</Label>
-          </Card>
-        ))}
-      </View>
       <Card>
-        <Label style={s.heading}>{t.weekChart}</Label>
-        <Label muted style={s.caption}>
-          {t.events}
-        </Label>
+        <View style={s.row}>
+          <Glyph name="stats" />
+          <Label style={[s.heading, s.fill]}>{t.weekChart}</Label>
+        </View>
+        <View style={[s.row, s.wrap]}>
+          <Label style={[s.title, { color: colors.primary }]}>
+            {fmt(value.days.reduce((sum, d) => sum + d.total, 0))}
+          </Label>
+          <Label muted style={s.caption}>
+            {t.events}
+          </Label>
+        </View>
         <View style={[s.row, styles.chart]}>
           {value.days.map(d => {
             const date = new Date(d.day + 'T12:00:00');
@@ -116,8 +115,12 @@ export function Statistics({
                   style={[
                     styles.bar,
                     {
-                      height: Math.max(3, (76 * d.total) / peak),
-                      backgroundColor: d.total ? colors.primary : colors.border,
+                      height: Math.max(2, (88 * d.total) / peak),
+                      backgroundColor: !d.total
+                        ? colors.border
+                        : d.total === peak
+                        ? colors.primary
+                        : colors.primary + '85',
                     },
                   ]}
                 />
@@ -130,7 +133,26 @@ export function Statistics({
         </View>
       </Card>
       <Card>
-        <Label style={s.heading}>{t.storage}</Label>
+        <View style={s.row}>
+          <Glyph name="archive" />
+          <Label style={[s.heading, s.fill]}>{t.onDevice}</Label>
+        </View>
+        <View style={styles.tiles}>
+          {metrics.map(([label, n]) => (
+            <View style={styles.tile} key={label}>
+              <Label muted style={s.caption}>
+                {label}
+              </Label>
+              <Label style={s.heading}>{fmt(n)}</Label>
+            </View>
+          ))}
+        </View>
+      </Card>
+      <Card>
+        <View style={s.row}>
+          <Glyph name="storage" />
+          <Label style={[s.heading, s.fill]}>{t.storage}</Label>
+        </View>
         <Label style={s.title}>{size(value.bytes)}</Label>
         <Meter part={value.databaseBytes} total={value.bytes} />
         {row(t.database, size(value.databaseBytes))}
@@ -142,7 +164,10 @@ export function Statistics({
         {row(t.available, size(value.freeBytes))}
       </Card>
       <Card>
-        <Label style={s.heading}>{t.perApp}</Label>
+        <View style={s.row}>
+          <Glyph name="apps" />
+          <Label style={[s.heading, s.fill]}>{t.perApp}</Label>
+        </View>
         {row(t.monitoring, fmt(count))}
         {!value.apps.length && <Label muted>{t.empty}</Label>}
         {value.apps.map(a => (
