@@ -1,0 +1,18 @@
+changelog:
+  categories:
+    - title: New features and improvements
+      labels:
+        - enhancement
+        - accessibility
+    - title: Fixes
+      labels:
+        - bug
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Dependency updates
+      labels:
+        - dependencies
+    - title: Other changes
+      labels:
+        - "*"
