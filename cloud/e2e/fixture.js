@@ -70,7 +70,7 @@ async function post(path, payload, token) {
   return response.json();
 }
 
-export async function pair(page) {
+export async function pair(page, extraPages = 0) {
   await page.locator('#devices').click();
   await page.locator('#content .primary').click();
   const code = await page.locator('.code').innerText();
@@ -118,6 +118,23 @@ export async function pair(page) {
     },
     token,
   );
+  for (let batch = 0; batch < extraPages; batch++) {
+    const entries = Array.from({ length: 10 }, (_, i) => {
+      const index = batch * 10 + i + 1;
+      return {
+        remote: index.toString(16).padStart(32, '0'),
+        revision: 1,
+        package: 'demo.chat',
+        label: 'Sample',
+        posted: posted - index,
+        title: 'Note ' + index,
+        body: 'Page test',
+        expanded: '',
+        favorite: false,
+      };
+    });
+    await post('sync', { ack: 0, entries }, token);
+  }
   await page.locator('#refresh').click();
-  await page.locator('.entry').waitFor();
+  await page.locator('.entry').first().waitFor();
 }

@@ -9,7 +9,7 @@ async function change(entry, action, refresh) {
   if (action === 'remove' && !(await ask('remove', 'removeConfirm'))) return;
   await api('edit', { id: entry.id, action });
   el('modal').close();
-  await refresh();
+  await refresh(entry.id, action);
 }
 
 function star(entry, refresh) {
@@ -60,6 +60,7 @@ export async function detail(id, refresh) {
 
 function card(entry, refresh) {
   const item = node('article', undefined, 'entry');
+  item.dataset.entry = entry.id;
   const preview = button('', () => detail(entry.id, refresh), 'preview');
   const hidden = sensitive(entry);
   const label = entry.label || entry.package;

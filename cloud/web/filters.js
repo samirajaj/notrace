@@ -36,6 +36,7 @@ function toggleFilters(open) {
 
 function clearFilters() {
   clearTimeout(timer);
+  el('more').hidden = true;
   el('search').value = '';
   el('day').value = '';
   el('through').value = '';
@@ -74,6 +75,7 @@ export function bind(refresh, cancel) {
         (!el('day').value || el('through').value < el('day').value)
       )
         el('day').value = el('through').value;
+      el('more').hidden = true;
       run(refresh);
     };
   el('clear').onclick = () => {

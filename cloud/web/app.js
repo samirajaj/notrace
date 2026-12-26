@@ -24,7 +24,7 @@ revealKey(false);
 el('reveal').onclick = () => revealKey(el('key').type === 'password');
 let entries = [];
 let request = 0;
-const refresh = () => load(false);
+const refresh = () => load();
 function refreshAfterEdit() {
   clearInbox();
   clearActivity();
@@ -33,21 +33,38 @@ function refreshAfterEdit() {
 }
 const link = () => phones(refreshAfterEdit);
 
-async function load(next) {
+// Refresh one bounded page after an edit, preserving any earlier pages.
+async function updateEntry(id, action) {
+  if (el('workspace').hidden || el('archive').hidden) return;
+  const remove =
+    action === 'remove' || (action === 'unstar' && filters().favorite);
+  const prefix = entries
+    .slice(0, -30)
+    .filter(item => !remove || item.id !== id);
+  const edited = prefix.find(item => item.id === id);
+  if (edited) edited.favorite = Number(action === 'star');
+  await load(prefix);
+  if (!remove)
+    el('results')
+      .querySelector('[data-entry="' + id + '"] .star')
+      ?.focus({ preventScroll: true });
+}
+
+async function load(prefix = []) {
   const serial = ++request;
-  const last = next && entries.at(-1);
+  const last = prefix.at(-1);
   const cursor = last
     ? { before: last.posted, beforeId: last.id, beforeScore: last.score }
     : {};
   const data = await api('list', { ...filters(), ...cursor });
   if (serial !== request || el('archive').hidden) return;
-  entries = next ? entries.concat(data.entries) : data.entries;
+  entries = prefix.concat(data.entries);
   el('alert').hidden = true;
   if (el('workspace').hidden) mountWorkspace(true);
   collectIcons(data);
   el('more').hidden = !data.more;
   const reason = navigation(data, refresh);
-  render(entries, refresh, link, reason);
+  render(entries, updateEntry, link, reason);
 }
 
 function lock() {
@@ -91,7 +108,7 @@ el('logout').onclick = () =>
     lock();
   }, el('logout'));
 el('refresh').onclick = () => run(refresh, el('refresh'));
-el('more').onclick = () => run(() => load(true), el('more'));
+el('more').onclick = () => run(() => load(entries), el('more'));
 el('devices').onclick = () => run(link, el('devices'));
 bind(refresh, () => {
   ++request;
@@ -104,6 +121,7 @@ function update() {
     el('archive').hidden ||
     el('workspace').hidden ||
     document.querySelector('dialog[open]') ||
+    el('results').querySelector(':focus-visible') ||
     entries.length > 30
   )
     return;

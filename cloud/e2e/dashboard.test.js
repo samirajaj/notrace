@@ -74,3 +74,18 @@ test('scoped filters, read confirmations and a compact Arabic inbox preserve pri
     0,
   );
 });
+
+test('editing on a later page keeps older notifications in view', async t => {
+  const page = await dashboard(t);
+  await pair(page, 4);
+  await page.locator('#more').click();
+  const last = page.locator('.entry').filter({ hasText: 'Note 40' });
+  await last.locator('.star').click();
+  await last.locator('[aria-pressed=true]').waitFor();
+  assert.equal(await page.locator('.entry').count(), 41);
+  await last.locator('.preview').click();
+  await page.locator('#content .danger').click();
+  await page.locator('#accept').click();
+  await last.waitFor({ state: 'detached' });
+  assert.equal(await page.locator('.entry').count(), 40);
+});
