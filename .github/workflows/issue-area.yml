@@ -1,0 +1,36 @@
+name: Label issue area
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const areas = new Map([
+              ['Android app', 'area: android'],
+              ['Web dashboard', 'area: dashboard'],
+              ['Pairing and sync', 'area: sync'],
+              ['Accessibility', 'accessibility'],
+            ]);
+
+            // Read only the first form field. Never interpolate issue text into the script.
+            const { body, number } = context.payload.issue;
+            const [heading, answer] = (body ?? '').trim().split(/\r?\n+/).filter(Boolean);
+            if (heading !== '### Affected area') return;
+            const label = areas.get(answer);
+            if (!label) return;
+
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: number,
+              labels: [label],
+            });
