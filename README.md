@@ -4,7 +4,14 @@
 
 # Notrace
 
+[![Latest release](https://img.shields.io/github/v/release/samirajaj/notrace?color=5941cc)](https://github.com/samirajaj/notrace/releases/latest)
+[![Release downloads](https://img.shields.io/github/downloads/samirajaj/notrace/total?label=release%20downloads)](https://github.com/samirajaj/notrace/releases)
+[![Open issues](https://img.shields.io/github/issues/samirajaj/notrace)](https://github.com/samirajaj/notrace/issues)
+[![GitHub stars](https://img.shields.io/github/stars/samirajaj/notrace)](https://github.com/samirajaj/notrace/stargazers)
+
 A private notification archive for Android. Choose the apps you want to remember, then search their saved previews without opening the original apps. Use it offline or pair it with your own private dashboard. No ads or analytics.
+
+[Download APK](https://github.com/samirajaj/notrace/releases/latest) · [Report a bug](https://github.com/samirajaj/notrace/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/samirajaj/notrace/issues/new?template=feature_request.yml) · [Ask a question](https://github.com/samirajaj/notrace/discussions/categories/q-a)
 
 <p align="center">
   <img src="assets/screenshots/archive.png" width="30%" alt="Inbox with synthetic conversations, app icons and unread counts">
@@ -92,6 +99,12 @@ cd android
 Use `gradlew.bat` in Windows PowerShell. The standalone test APK is in `android/app/build/outputs/apk/preview/`. Run `:app:connectedDebugAndroidTest` on an isolated emulator. See the [release procedure](docs/RELEASE.md) for signing and checksums.
 
 React Native and strict TypeScript handle the interface. Kotlin owns the Android listener, serialized SQLite writes and a Codegen module. Capture does not require an open JavaScript interface. Explore the [architecture](docs/ARCHITECTURE.md), [schema](docs/DATABASE.md), [roadmap](docs/ROADMAP.md) and [changes](CHANGELOG.md).
+
+## Contribute
+
+English and Arabic contributions are welcome. Read the [contribution guide](.github/CONTRIBUTING.md) and [community guidelines](.github/CODE_OF_CONDUCT.md) to get started.
+
+Use fictional notifications in public examples. [Report security issues privately](.github/SECURITY.md).
 
 ## Author
 
