@@ -8,6 +8,7 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid version');
 
 const files = [
   '.dockerignore',
+  'LICENSE',
   'compose.yaml',
   'compose.https.yaml',
   'cloud/Caddyfile',
