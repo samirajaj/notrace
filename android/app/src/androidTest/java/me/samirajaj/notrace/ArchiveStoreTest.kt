@@ -19,6 +19,19 @@ class ArchiveStoreTest {
         context.deleteDatabase("synthetic.db")
     }
 
+    @Test fun lastSaveExcludesSkippedEventsAndDeletedPreviews() {
+        assertEquals(0L, store.lastSaved())
+        assertFalse(store.save(item.copy(packageName = "other"), 5))
+        assertTrue(store.save(item, 10))
+        assertFalse(store.save(item, 11))
+        assertEquals(10L, store.lastSaved())
+        assertTrue(store.save(item.copy(body = "new"), 12))
+        store.star(1, true)
+        assertEquals(12L, store.lastSaved())
+        store.delete(1)
+        assertEquals(0L, store.lastSaved())
+    }
+
     @Test fun selectionUpdatesAndReusedKeys() {
         store.save(item.copy(packageName = "other"))
         assertTrue(store.page(Filter()).isEmpty())

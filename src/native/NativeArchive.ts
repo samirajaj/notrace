@@ -9,6 +9,7 @@ export type Source = {
 };
 export type Status = {
   granted: boolean;
+  lastSaved?: number;
   connected: boolean;
   failed: boolean;
   revision: number;
@@ -162,6 +163,8 @@ export interface Spec extends TurboModule {
   pickDate(initial: number): Promise<number | null>;
   status(): Promise<Status>;
   openSettings(): Promise<boolean>;
+  openAppInfo(): Promise<boolean>;
+  reconnect(): Promise<boolean>;
   config(): Promise<Config>;
   installed(): Promise<Source[]>;
   icon(packageName: string): Promise<string>;

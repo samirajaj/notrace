@@ -6,7 +6,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.PersistableBundle
-import android.provider.Settings
 import android.util.Base64
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.Arguments
@@ -70,18 +69,25 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         pickDate(context.currentActivity, initial.toLong(), promise)
 
     override fun status(promise: Promise) = runQuery(promise) {
-        mapOf("granted" to runtime.granted(), "connected" to runtime.connected,
-            "failed" to runtime.failed, "revision" to runtime.revision)
+        mapOf(
+            "granted" to runtime.granted(),
+            "connected" to runtime.connected,
+            "failed" to runtime.failed,
+            "lastSaved" to lastSaved().toDouble(),
+            "revision" to runtime.revision,
+        )
     }
 
     override fun openSettings(promise: Promise) {
-        try {
-            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            promise.resolve(true)
-        } catch (_: Exception) {
-            promise.reject("SETTINGS_UNAVAILABLE", "Notification settings unavailable")
-        }
+        promise.resolve(context.openListenerSettings(runtime.component))
+    }
+
+    override fun openAppInfo(promise: Promise) {
+        promise.resolve(context.openNotraceInfo())
+    }
+
+    override fun reconnect(promise: Promise) = runQuery(promise) {
+        runtime.reconnect()
     }
 
     override fun config(promise: Promise) = runQuery(promise) {

@@ -4,6 +4,7 @@ import android.app.NotificationManager
 import me.samirajaj.notrace.cloud.CloudSync
 import android.content.ComponentName
 import android.content.Context
+import android.service.notification.NotificationListenerService
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -21,6 +22,13 @@ internal class ArchiveRuntime(context: Context) {
     fun granted() = runCatching {
         manager?.isNotificationListenerAccessGranted(component) == true
     }.getOrDefault(false)
+
+    fun reconnect(): Boolean {
+        if (!granted()) return false
+        if (connected) return true
+        // Only onListenerConnected confirms success, even when the request is accepted.
+        return runCatching { NotificationListenerService.requestRebind(component) }.isSuccess
+    }
 
     fun enqueue(action: ArchiveStore.() -> Unit) {
         try {

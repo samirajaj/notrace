@@ -23,7 +23,7 @@ class ArchiveListener : NotificationListenerService() {
     override fun onListenerDisconnected() {
         runtime.connected = false
         runtime.enqueue {
-            if (runtime.granted() && !runtime.connected) requestRebind(runtime.component)
+            runtime.reconnect()
         }
     }
 
@@ -40,8 +40,8 @@ class ArchiveListener : NotificationListenerService() {
         runtime.enqueue {
             if (!eligible(runtime.granted(), selected(pkg), sameProfile, pkg == packageName, summary)) return@enqueue
             val snapshot = parseNotification(sbn, applicationContext)
-            if (runtime.connected && runtime.granted()) {
-                save(snapshot)
+            if (runtime.connected && runtime.granted() && save(snapshot)) {
+                runtime.failed = false
                 runtime.revision++
                 cleanup()
                 runtime.cloud.changed()

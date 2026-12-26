@@ -90,8 +90,13 @@ internal class ArchiveStore(
         }
     }
 
-    fun save(n: Snapshot, now: Long = System.currentTimeMillis()) {
-        if (!selected(n.packageName)) return
+    // The expiry index also covers the latest committed capture, including updates.
+    fun lastSaved(): Long = db.compileStatement(
+        "SELECT coalesce(max(updated), 0) FROM notifications"
+    ).use { it.simpleQueryForLong() }
+
+    fun save(n: Snapshot, now: Long = System.currentTimeMillis()): Boolean {
+        if (!selected(n.packageName)) return false
         val digest = MessageDigest.getInstance("SHA-256")
         digest.update(n.copy(picture = null).toString().toByteArray())
         n.picture?.let { digest.update(it) }
@@ -100,7 +105,7 @@ internal class ArchiveStore(
             LEFT JOIN attachments ON parent=id WHERE packageName=? AND systemKey=? AND active=1""",
             n.packageName, n.systemKey).firstOrNull()
         if (previous?.get("fingerprint") == fingerprint ||
-            (previous != null && previous["posted"] as Double > n.posted)) return
+            (previous != null && previous["posted"] as Double > n.posted)) return false
 
         val previousChat = previous?.get("conversation") as? String
         val shortcut = when {
@@ -122,9 +127,9 @@ internal class ArchiveStore(
         // Suppress capture only for an exact, app-scoped identity. Names are never exclusion keys.
         val identity = shortcut ?: former?.takeUnless { changedChat }
         if (identity != null && query("""SELECT 1 FROM thread_options
-                WHERE packageName=? AND thread=? AND excluded=1""",n.packageName,identity).isNotEmpty()) return
+                WHERE packageName=? AND thread=? AND excluded=1""",n.packageName,identity).isNotEmpty()) return false
         val current = if (changedChat) null else (previous?.get("id") as? Double)?.toLong()
-        val window = db.newWindow(n, shortcut, current) ?: return
+        val window = db.newWindow(n, shortcut, current) ?: return false
         val file = n.picture?.takeIf { it.size in 1..524288 }?.let { bytes ->
             images.mkdirs()
             val target = File(images, UUID.randomUUID().toString() + ".jpg")
@@ -191,6 +196,7 @@ internal class ArchiveStore(
         if (!changedChat) {
             (previous?.get("filename") as? String)?.let { File(images, it).delete() }
         }
+        return true
     }
 
     fun threads(source: String, query: String, offset: Int, filter: String = "") =
