@@ -14,6 +14,7 @@ export type Status = {
   revision: number;
 };
 export type Config = {
+  byApp?: boolean;
   autoRead?: boolean;
   theme: string;
   categories?: boolean;
@@ -183,6 +184,7 @@ export interface Spec extends TurboModule {
     offset: number,
     filter: string,
   ): Promise<Thread[]>;
+  threadFor(id: number): Promise<Thread>;
   thumbnail(key: string): Promise<string>;
   mark(items: ItemKey[], read: boolean): Promise<boolean>;
   readThread(pkg: string, thread: string): Promise<boolean>;

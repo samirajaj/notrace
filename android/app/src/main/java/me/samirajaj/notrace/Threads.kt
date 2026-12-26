@@ -23,6 +23,8 @@ internal fun SQLiteDatabase.threads(
     query: String,
     offset: Int,
     filter: String,
+    byApp: Boolean = false,
+    notificationId: Long? = null,
 ): List<Row> {
     val term = fold(query.take(128))
     val predicate = when (filter) {
@@ -32,11 +34,18 @@ internal fun SQLiteDatabase.threads(
         "chats" -> "max(ordinal)>=0"
         else -> "1"
     }
+    // Group before LIMIT, so conversations from one app stay contiguous across pages.
+    val appOrder = if (byApp) "a.label COLLATE NOCASE,g.packageName," else ""
+    val scope = if (notificationId == null) "" else
+        "AND (packageName,thread)=(SELECT packageName,thread FROM notifications WHERE id=?)"
+    val args = mutableListOf(source, source)
+    notificationId?.let { args.add(it.toString()) }
+    args.addAll(listOf(term, term, term, term, offset.coerceAtLeast(0).toString()))
     // Resolve the latest row with an explicit tie-breaker, including on older SQLite versions.
     return rows("""WITH grouped AS (
         SELECT packageName,thread,count(*) AS total,min(eventTime) AS firstTime,max(eventTime) AS lastTime,
             sum(unseen) AS unread,min(CASE WHEN unseen=1 THEN eventTime END) AS firstUnread
-        FROM inbox WHERE (?='' OR packageName=?)
+        FROM inbox WHERE (?='' OR packageName=?) $scope
         GROUP BY packageName,thread HAVING $predicate AND
             (?='' OR max(instr(titleKey,?))>0 OR max(instr(senderKey,?))>0 OR max(instr(bodyKey,?))>0))
         SELECT g.*,a.label,a.appIcon,n.largeIcon,n.smallIcon,n.isGroup,m.portrait,m.sender,
@@ -52,8 +61,8 @@ internal fun SQLiteDatabase.threads(
         LEFT JOIN messages m ON m.parent=n.id AND m.ordinal=(
             SELECT max(ordinal) FROM messages WHERE parent=n.id AND sent=g.lastTime)
         LEFT JOIN thread_options o ON o.packageName=g.packageName AND o.thread=g.thread
-        ORDER BY pinned DESC,g.lastTime DESC,g.packageName,g.thread LIMIT 40 OFFSET ?""",
-        source,source,term,term,term,term,offset.coerceAtLeast(0).toString())
+        ORDER BY ${appOrder}pinned DESC,g.lastTime DESC,g.packageName,g.thread LIMIT 40 OFFSET ?""",
+        *args.toTypedArray())
 }
 
 internal fun SQLiteDatabase.threadOption(pkg: String, thread: String, field: String, value: Boolean) {

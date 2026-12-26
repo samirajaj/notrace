@@ -45,6 +45,27 @@ class InboxTest {
         assertTrue(store.threads("", "", 0, "unread").isEmpty())
     }
 
+    @Test fun groupingIsStableAcrossPagesAndContextUsesTheExactNotification() {
+        store.monitor("other", "Other", true)
+        repeat(86) { index ->
+            val pkg = if (index % 2 == 0) "other" else "sample"
+            store.save(Snapshot(pkg, "key$index", index, 1000L + index,
+                channel = "feed$index", title = "News"))
+        }
+        assertEquals("sample", store.threads("", "", 0).first()["packageName"])
+        store.preference("inboxOrder", "app")
+        val rows = listOf(0, 40, 80).flatMap { store.threads("", "", it) }
+        assertEquals(86, rows.map { it["packageName"] to it["thread"] }.distinct().size)
+        assertTrue(rows.take(43).all { it["packageName"] == "other" })
+        assertTrue(rows.drop(43).all { it["packageName"] == "sample" })
+        val entry = store.page(Filter(source = "sample")).first()
+        val thread = store.threadFor((entry["id"] as Double).toLong())
+        assertEquals("sample", thread["packageName"])
+        assertEquals(rows[43]["thread"], thread["thread"])
+        store.preference("inboxOrder", "recent")
+        assertEquals("sample", store.threads("", "", 0).first()["packageName"])
+    }
+
     @Test fun groupIdentityAndChannelAlertsStaySeparate() {
         val peer = Message("ريم", "Private", 50)
         store.save(note.copy(messages = listOf(peer)))

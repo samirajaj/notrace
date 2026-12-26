@@ -63,6 +63,7 @@ internal class ArchiveStore(
             "theme" -> setOf("system", "dark", "light")
             "language" -> setOf("en", "ar")
             "expireCodes", "categories", "private", "autoRead" -> setOf("yes","no")
+            "inboxOrder" -> setOf("recent", "app")
             "density" -> setOf("compact", "comfortable")
             "textSize" -> setOf("normal", "large")
             "onboarded" -> setOf("yes")
@@ -193,7 +194,10 @@ internal class ArchiveStore(
     }
 
     fun threads(source: String, query: String, offset: Int, filter: String = "") =
-        db.threads(source, query, offset, filter)
+        db.threads(source, query, offset, filter, byApp = preferences()["inboxOrder"] == "app")
+
+    fun threadFor(notificationId: Long) =
+        db.threads("", "", 0, "", notificationId = notificationId).single()
 
     fun thumbnailUri(key: String) = query("SELECT png FROM icons WHERE key=?", key)
         .firstOrNull()?.get("png")?.let { "data:image/png;base64,$it" }.orEmpty()

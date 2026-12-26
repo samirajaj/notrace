@@ -93,6 +93,7 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
             "expireCodes" to (prefs["expireCodes"] == "yes"),
             "categories" to (prefs["categories"] != "no"),
             "privateMode" to (prefs["private"] == "yes"),
+            "byApp" to (prefs["inboxOrder"] == "app"),
             "density" to (prefs["density"] ?: "comfortable"),
             "textSize" to (prefs["textSize"] ?: "normal"),
             "theme" to (prefs["theme"] ?: "system"),
@@ -186,6 +187,9 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
 
     override fun threads(source: String, query: String, offset: Double, filter: String, promise: Promise) =
         runQuery(promise) { threads(source, query, offset.toInt(), filter) }
+
+    override fun threadFor(id: Double, promise: Promise) =
+        runQuery(promise) { threadFor(id.toLong()) }
 
     override fun thumbnail(key: String, promise: Promise) = runQuery(promise) { thumbnailUri(key) }
 
