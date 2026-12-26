@@ -38,9 +38,11 @@ Requires Android 8.1 (API 27) or later. The current build targets API 37.
 ## Private dashboard
 
 <p align="center">
-  <img src="assets/screenshots/dashboard.png" width="73%" alt="Desktop inbox with a synthetic group conversation">
-  <img src="assets/screenshots/dashboard-ar.png" width="21%" alt="Arabic mobile conversation in dark mode">
+  <img src="assets/screenshots/dashboard.png" width="73%" alt="Desktop inbox with app badges and a sample group conversation">
+  <img src="assets/screenshots/dashboard-ar.png" width="21%" alt="Sample Arabic conversation in the mobile dashboard in dark mode">
 </p>
+
+Hover over an action, focus it with the keyboard or press and hold on a touchscreen to see its label. On small screens, open **Apps and settings** in the bottom bar for linked phones, language, appearance and sign out. Both dashboard screenshots use synthetic data.
 
 The optional single-owner website and API run in one Docker container with SQLite. A second container handles public HTTPS when enabled. The Android listener stays on the phone.
 
@@ -62,8 +64,8 @@ Use the same two files for subsequent operations on that host. Caddy handles TLS
 
 1. Sign in at the configured HTTPS address. In **Linked phones**, choose **Pair a phone**.
 2. On Android open **Settings → Cloud sync → Pair phone**. Enter that HTTPS address and the single-use code within five minutes. Choose whether to include existing records. **Include message history and icons** separately enables individual messages and small images. Review the destination and confirm.
-3. Choose **Inbox** for conversations or **Activity** for storage and counts. Use **All notifications** to filter by date, app or text. Notification favorites and deletions sync both ways. Reading status stays independent on each device. Use **Sync now** to request a refresh.
-4. Disconnect on the phone to stop transfers. To revoke its token and remove the server copy, choose **Unlink & erase cloud copy** on the website. This preserves the phone's local history.
+3. Choose **Inbox** for conversations or **Activity** for storage and counts. In **All notifications**, open the filter icon next to search to change the sort order, content type or dates. Select an app to narrow the archive. Notification favorites and deletions sync both ways. Reading status stays independent on each device. Use **Sync now** to request a refresh.
+4. Disconnect on the phone to stop transfers. To revoke its token and remove the server copy, open **Linked phones**, select the trash icon beside the phone and confirm **Unlink & erase cloud copy**. This preserves the phone's local history.
 
 When upgrading, rebuild the dashboard with the same Compose project and volumes. Existing links keep their original permissions. To add detailed sync, disconnect and pair again after the dashboard upgrade. Use **Unlink & erase cloud copy** only if you want to delete the old hosted copy. Include saved notifications on the new link if you want to upload earlier records.
 
