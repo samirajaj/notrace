@@ -106,6 +106,10 @@ English and Arabic contributions are welcome. Read the [contribution guide](.git
 
 Use fictional notifications in public examples. [Report security issues privately](.github/SECURITY.md).
 
+## License
+
+Notrace is available under the [MIT License](LICENSE). Keep the copyright and license notice with copies of the software. Third-party components retain their respective licenses.
+
 ## Author
 
 Samir Ajaj · [GitHub](https://github.com/samirajaj) · [Portfolio](https://samirajaj.me)
