@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/samirajaj/notrace/releases/tag/v0.4.0) · 2026-12-26
+
+- Browse recent conversations or group them by app. Collapse sections, hide previews and search directly from the inbox.
+- Open a matching message in context and load earlier history. Use the conversation menu to pin, pause, jump to a date or confirm a manual read.
+- Hold an action icon to see its name. Separate message bookmarks, notification favorites, copying and folder actions in the detail toolbar.
+- Navigate between Inbox, Saved and Activity. Manage appearance, privacy, retention and optional cloud pairing from Settings.
+
 ## [0.3.0](https://github.com/samirajaj/notrace/releases/tag/v0.3.0) · 2026-12-24
 
 - Open a conversation inbox with app icons, available sender portraits, a latest preview and an unread count. New messages start unread. Mark them manually or opt in to marking visible messages on the phone.

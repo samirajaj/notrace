@@ -18,7 +18,8 @@ Android screenshots use the separate Demo Inbox emulator fixture. All names and 
 
 - Choose launcher-visible applications. Monitoring starts empty.
 - Open the inbox to see one row per identified conversation or alert channel, with the latest message, available portrait and unread count. Tap a row to read messages by date or search inside it.
-- Opening a thread leaves it unread by default. Change one item from its details or confirm **Mark all as read**. **Settings → Mark visible messages as read** is optional. These controls affect only Notrace.
+- Use the inbox filter to group conversations by app or open the chronological archive. Hold an action icon to see its name. Open a message result to read it in context.
+- Opening a thread leaves it unread by default. Change one item from its details or confirm **Mark all as read**. **Settings → Privacy → Mark visible messages as read** is optional. These controls affect only Notrace.
 - Pin conversations, pause capture for a chat, save messages to folders or open the chronological archive. Search by sender, content, application or date range in Arabic or English.
 - Inspect available conversation fields, messages, timestamps and supported inline pictures.
 - See seven days of activity, notification and message counts, unread totals, thumbnail and picture usage and free space.
@@ -29,7 +30,7 @@ Android screenshots use the separate Demo Inbox emulator fixture. All names and 
 
 Requires Android 8.1 (API 27) or later. The current build targets API 37.
 
-1. Download the [signed Android APK](https://github.com/samirajaj/notrace/releases/download/v0.3.0/Notrace-0.3.0.apk) and its [SHA-256 checksum](https://github.com/samirajaj/notrace/releases/download/v0.3.0/Notrace-0.3.0.apk.sha256) for [v0.3.0](https://github.com/samirajaj/notrace/releases/tag/v0.3.0). Verify the file digest and compare the [signing certificate fingerprint](docs/RELEASE.md#sign-on-a-trusted-machine) against a trusted record.
+1. Download the [signed Android APK](https://github.com/samirajaj/notrace/releases/download/v0.4.0/Notrace-0.4.0.apk) and its [SHA-256 checksum](https://github.com/samirajaj/notrace/releases/download/v0.4.0/Notrace-0.4.0.apk.sha256) for [v0.4.0](https://github.com/samirajaj/notrace/releases/tag/v0.4.0). Verify the file digest and compare the [signing certificate fingerprint](docs/RELEASE.md#sign-on-a-trusted-machine) against a trusted record.
 2. Open the APK on your device. Allow installation from that source only if you trust it. The separately identified preview is for testing. Unsigned APKs cannot be installed.
 3. Read the access explanation, tap **Open notification access** and enable Notrace in Android settings. Return to the app and choose the apps to archive. If device policy blocks access, capture stays unavailable.
 4. To stop, switch off an app or revoke notification access in Android settings. Existing records remain until deleted or expired.
