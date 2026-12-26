@@ -4,7 +4,7 @@ import { Avatar } from '../../components/Avatar';
 import { Glyph, Label, s, useTheme } from '../../components/ui';
 import { Thread } from '../../native/NativeArchive';
 import { hiddenPreview } from './Categories';
-import { dayLabel } from './dates';
+import { inboxTime } from './dates';
 
 const styles = StyleSheet.create({
   row: { paddingHorizontal: 16, gap: 12, minHeight: 72 },
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 17, fontWeight: '600' },
   unread: { fontWeight: '700' },
   preview: { fontSize: 15 },
-  side: { alignItems: 'flex-end', gap: 5 },
+  side: { maxWidth: '42%', alignItems: 'flex-end', gap: 5 },
   badge: {
     minWidth: 22,
     paddingHorizontal: 6,
@@ -41,13 +41,7 @@ export function ThreadRow({
     item.isGroup && item.sender && item.sender !== name
       ? item.sender + ' · '
       : '';
-  const time =
-    dayLabel(item.lastTime, locale, t) === t.today
-      ? new Date(item.lastTime).toLocaleTimeString(locale, {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      : dayLabel(item.lastTime, locale, t);
+  const time = inboxTime(item.lastTime, locale, t);
   const preview = hidden
     ? t.hiddenPreview
     : sender + (item.preview || t.noContent);

@@ -23,6 +23,22 @@ export const tokens = {
     selected: '#332A54',
     selectedText: '#DDD6FE',
   },
+  avatars: {
+    light: [
+      ['#EDE9FE', '#5135AB'],
+      ['#D6F3EB', '#145D53'],
+      ['#FFE6CE', '#8B441A'],
+      ['#DBEAFE', '#254A8D'],
+      ['#FCE0E9', '#912351'],
+    ],
+    dark: [
+      ['#392E5E', '#D7C8FF'],
+      ['#183E3C', '#92E2D9'],
+      ['#513226', '#FFCA9E'],
+      ['#233B60', '#B0D1FF'],
+      ['#502A41', '#FFC2DB'],
+    ],
+  },
   brand: {
     indigo: '#4F46E5',
     violet: '#8B5CF6',

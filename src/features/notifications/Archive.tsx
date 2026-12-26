@@ -95,7 +95,8 @@ export function Archive({
     options.sort === 'newest';
   const hit = normal && !searching ? match : undefined;
   const since = normal && !searching ? hit?.item.posted ?? first : 0;
-  const inverted = !!thread && !since && !query && options.sort === 'newest';
+  const inverted =
+    !!thread && !searching && !since && !query && options.sort === 'newest';
   const reading = useReading(
     thread,
     autoRead && normal && !match && !searching && !filters && !selection.active,
@@ -124,9 +125,8 @@ export function Archive({
     browsing.current = false;
     refresh();
   }
-  const filtered = Boolean(
-    query ||
-      options.source ||
+  const hasFilters = Boolean(
+    options.source ||
       options.favorites ||
       options.from ||
       options.range !== 'anytime' ||
@@ -134,6 +134,7 @@ export function Archive({
       options.content ||
       options.sort !== 'newest',
   );
+  const filtered = !!query || hasFilters;
   const reset = () => {
     setQuery('');
     edit(initial);
@@ -215,7 +216,7 @@ export function Archive({
                   kind="icon"
                   icon="filter"
                   label={t.filter}
-                  selected={filters || filtered}
+                  selected={filters || hasFilters}
                   onPress={() => expand(true)}
                 />
               </Search>
@@ -228,12 +229,14 @@ export function Archive({
                         ' · ' +
                         (items[0]?.matches ?? 0).toLocaleString(locale)}
                   </Label>
-                  <Action
-                    label={t.reset}
-                    kind="icon"
-                    icon="reset"
-                    onPress={reset}
-                  />
+                  {hasFilters && (
+                    <Action
+                      label={t.reset}
+                      kind="icon"
+                      icon="reset"
+                      onPress={() => edit(initial)}
+                    />
+                  )}
                 </View>
               )}
             </>

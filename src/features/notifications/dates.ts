@@ -30,6 +30,26 @@ export function afterDay(value: number) {
   ).getTime();
 }
 
+export function inboxTime(
+  time: number,
+  locale: string,
+  labels: { today: string; yesterday: string },
+  now = new Date(),
+) {
+  const [yesterday, today] = interval('yesterday', now);
+  const date = new Date(time);
+  if (time >= today && time < afterDay(today))
+    return date.toLocaleTimeString(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  if (time >= yesterday && time < today) return labels.yesterday;
+  return date.toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: date.getFullYear() === now.getFullYear() ? undefined : '2-digit',
+  });
+}
 export function dayLabel(
   time: number,
   locale: string,

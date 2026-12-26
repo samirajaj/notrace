@@ -110,7 +110,7 @@ export function Timeline({
         contentContainerStyle={[
           styles.list,
           compact && styles.compact,
-          items.length > 6 && styles.railSpace,
+          !inverted && items.length > 6 && styles.railSpace,
         ]}
         refreshing={busy && items.length > 0 && !more}
         onScroll={event => {
@@ -149,8 +149,10 @@ export function Timeline({
                   {t.emptyHint}
                 </Label>
               )}
-              {(filtered || mode !== 'saved') && (
+              {(filtered || (!thread && mode !== 'saved')) && (
                 <Action
+                  kind="icon"
+                  icon={filtered ? 'reset' : 'apps'}
                   label={filtered ? t.reset : t.choose}
                   onPress={filtered ? reset : choose}
                 />
@@ -165,7 +167,7 @@ export function Timeline({
             <Busy />
           ) : more ? (
             <Action kind="icon" icon="down" label={t.more} onPress={older} />
-          ) : items.length ? (
+          ) : items.length && !thread ? (
             <Label muted style={[s.caption, s.centered]}>
               {t.end} · {items.length.toLocaleString(locale)}
             </Label>

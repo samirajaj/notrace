@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { AppIcon, Label, s, useTheme } from './ui';
+import { tokens } from '../../design/tokens';
 import Native from '../native/NativeArchive';
 
 const styles = StyleSheet.create({
@@ -49,7 +50,13 @@ export function Avatar({
   name?: string | null;
   size?: number;
 }) {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
+  const palette = dark ? tokens.avatars.dark : tokens.avatars.light;
+  const index = Array.from((name || '').slice(0, 32)).reduce(
+    (acc, ch) => (acc * 31 + ch.charCodeAt(0)) % palette.length,
+    0,
+  );
+  const [backgroundColor, color] = palette[index]!;
   const photo = useThumbnail(image);
   const logo = useThumbnail(appIcon);
   const showContact = Boolean(photo || name);
@@ -63,15 +70,8 @@ export function Avatar({
       {photo ? (
         <Image accessible={false} source={{ uri: photo }} style={shape} />
       ) : name ? (
-        <View
-          style={[
-            shape,
-            s.center,
-            styles.fallback,
-            { backgroundColor: colors.selected },
-          ]}
-        >
-          <Label style={[s.heading, { color: colors.selectedText }]}>
+        <View style={[shape, s.center, styles.fallback, { backgroundColor }]}>
+          <Label style={[s.heading, { color }]}>
             {Array.from(name.trim())[0]}
           </Label>
         </View>
