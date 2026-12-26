@@ -127,23 +127,3 @@ mark {
   font-weight: 700;
   border-radius: 4px;
 }
-.filters,
-.range,
-.range label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.filters {
-  margin-bottom: 16px;
-}
-#search {
-  flex: 1;
-}
-.range label {
-  font-size: 0.875rem;
-}
-#results h3 {
-  margin: 24px 0 12px;
-}

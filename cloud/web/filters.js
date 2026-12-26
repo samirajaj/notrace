@@ -1,9 +1,11 @@
+import { action } from './icons.js';
 import { appAvatar } from './avatars.js';
 import { el, t, lang } from './locale.js';
 import { button, node, run } from './ui.js';
 
 let source = '';
 let favorite = false;
+let timer;
 
 export function filters() {
   const params = { source, favorite, query: el('search').value.trim() };
@@ -23,6 +25,17 @@ export function filters() {
 export function reset() {
   source = '';
   favorite = false;
+  toggleFilters(false);
+  clearFilters();
+}
+
+function toggleFilters(open) {
+  el('filters').hidden = !open;
+  el('filter').setAttribute('aria-expanded', String(open));
+}
+
+function clearFilters() {
+  clearTimeout(timer);
   el('search').value = '';
   el('day').value = '';
   el('through').value = '';
@@ -30,10 +43,22 @@ export function reset() {
   el('kind').value = '';
 }
 
-export function bind(refresh) {
-  let timer;
+export function bind(refresh, cancel) {
+  action('filter', 'filter', t('filters')).onclick = () =>
+    toggleFilters(el('filters').hidden);
+  action('refresh', 'refresh', t('refresh'));
+  action('more', 'down', t('more'));
+  action('clear', 'close', t('clearSearch'));
+  for (const id of ['inbox', 'activity']) {
+    el(id).addEventListener('click', () => {
+      clearTimeout(timer);
+      cancel();
+    });
+  }
   el('search').oninput = () => {
     clearTimeout(timer);
+    cancel();
+    el('more').hidden = true;
     timer = setTimeout(() => run(refresh), 250);
   };
   for (const key of ['day', 'through', 'kind', 'sort'])
@@ -52,12 +77,14 @@ export function bind(refresh) {
       run(refresh);
     };
   el('clear').onclick = () => {
-    reset();
+    clearFilters();
+    el('search').focus();
     run(refresh);
   };
   for (const key of ['all', 'stars']) {
     el(key).onclick = () => {
-      source = '';
+      reset();
+      window.scrollTo(0, 0);
       favorite = key === 'stars';
       run(refresh);
     };
@@ -65,18 +92,24 @@ export function bind(refresh) {
 }
 
 export function navigation({ sources, counts, matches }, refresh) {
-  el('matches').textContent = t('results') + ' · ' + matches;
+  el('matches').textContent = matches.toLocaleString(lang);
+  el('matches').setAttribute(
+    'aria-label',
+    t('results') + ' · ' + matches.toLocaleString(lang),
+  );
   const selection = sources.find(app => app.package === source);
   el('heading').textContent =
     selection?.label || source || t(favorite ? 'stars' : 'all');
-  el('all').querySelector('b').textContent = counts.total;
-  el('stars').querySelector('b').textContent = counts.starred;
+  el('all').querySelector('b').textContent = counts.total.toLocaleString(lang);
+  el('stars').querySelector('b').textContent =
+    counts.starred.toLocaleString(lang);
   el('all').setAttribute('aria-pressed', String(!source && !favorite));
   el('stars').setAttribute('aria-pressed', String(favorite));
   const options = sources.map(app => {
     const choice = button('', () => {
+      reset();
+      window.scrollTo(0, 0);
       source = app.package;
-      favorite = false;
       return refresh();
     });
     choice.dataset.tip = app.package;
@@ -92,13 +125,10 @@ export function navigation({ sources, counts, matches }, refresh) {
   });
   el('sources').replaceChildren(...options);
   const filtered = Boolean(
-    source ||
-      favorite ||
-      el('search').value ||
-      el('day').value ||
-      el('sort').value !== 'newest' ||
-      el('kind').value,
+    el('day').value || el('sort').value !== 'newest' || el('kind').value,
   );
-  el('clear').hidden = !filtered;
-  return filtered;
+  el('filter').classList.toggle('active', filtered);
+  el('clear').hidden = !(filtered || el('search').value);
+  if (!el('clear').hidden || source) return 'noResults';
+  return favorite ? 'noFavorites' : 'empty';
 }

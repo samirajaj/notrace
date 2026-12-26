@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/dashboard.css" />
     <link rel="stylesheet" href="/dialogs.css" />
     <link rel="stylesheet" href="/entries.css" />
+    <link rel="stylesheet" href="/search.css" />
     <link rel="stylesheet" href="/avatars.css" />
     <link rel="stylesheet" href="/inbox.css" />
     <link rel="stylesheet" href="/compact.css" />
@@ -90,41 +91,56 @@
       </section>
       <section class="feed" id="archive">
         <header>
-          <h1 id="heading"></h1>
-          <button id="refresh" data-t="refresh"></button>
+          <div class="pageTitle">
+            <h1 id="heading"></h1>
+            <span id="matches" role="status"></span>
+          </div>
+          <button id="refresh"></button>
         </header>
-        <div class="filters">
+        <div class="searchBox">
+          <span class="icon glyph-search" aria-hidden="true"></span>
           <input
             type="search"
+            dir="auto"
             maxlength="128"
             id="search"
             data-label="search"
           />
-          <select id="sort" data-label="sort">
-            <option value="newest" data-t="newest"></option>
-            <option value="oldest" data-t="oldest"></option>
-            <option value="relevant" data-t="relevant"></option>
-          </select>
-          <select id="kind" data-label="kind">
-            <option value="" data-t="kind"></option>
-            <option value="links" data-t="links"></option>
-            <option value="numbers" data-t="numbers"></option>
-          </select>
-          <div class="range">
-            <label
-              ><span data-t="from"></span
-              ><input type="date" id="day" data-label="day"
-            /></label>
-            <label
-              ><span data-t="through"></span
-              ><input type="date" id="through" data-label="through"
-            /></label>
-          </div>
-          <button id="clear" data-t="clear" hidden></button>
+          <button id="clear" hidden></button>
+          <button
+            id="filter"
+            aria-expanded="false"
+            aria-controls="filters"
+          ></button>
         </div>
-        <small id="matches" role="status"></small>
+        <div class="filters panel" id="filters" hidden>
+          <label
+            ><span data-t="sort"></span>
+            <select id="sort" data-label="sort">
+              <option value="newest" data-t="newest"></option>
+              <option value="oldest" data-t="oldest"></option>
+              <option value="relevant" data-t="relevant"></option>
+            </select>
+          </label>
+          <label
+            ><span data-t="content"></span>
+            <select id="kind" data-label="kind">
+              <option value="" data-t="kind"></option>
+              <option value="links" data-t="links"></option>
+              <option value="numbers" data-t="numbers"></option>
+            </select>
+          </label>
+          <label
+            ><span data-t="from"></span
+            ><input type="date" id="day" data-label="day"
+          /></label>
+          <label
+            ><span data-t="through"></span
+            ><input type="date" id="through" data-label="through"
+          /></label>
+        </div>
         <div id="results" aria-live="polite"></div>
-        <button id="more" data-t="more" hidden></button>
+        <button id="more" hidden></button>
       </section>
     </main>
     <dialog id="drawer" aria-labelledby="menuTitle">

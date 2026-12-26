@@ -1,11 +1,9 @@
 import { appAvatar } from './avatars.js';
+import { clock, dayLabel } from './dates.js';
 import { emphasize, sensitive } from './highlight.js';
+import { icon } from './icons.js';
 import { el, t, lang } from './locale.js';
-import { node, button, dialog, api } from './ui.js';
-
-function favorite(entry) {
-  return entry.favorite ? 'unstar' : 'star';
-}
+import { node, button, dialog, api, iconButton } from './ui.js';
 
 async function change(entry, action, refresh) {
   if (action === 'remove' && !confirm(t('removeConfirm'))) return;
@@ -14,85 +12,111 @@ async function change(entry, action, refresh) {
   await refresh();
 }
 
-function previewText(tag, text, style) {
-  const item = node(tag, text, style);
-  item.dir = 'auto';
-  emphasize(item, el('search').value);
-  return item;
+function star(entry, refresh) {
+  const name = entry.favorite ? 'unstar' : 'star';
+  const control = iconButton(
+    entry.favorite ? 'filled' : 'star',
+    t(name),
+    () => change(entry, name, refresh),
+    'star',
+  );
+  control.setAttribute('aria-pressed', String(Boolean(entry.favorite)));
+  return control;
+}
+
+function previewText(tag, text) {
+  const line = node(tag, text);
+  line.dir = 'auto';
+  emphasize(line, el('search').value);
+  return line;
 }
 
 export async function detail(id, refresh) {
   const item = await api('detail', { id });
-  const actions = node('div', undefined, 'line');
-  for (const action of [favorite(item), 'remove']) {
-    actions.append(button(t(action), () => change(item, action, refresh)));
-  }
-  const parts = [
-    node(
-      'small',
-      item.package + ' · ' + new Date(item.posted).toLocaleString(lang),
+  const actions = node('div', undefined, 'actions');
+  actions.append(
+    star(item, refresh),
+    iconButton(
+      'trash',
+      t('remove'),
+      () => change(item, 'remove', refresh),
+      'danger',
     ),
-    previewText('b', item.title),
-    previewText('p', item.body || item.expanded || t('missing')),
-  ];
-  if (item.body && item.expanded && item.expanded !== item.body) {
+  );
+  const info = node('div', undefined, 'metadata');
+  const app = node('span');
+  app.append(
+    node('bdi', item.package),
+    node('time', new Date(item.posted).toLocaleString(lang)),
+  );
+  info.append(appAvatar(item), app);
+  const parts = [info];
+  if (item.title) parts.push(previewText('b', item.title));
+  parts.push(previewText('p', item.body || item.expanded || t('missing')));
+  if (item.body && item.expanded && item.expanded !== item.body)
     parts.push(previewText('p', item.expanded));
-  }
   dialog(item.label || item.package, ...parts, actions);
 }
 
 function card(entry, refresh) {
   const item = node('article', undefined, 'entry');
   const preview = button('', () => detail(entry.id, refresh), 'preview');
-  const label = entry.label || entry.package;
   const hidden = sensitive(entry);
+  const label = entry.label || entry.package;
   const summary = node('span', undefined, 'summary');
-  summary.append(
-    previewText('small', label),
-    previewText('b', hidden ? t('reveal') : entry.title),
-    previewText(
-      'span',
-      hidden ? '' : entry.body || (!entry.title ? t('missing') : ''),
-    ),
-  );
-  const time = new Date(entry.posted).toLocaleTimeString(lang, {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  preview.append(appAvatar(entry), summary, node('time', time));
-  const star = button(
-    entry.favorite ? '★' : '☆',
-    () => change(entry, favorite(entry), refresh),
-    'star',
-  );
-  star.setAttribute('aria-label', t(favorite(entry)));
-  star.setAttribute('aria-pressed', String(Boolean(entry.favorite)));
-  item.append(preview, star);
+  const heading = node('span', undefined, 'subject');
+  const title = hidden ? t('reveal') : entry.title || label;
+  heading.append(previewText('b', title));
+  if (title !== label) heading.append(previewText('small', label));
+  const time = node('time', clock(new Date(entry.posted)));
+  heading.append(time);
+  summary.append(heading);
+  if (!hidden)
+    summary.append(
+      previewText('span', entry.body || (!entry.title ? t('missing') : '')),
+    );
+  preview.append(appAvatar(entry), summary);
+  item.append(preview, star(entry, refresh));
   return item;
 }
 
-export function render(entries, refresh, link, filtered) {
+function emptyState(reason, link) {
+  const empty = node('section', undefined, 'panel empty');
+  const hints = {
+    empty: 'waiting',
+    noFavorites: 'saveHint',
+    noResults: 'noMatches',
+  };
+  const glyphs = { empty: 'archive', noFavorites: 'star', noResults: 'search' };
+  empty.append(
+    icon(glyphs[reason]),
+    node('h2', t(reason)),
+    node('p', t(hints[reason])),
+  );
+  if (reason === 'empty') {
+    const pair = button(t('pair'), link, 'primary');
+    pair.prepend(icon('plus'));
+    empty.append(pair);
+  }
+  return empty;
+}
+
+export function render(entries, refresh, link, reason) {
   const results = el('results');
   if (!entries.length) {
-    const empty = node('section', undefined, 'panel empty');
-    const icon = node('img');
-    icon.src = '/mark.svg';
-    icon.alt = '';
-    empty.append(icon, node('h2', t(filtered ? 'noResults' : 'empty')));
-    if (!filtered)
-      empty.append(node('p', t('waiting')), button(t('pair'), link, 'primary'));
-    results.replaceChildren(empty);
+    results.replaceChildren(emptyState(reason, link));
     return;
   }
   const fragment = document.createDocumentFragment();
-  let last;
+  let last, group;
   for (const entry of entries) {
-    const date = new Date(entry.posted).toLocaleDateString(lang, {
-      dateStyle: 'long',
-    });
-    if (last !== date) fragment.append(node('h3', date));
-    last = date;
-    fragment.append(card(entry, refresh));
+    const date = dayLabel(new Date(entry.posted));
+    if (last !== date) {
+      group = node('div', undefined, 'panel batch');
+      fragment.append(node('h3', date), group);
+      last = date;
+    }
+    group.append(card(entry, refresh));
   }
   results.replaceChildren(fragment);
 }

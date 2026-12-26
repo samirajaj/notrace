@@ -1,6 +1,20 @@
 import { action } from './icons.js';
 
 const words = {
+  filters: ['Sort and filter', 'الترتيب والتصفية'],
+  content: ['Content', 'المحتوى'],
+  today: ['Today', 'اليوم'],
+  yesterday: ['Yesterday', 'أمس'],
+  noFavorites: ['No favorites yet', 'لا توجد عناصر مفضلة بعد'],
+  saveHint: [
+    'Use the star beside a notification to save it here.',
+    'اضغط على النجمة بجانب الإشعار لحفظه هنا.',
+  ],
+  clearSearch: ['Clear search and filters', 'مسح البحث وإعادة ضبط الفلاتر'],
+  noMatches: [
+    'Try another search or clear the filters.',
+    'جرّب البحث بكلمات أخرى أو امسح الفلاتر.',
+  ],
   menu: ['Apps and settings', 'التطبيقات والإعدادات'],
   navigation: ['Main navigation', 'التنقل الرئيسي'],
   showKey: ['Show owner key', 'إظهار مفتاح المالك'],

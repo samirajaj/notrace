@@ -37,14 +37,14 @@ async function load(next) {
     ? { before: last.posted, beforeId: last.id, beforeScore: last.score }
     : {};
   const data = await api('list', { ...filters(), ...cursor });
-  if (serial !== request) return;
+  if (serial !== request || el('archive').hidden) return;
   entries = next ? entries.concat(data.entries) : data.entries;
   el('alert').hidden = true;
   if (el('workspace').hidden) mountWorkspace(true);
   collectIcons(data);
   el('more').hidden = !data.more;
-  const filtered = navigation(data, refresh);
-  render(entries, refresh, link, filtered);
+  const reason = navigation(data, refresh);
+  render(entries, refresh, link, reason);
 }
 
 function lock() {
@@ -88,7 +88,9 @@ el('logout').onclick = () =>
 el('refresh').onclick = () => run(refresh, el('refresh'));
 el('more').onclick = () => run(() => load(true), el('more'));
 el('devices').onclick = () => run(link, el('devices'));
-bind(refresh);
+bind(refresh, () => {
+  ++request;
+});
 setupInbox(refreshAfterEdit);
 function update() {
   if (
