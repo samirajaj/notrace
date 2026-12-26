@@ -1,148 +1,141 @@
 #conversations {
   display: grid;
-  grid-template-columns: minmax(290px, 36%) minmax(0, 1fr);
-  gap: 20px;
-  padding: 76px 24px 24px;
+  grid-template-columns: clamp(328px, 34%, 420px) minmax(0, 1fr);
   height: 100dvh;
+  min-width: 0;
 }
 .rooms,
 #reader {
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  min-height: 0;
 }
 .rooms {
+  padding: 22px 16px 0;
   background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 14px;
-  min-height: 0;
+  border-inline-end: 1px solid var(--line);
 }
-#reader {
-  min-height: 0;
-}
-#reader h2 {
+.rooms header,
+#reader header {
+  flex: none;
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 1.2rem;
 }
-#conversations header {
-  margin: 0;
+.rooms h1 {
+  padding-inline-start: 6px;
+}
+.rooms .searchBox {
+  background: var(--bg);
+  border-color: transparent;
+}
+.rooms .searchBox:focus-within {
+  border-color: var(--accent);
 }
 .choices {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex-shrink: 0;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 .choices button {
-  white-space: nowrap;
-  font-size: 0.88rem;
-  padding-inline: 8px;
-  flex: 1 1 auto;
-}
-.choices [aria-pressed='true'],
-.pill {
-  background: var(--accent);
-  color: var(--on);
+  flex: 1;
 }
 #roomlist,
 .timeline {
   overflow: auto;
   scrollbar-width: thin;
   min-height: 0;
+  overscroll-behavior: contain;
 }
-.timeline {
-  flex: 1;
+#roomlist {
+  flex: auto;
+}
+#roomMore {
+  align-self: center;
+  flex: none;
 }
 .conversation {
   width: 100%;
-  text-align: start;
-  justify-content: flex-start;
+  padding: 13px 10px;
   background: transparent;
-  padding: 14px 8px;
-  gap: 10px;
+  gap: 12px;
+  text-align: start;
+  margin-bottom: 2px;
+}
+.conversation:hover {
+  background: var(--subtle);
+  color: var(--ink);
 }
 .conversation[aria-current] {
   background: var(--tint);
 }
-.face,
-.face img {
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-}
 .face {
-  display: grid;
-  place-items: center;
-  flex: none;
-  color: var(--accent);
-  background: var(--subtle);
+  border-radius: 50%;
 }
-.roomText {
-  min-width: 0;
-  flex: 1;
+.face .badge {
+  position: absolute;
+  inset-inline-end: -2px;
+  inset-block-end: -2px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--paper);
+  border-radius: 7px;
+}
+.roomText,
+.roomMeta {
   display: grid;
+  min-width: 0;
   gap: 3px;
 }
-.roomText > * {
+.roomText {
+  flex: 1;
+}
+.roomText > *,
+.identity > * {
   white-space: nowrap;
-  text-overflow: ellipsis;
   overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+:root[dir='rtl'] :is(.roomText, .identity) > * {
+  text-align: right;
+}
+.roomText strong {
+  font-size: 0.97rem;
+  font-weight: 650;
 }
 .roomText span {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 400;
-}
-.pill {
-  padding: 2px 8px;
-  border-radius: 20px;
-  font-size: 0.84rem;
-}
-.readerEmpty {
-  margin: auto;
   color: var(--muted);
 }
-.day {
-  display: block;
-  text-align: center;
-  margin: 14px;
+.roomText small {
+  font-size: 0.76rem;
 }
-.bubble {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  max-width: 92%;
-  background: var(--paper);
-  font-weight: 400;
-  border: 1px solid var(--line);
-  gap: 4px;
-  text-align: start;
-  overflow-wrap: anywhere;
-  margin: 8px 0;
-}
-.bubble span {
-  white-space: pre-wrap;
-}
-.bubble strong {
-  color: var(--accent);
-  display: flex;
-  align-items: center;
+.roomMeta {
+  align-self: flex-start;
+  justify-items: end;
   gap: 8px;
+  max-width: 36%;
 }
-.bubble img {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+.roomMeta time {
+  font-weight: 450;
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
 }
-.unseen {
-  border-inline-start: 3px solid var(--accent);
-}
-.threadBack {
-  display: none;
+.pill {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  min-height: 22px;
+  border-radius: 16px;
+  padding: 1px 6px;
+  background: var(--accent);
+  color: var(--on);
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 .metrics {
   display: grid;
@@ -157,10 +150,9 @@
 .metrics meter {
   width: 100%;
 }
-@media (max-width: 1050px) {
+@media (max-width: 1020px) {
   #conversations {
     display: block;
-    padding: 72px 16px 16px;
   }
   .rooms,
   #reader {
@@ -170,21 +162,16 @@
   .viewing .rooms {
     display: none;
   }
-  .threadBack {
-    display: flex;
+  .rooms {
+    padding-top: 14px;
   }
 }
 @media (max-width: 800px) {
   #conversations {
-    padding: 12px;
-    height: auto;
+    height: calc(100dvh - var(--dock));
   }
-  .rooms {
-    min-height: 55dvh;
-  }
-  .viewing #reader {
-    height: calc(100dvh - 74px);
-    min-height: 360px;
+  #conversations.viewing {
+    height: 100dvh;
   }
   #workspace:has(.viewing:not([hidden])) aside {
     display: none;
@@ -192,10 +179,17 @@
   #workspace:has(.viewing:not([hidden])) {
     padding-bottom: 0;
   }
-  #conversations {
-    height: calc(100dvh - var(--dock));
+  .rooms {
+    border: 0;
   }
-  .viewing #reader {
-    height: calc(100dvh - 24px);
+}
+@media (max-height: 500px) {
+  .rooms {
+    overflow: auto;
+    gap: 6px;
+    padding-top: 6px;
+  }
+  #roomlist {
+    min-height: 140px;
   }
 }

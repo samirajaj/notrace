@@ -39,8 +39,7 @@
   padding-block: 16px;
   padding-inline: 18px 12px;
 }
-.preview:hover,
-.bubble:hover {
+.preview:hover {
   background: transparent;
   color: inherit;
 }

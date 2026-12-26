@@ -36,6 +36,21 @@ export function avatar(label, data, style = 'avatar') {
   return circle;
 }
 
+export function roomAvatar(room, title, hidden) {
+  const withPortrait = !hidden && room.avatar;
+  const circle = avatar(
+    title || room.package,
+    withPortrait || room.appIcon,
+    'face',
+  );
+  if (withPortrait && room.appIcon) {
+    const badge = thumbnail(room.appIcon);
+    badge.className = 'badge';
+    circle.append(badge);
+  }
+  return circle;
+}
+
 export function appAvatar(app) {
   return avatar(app.label || app.package, images.get(app.package));
 }

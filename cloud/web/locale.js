@@ -1,6 +1,13 @@
 import { action } from './icons.js';
 
 const words = {
+  aboutThread: ['About this conversation', 'معلومات المحادثة'],
+  chatEmpty: ['No conversations yet', 'لا توجد محادثات بعد'],
+  pickHint: [
+    'Select someone from your inbox to see their messages.',
+    'اختر محادثة من الوارد لقراءة رسائلها.',
+  ],
+  noMessages: ['No matching messages', 'لا توجد رسائل مطابقة'],
   filters: ['Sort and filter', 'الترتيب والتصفية'],
   content: ['Content', 'المحتوى'],
   today: ['Today', 'اليوم'],

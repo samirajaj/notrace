@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/search.css" />
     <link rel="stylesheet" href="/avatars.css" />
     <link rel="stylesheet" href="/inbox.css" />
+    <link rel="stylesheet" href="/reader.css" />
     <link rel="stylesheet" href="/compact.css" />
     <script type="module" src="/app.js"></script>
   </head>
@@ -75,17 +76,26 @@
         <div class="rooms">
           <header>
             <h1 data-t="inbox"></h1>
-            <button id="reload" data-t="refresh"></button>
+            <button id="reload"></button>
           </header>
-          <input
-            type="search"
-            id="lookup"
-            maxlength="128"
-            data-label="searchInbox"
-          />
-          <div class="choices" id="choices"></div>
+          <div class="searchBox">
+            <span class="icon glyph-search" aria-hidden="true"></span>
+            <input
+              type="search"
+              dir="auto"
+              id="lookup"
+              maxlength="128"
+              data-label="searchInbox"
+            />
+          </div>
+          <div
+            class="choices"
+            id="choices"
+            role="group"
+            data-label="filters"
+          ></div>
           <div id="roomlist" aria-live="polite"></div>
-          <button id="roomMore" data-t="more"></button>
+          <button id="roomMore" hidden></button>
         </div>
         <section id="reader"></section>
       </section>
