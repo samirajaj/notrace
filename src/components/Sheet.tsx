@@ -5,7 +5,14 @@ import { Action, Label, s, useTheme } from './ui';
 
 const styles = StyleSheet.create({
   shade: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#090C2166' },
-  sheet: { maxHeight: '90%', borderTopStartRadius: 24, borderTopEndRadius: 24 },
+  sheet: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+    maxHeight: '90%',
+    borderTopStartRadius: 24,
+    borderTopEndRadius: 24,
+  },
 });
 type Props = React.PropsWithChildren<{
   title: string;
@@ -14,10 +21,14 @@ type Props = React.PropsWithChildren<{
 }>;
 export function Sheet({ title, close, tools, children }: Props) {
   const { colors, rtl, t } = useTheme();
-  const { bottom } = useSafeAreaInsets();
+  const { bottom, left, right } = useSafeAreaInsets();
+  // Side navigation and display cutouts can switch edges independently of the app language.
+  const pad = Math.max(left, right);
   return (
     <Modal transparent animationType="slide" onRequestClose={close}>
-      <View style={[styles.shade, rtl ? s.rtl : s.ltr]}>
+      <View
+        style={[styles.shade, rtl ? s.rtl : s.ltr, { paddingHorizontal: pad }]}
+      >
         <Pressable
           accessible={false}
           style={StyleSheet.absoluteFill}

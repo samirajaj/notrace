@@ -12,6 +12,7 @@ import { useSavingControls } from '../permissions/SavingProvider';
 import { savingCopy } from '../permissions/copy';
 
 const styles = StyleSheet.create({
+  page: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   art: { width: 116, height: 116 },
   smallArt: { width: 70, height: 70 },
   language: { alignSelf: 'flex-end' },
@@ -39,7 +40,7 @@ export function Onboarding({
     ['info', c.control],
   ] as const;
   return (
-    <ScrollView contentContainerStyle={[s.inset, s.grow]}>
+    <ScrollView contentContainerStyle={[s.inset, s.grow, styles.page]}>
       <View style={styles.language}>
         <Action
           kind="plain"
