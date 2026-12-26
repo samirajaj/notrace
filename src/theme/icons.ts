@@ -29,6 +29,7 @@ export const icons = {
   moon: require('../../assets/branding/ui/moon.png'),
   more: require('../../assets/branding/ui/more.png'),
   pause: require('../../assets/branding/ui/pause.png'),
+  people: require('../../assets/branding/ui/people.png'),
   pin: require('../../assets/branding/ui/pin.png'),
   play: require('../../assets/branding/ui/play.png'),
   plus: require('../../assets/branding/ui/plus.png'),

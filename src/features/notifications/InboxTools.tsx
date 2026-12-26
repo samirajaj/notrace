@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { Action, Glyph, Label, s, useTheme } from '../../components/ui';
 import { Sheet } from '../../components/Sheet';
 import { TabStrip } from '../../components/TabStrip';
@@ -39,6 +45,8 @@ export function InboxTools({
   choose,
 }: Props) {
   const { t, colors, large } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const narrow = large || width / fontScale < 345;
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const labels = [t.all, t.unread, t.groups, t.shortAlerts];
@@ -64,7 +72,7 @@ export function InboxTools({
         >
           <Glyph name="search" color={colors.textSecondary} />
           <Label muted style={[s.fill, !large && styles.text]}>
-            {t.findPeople}
+            {narrow ? t.find : t.findPeople}
           </Label>
         </Pressable>
         <Action
@@ -95,6 +103,7 @@ export function InboxTools({
       )}
       <TabStrip
         items={labels}
+        icons={narrow ? ['list', 'mail', 'people', 'bell'] : undefined}
         current={filter === 'chats' ? '' : labels[keys.indexOf(filter)]!}
         change={label => setFilter(keys[labels.indexOf(label)]!)}
       />

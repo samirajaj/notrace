@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Label, s, useTheme } from './ui';
+import { Pressable, StyleSheet, View, ToastAndroid } from 'react-native';
+import { Glyph, IconName, Label, s, useTheme } from './ui';
 
 const styles = StyleSheet.create({
   strip: {
@@ -22,21 +22,30 @@ const styles = StyleSheet.create({
 export function TabStrip<T extends string>({
   items,
   current,
+  icons,
   change,
 }: {
   items: readonly T[];
   current: T;
+  icons?: IconName[];
   change: (item: T) => void;
 }) {
   const { colors, large } = useTheme();
   return (
     <View style={[s.row, styles.strip, { borderColor: colors.border }]}>
-      {items.map(item => {
+      {items.map((item, i) => {
+        const glyph = icons?.[i];
         const active = item === current;
         return (
           <Pressable
             key={item}
             accessibilityRole="tab"
+            accessibilityLabel={item}
+            onLongPress={
+              glyph
+                ? () => ToastAndroid.show(item, ToastAndroid.SHORT)
+                : undefined
+            }
             accessibilityState={{ selected: active }}
             onPress={() => change(item)}
             style={[
@@ -45,16 +54,23 @@ export function TabStrip<T extends string>({
               active && { borderColor: colors.primary },
             ]}
           >
-            <Label
-              style={[
-                s.centered,
-                !large && styles.label,
-                active && s.bold,
-                { color: active ? colors.primary : colors.textSecondary },
-              ]}
-            >
-              {item}
-            </Label>
+            {glyph ? (
+              <Glyph
+                name={glyph}
+                color={active ? colors.primary : colors.textSecondary}
+              />
+            ) : (
+              <Label
+                style={[
+                  s.centered,
+                  !large && styles.label,
+                  active && s.bold,
+                  { color: active ? colors.primary : colors.textSecondary },
+                ]}
+              >
+                {item}
+              </Label>
+            )}
           </Pressable>
         );
       })}
