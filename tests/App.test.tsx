@@ -1,9 +1,10 @@
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { Switch } from 'react-native';
+import { StyleSheet, Switch } from 'react-native';
 import Cloud from '../src/native/NativeCloud';
 import { CloudSettings } from '../src/features/cloud/CloudSettings';
 import { Settings } from '../src/features/settings/Settings';
+import { Statistics } from '../src/features/statistics/Statistics';
 import { Toggle } from '../src/features/settings/Preference';
 import { Apps } from '../src/features/applications/Apps';
 import { Action, Search } from '../src/components/ui';
@@ -181,6 +182,11 @@ test('owners search from the inbox and navigate between three primary destinatio
   expect(tab('Search')).toBeUndefined();
   expect(tab('Settings')).toBeUndefined();
   expect(tab('Activity')).toBeDefined();
+  jest.mocked(Native.stats).mockImplementationOnce(() => new Promise(() => {}));
+  await act(async () => tab('Activity').props.onPress());
+  const activity = app.root.findByType(Statistics);
+  expect(StyleSheet.flatten(activity.parent!.props.style).flex).toBe(1);
+  expect(tab('Activity').props.accessibilityState.selected).toBe(true);
   expect(Native.mark).not.toHaveBeenCalled();
   await act(() => app.unmount());
 });

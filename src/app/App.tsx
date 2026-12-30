@@ -246,10 +246,12 @@ function Root() {
         )}
         {tab === 'apps' && <Apps sources={config.sources} refresh={refresh} />}
         {tab === 'stats' && (
-          <Statistics
-            revision={status.revision + revision}
-            count={config.sources.filter(a => a.enabled).length}
-          />
+          <View style={s.fill}>
+            <Statistics
+              revision={status.revision + revision}
+              count={config.sources.filter(a => a.enabled).length}
+            />
+          </View>
         )}
         {tab === 'settings' && (
           <Settings config={config} choose={choose} refresh={refresh} />
