@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.1 · Unreleased
+## [0.5.1](https://github.com/samirajaj/notrace/releases/tag/v0.5.1) · 2026-12-30
 
 - Keep the selected tab rounded when switching between Inbox, Saved and Activity. Keep navigation at the bottom while Activity loads.
 - Retry a disconnected notification listener automatically while access remains granted. Preserve selected apps and stop retrying if access is revoked.
