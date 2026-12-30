@@ -72,6 +72,7 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         mapOf(
             "granted" to runtime.granted(),
             "connected" to runtime.connected,
+            "backgroundRestricted" to runtime.backgroundRestricted(),
             "failed" to runtime.failed,
             "lastSaved" to lastSaved().toDouble(),
             "revision" to runtime.revision,
@@ -86,8 +87,8 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         promise.resolve(context.openNotraceInfo())
     }
 
-    override fun reconnect(promise: Promise) = runQuery(promise) {
-        runtime.reconnect()
+    override fun reconnect(promise: Promise) {
+        context.runOnUiQueueThread { promise.resolve(runtime.listener.retry()) }
     }
 
     override fun config(promise: Promise) = runQuery(promise) {

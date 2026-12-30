@@ -9,7 +9,7 @@ class ArchiveListener : NotificationListenerService() {
     private val runtime get() = (application as MainApplication).archive
 
     override fun onListenerConnected() {
-        runtime.connected = true
+        runtime.listener.onConnected()
         runtime.enqueue {
             cleanup()
             if (runtime.connected && runtime.granted()) {
@@ -21,14 +21,11 @@ class ArchiveListener : NotificationListenerService() {
     }
 
     override fun onListenerDisconnected() {
-        runtime.connected = false
-        runtime.enqueue {
-            runtime.reconnect()
-        }
+        runtime.listener.onDisconnected()
     }
 
     override fun onDestroy() {
-        runtime.connected = false
+        runtime.listener.onDisconnected()
         super.onDestroy()
     }
 

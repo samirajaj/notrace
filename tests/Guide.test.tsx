@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import { Action, Theme } from '../src/components/ui';
 import { appearance } from '../src/theme/theme';
 import Native from '../src/native/NativeArchive';
@@ -87,7 +87,41 @@ test('a stalled listener offers retry without diagnosing a restriction', async (
   expect(retry).toHaveBeenCalledTimes(1);
   await press(c.help);
   expect(content()).toContain(c.verify);
+  expect(content()).toContain(c.battery);
+  expect(content()).not.toContain(c.blocked);
 });
+
+test.each([
+  ['Redmi', true, 'xiaomi'],
+  ['Xiaomi', false, 'xiaomi'],
+  ['samsung', true, 'samsung'],
+] as const)(
+  'shows background help for %s without changing settings',
+  async (brand, rtl, guide) => {
+    const c = savingCopy(rtl);
+    const original = Object.getOwnPropertyDescriptors(Platform);
+    try {
+      Object.defineProperties(Platform, {
+        OS: { value: 'android', configurable: true },
+        constants: {
+          value: { Brand: brand, Manufacturer: brand },
+          configurable: true,
+        },
+      });
+      await show('limited', rtl);
+      expect(content()).toContain(c.limitedHint);
+      expect(content()).toContain(c.connected);
+      expect(content()).toContain(c[guide]);
+      expect(content()).not.toContain(c.restriction);
+      expect(Native.openAppInfo).not.toHaveBeenCalled();
+      await press(c.appInfo);
+      expect(Native.openAppInfo).toHaveBeenCalledTimes(1);
+      expect(Native.openSettings).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperties(Platform, original);
+    }
+  },
+);
 
 test('an empty but connected archive reports readiness without a fabricated timestamp', async () => {
   const c = savingCopy(false);

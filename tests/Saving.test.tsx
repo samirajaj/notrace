@@ -11,6 +11,17 @@ jest.mock('../src/native/NativeArchive', () => ({
 const ready = { granted: true, connected: true, revision: 0, failed: false };
 const pending = { ...ready, connected: false };
 
+test('a background limit is distinct from lost access, missing sources and a disconnected service', () => {
+  const limited = { ...ready, backgroundRestricted: true };
+  expect(savingState(limited, 1, true)).toBe('limited');
+  expect(savingState(limited, 0, true)).toBe('choose');
+  expect(savingState({ ...limited, granted: false }, 1, true)).toBe('off');
+  expect(savingState({ ...limited, connected: false }, 1, true)).toBe(
+    'stalled',
+  );
+  expect(savingState({ ...limited, failed: true }, 1, true)).toBe('failure');
+});
+
 test('distinguishes a missing permission, an empty selection and an unconfirmed connection', () => {
   expect(savingState({ ...ready, granted: false }, 1, true)).toBe('off');
   expect(savingState(ready, 0, true)).toBe('choose');
@@ -23,7 +34,7 @@ test('distinguishes a missing permission, an empty selection and an unconfirmed 
   );
 });
 
-test('allows time for Android, only retries on request and waits for confirmed recovery', async () => {
+test('the UI waits for native recovery and only sends a manual retry on request', async () => {
   jest.useFakeTimers();
   const check = jest.fn();
   const toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});

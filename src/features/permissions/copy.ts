@@ -10,6 +10,9 @@ const en = {
   checkingHint: 'Waiting for your phone to start sharing notifications.',
   stalled: 'Saving is paused',
   stalledHint: 'Access is on. Tap to check what’s wrong.',
+  limited: 'Background activity is restricted',
+  limitedHint: 'Your phone may pause saving when you leave Notrace.',
+  background: 'Saving in the background',
   failure: 'Some notifications may be missing',
   failureHint: 'Tap to check how to resume saving.',
   ready: 'Saving is on',
@@ -24,7 +27,7 @@ const en = {
   none: 'No saved notifications yet',
   restored: 'Ready to save new notifications',
   needsAccess: 'Allow notification access',
-  why: 'Android allows access to all notifications. Notrace saves only those from apps you choose.',
+  why: 'Android shares all notifications, even when Notrace is closed. Only previews, senders, times and images from apps you select are saved on this phone. Sync requires pairing with your server.',
   open: 'Open notification access',
   select: 'Choose Notrace if Android shows a list of apps.',
   switchOn: 'Turn on “Allow notification access” and confirm.',
@@ -41,13 +44,16 @@ const en = {
   back: 'Back to notification access',
   retry: 'Try again',
   whyStalled:
-    'Your phone hasn’t started sending notifications to Notrace. Older previews are still available.',
+    'Notification access is on, but Android hasn’t connected the service. Notrace retries automatically. Older previews are still available.',
   help: 'How to fix it',
   verify: 'Check that notification access is on for Notrace.',
-  restart:
-    'If it’s already on, turn access off and back on. Then return to Notrace.',
+  restart: 'Return to Notrace and try again. Your app choices are saved.',
   battery:
-    'If the problem continues, check whether your phone limits Notrace in the background.',
+    'If saving stops when you leave Notrace, open app info and check Battery. Allow background activity if you want to keep saving. This may use more battery.',
+  xiaomi:
+    'On Xiaomi or Redmi, check Battery → Notrace → No restrictions. Also check Settings → Apps → Permissions → Background autostart for Notrace. Names vary by phone.',
+  samsung:
+    'On Galaxy, check Battery → Background usage limits. Check whether Notrace is in Sleeping apps or Deep sleeping apps.',
   storage:
     'Check that your phone has free space. Notrace will try again when a new notification arrives.',
   manage: 'Manage access',
@@ -68,6 +74,9 @@ const ar: typeof en = {
   checkingHint: 'ننتظر أن يبدأ هاتفك بإرسال الإشعارات إلى Notrace.',
   stalled: 'توقّف حفظ الإشعارات مؤقتًا',
   stalledHint: 'الإذن مفعّل. اضغط لمعرفة الحل.',
+  limited: 'التشغيل في الخلفية مقيّد',
+  limitedHint: 'قد يوقف الهاتف الحفظ عند مغادرة Notrace.',
+  background: 'الحفظ في الخلفية',
   failure: 'قد تفوتك بعض الإشعارات',
   failureHint: 'اضغط لمعرفة كيف تستأنف الحفظ.',
   ready: 'الحفظ مفعّل',
@@ -82,7 +91,7 @@ const ar: typeof en = {
   none: 'لا توجد إشعارات محفوظة بعد',
   restored: 'جاهز لحفظ الإشعارات الجديدة',
   needsAccess: 'السماح بالوصول إلى الإشعارات',
-  why: 'يتيح أندرويد الوصول إلى جميع الإشعارات. يحفظ Notrace إشعارات التطبيقات التي تختارها فقط.',
+  why: 'يتيح أندرويد الوصول إلى جميع الإشعارات حتى عند إغلاق Notrace. يحفظ التطبيق على هاتفك النص والمرسل والوقت والصور للتطبيقات التي تختارها فقط. تتطلب المزامنة ربط خادمك الخاص.',
   open: 'فتح إعدادات الوصول',
   select: 'اختر Notrace إذا ظهرت قائمة التطبيقات.',
   switchOn: 'فعّل «السماح بالوصول إلى الإشعارات» ثم أكّد اختيارك.',
@@ -99,12 +108,16 @@ const ar: typeof en = {
   back: 'العودة إلى إذن الإشعارات',
   retry: 'إعادة المحاولة',
   whyStalled:
-    'لم يبدأ هاتفك بإرسال الإشعارات إلى Notrace رغم تفعيل الإذن. ما زال بإمكانك تصفّح الإشعارات السابقة.',
+    'الإذن مفعّل، لكن خدمة الإشعارات غير متصلة حاليًا. يحاول Notrace إعادة الاتصال تلقائيًا. ما زال بإمكانك تصفّح الإشعارات السابقة.',
   help: 'كيف أحل المشكلة؟',
   verify: 'تحقّق أن الوصول إلى الإشعارات مفعّل لتطبيق Notrace.',
-  restart: 'إذا كان مفعّلًا، أوقف الإذن ثم فعّله مجددًا وارجع إلى Notrace.',
+  restart: 'ارجع إلى Notrace وأعد المحاولة. اختياراتك للتطبيقات محفوظة.',
   battery:
-    'إذا استمرت المشكلة، تحقّق من قيود تشغيل Notrace في الخلفية على هاتفك.',
+    'إذا توقّف الحفظ عند مغادرة Notrace، افتح معلومات التطبيق وراجع إعدادات البطارية. يمكنك السماح بالتشغيل في الخلفية لاستمرار الحفظ. قد يزيد ذلك استهلاك البطارية.',
+  xiaomi:
+    'في شاومي وريدمي، راجع «البطارية» ثم Notrace ثم «بلا قيود». تحقّق أيضًا من «التشغيل التلقائي في الخلفية» لتطبيق Notrace ضمن الإعدادات ثم التطبيقات ثم الأذونات. قد تختلف التسميات حسب الهاتف.',
+  samsung:
+    'في سامسونج جالاكسي، افتح «البطارية» ثم «حدود استخدام الخلفية». تحقّق من وجود Notrace ضمن التطبيقات في وضع السكون أو السكون العميق.',
   storage:
     'تأكّد من وجود مساحة فارغة على هاتفك. سيحاول Notrace الحفظ عند وصول إشعار جديد.',
   manage: 'إدارة الإذن',

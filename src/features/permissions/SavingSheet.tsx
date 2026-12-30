@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
+import { Disclosure } from '../../components/Disclosure';
 import { Sheet } from '../../components/Sheet';
 import { Action, Glyph, Label, s, useTheme } from '../../components/ui';
 import Native from '../../native/NativeArchive';
@@ -22,6 +24,7 @@ const styles = StyleSheet.create({
 
 type Props = {
   state: SavingState;
+  backgroundRestricted?: boolean;
   count: number;
   lastSaved?: number;
   close: () => void;
@@ -31,6 +34,7 @@ type Props = {
 
 export function SavingSheet({
   state,
+  backgroundRestricted,
   count,
   lastSaved,
   close,
@@ -40,7 +44,11 @@ export function SavingSheet({
   const { rtl, t, colors } = useTheme();
   const c = savingCopy(rtl);
   const [help, setHelp] = useState<'restricted' | 'fix'>();
-  const mode = state === 'off' || state === 'stalled' ? help : undefined;
+  const mode =
+    (state === 'off' && help === 'restricted') ||
+    (state === 'stalled' && help === 'fix')
+      ? help
+      : undefined;
   const title =
     mode === 'restricted'
       ? c.restriction
@@ -69,6 +77,17 @@ export function SavingSheet({
       onPress={() => setHelp('restricted')}
     />
   );
+  const background = (
+    <Disclosure
+      icon="settings"
+      title={c.background}
+      initial={state !== 'ready'}
+    >
+      <Label>{c.battery}</Label>
+      <DeviceHelp />
+      <Action label={c.appInfo} onPress={() => launch(true)} />
+    </Disclosure>
+  );
   const body = () => {
     if (mode === 'restricted')
       return (
@@ -88,8 +107,8 @@ export function SavingSheet({
       return (
         <>
           <Guide mode="fix" />
+          {background}
           {settings}
-          {blocked}
         </>
       );
     switch (state) {
@@ -113,6 +132,7 @@ export function SavingSheet({
         return (
           <>
             <Label>{c.whyStalled}</Label>
+            {backgroundRestricted && <Label style={s.bold}>{c.limited}</Label>}
             <Action kind="solid" label={c.retry} onPress={retry} />
             <Action
               kind="plain"
@@ -140,10 +160,13 @@ export function SavingSheet({
             <Action label={c.manage} kind="plain" onPress={() => launch()} />
           </>
         );
+      case 'limited':
       case 'ready':
         return (
           <>
+            {state === 'limited' && <Label>{c.limitedHint}</Label>}
             <Summary count={count} lastSaved={lastSaved} />
+            {background}
             <Action label={c.manage} onPress={() => launch()} />
           </>
         );
@@ -160,4 +183,16 @@ export function SavingSheet({
       </ScrollView>
     </Sheet>
   );
+}
+
+function DeviceHelp() {
+  const { rtl } = useTheme();
+  const c = savingCopy(rtl);
+  if (Platform.OS !== 'android') return null;
+  const { Brand, Manufacturer } = Platform.constants;
+  const device = [Brand, Manufacturer].map(value => value?.toLowerCase());
+  if (device.some(name => ['xiaomi', 'redmi', 'poco'].includes(name)))
+    return <Label>{c.xiaomi}</Label>;
+  if (device.includes('samsung')) return <Label>{c.samsung}</Label>;
+  return null;
 }

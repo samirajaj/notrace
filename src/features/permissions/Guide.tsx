@@ -3,7 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Glyph, Label, s, useTheme } from '../../components/ui';
 import { savingCopy } from './copy';
 
-type Picture = 'more' | 'bell' | 'lock' | 'toggle' | 'settings' | 'reset';
+type Picture = 'more' | 'bell' | 'lock' | 'toggle' | 'reset';
 const styles = StyleSheet.create({
   line: { gap: 12, alignItems: 'flex-start' },
   number: {
@@ -66,7 +66,6 @@ export function Guide({ mode }: { mode: 'access' | 'restricted' | 'fix' }) {
       ? [
           [copy.verify, 'bell'],
           [copy.restart, 'reset'],
-          [copy.battery, 'settings'],
         ]
       : [
           [copy.select, 'bell'],

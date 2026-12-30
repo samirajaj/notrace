@@ -15,6 +15,7 @@ class MainActivity : ReactActivity() {
     override fun onResume() {
         super.onResume()
         screenLock.resume()
+        (application as MainApplication).archive.listener.recover()
     }
 
     override fun onStop() {

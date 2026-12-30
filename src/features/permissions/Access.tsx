@@ -28,6 +28,7 @@ export function Access({ placement }: { placement: 'settings' | 'inbox' }) {
   const tones = {
     off: [colors.notice, colors.noticeText, 'pause'],
     stalled: [colors.notice, colors.noticeText, 'info'],
+    limited: [colors.notice, colors.noticeText, 'settings'],
     failure: [colors.problem, colors.problemText, 'storage'],
     choose: [colors.selected, colors.selectedText, 'apps'],
     checking: [colors.surface, colors.textSecondary, 'bell'],

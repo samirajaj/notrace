@@ -8,13 +8,20 @@ flowchart LR
     Gate -->|No| Drop[Discard]
     Gate -->|Yes| Parse[Bounded extras on worker]
     Parse --> Save[Transactional snapshot]
-    Bind --> Disconnect[Disconnect or process loss]
-    Disconnect --> Bind
+    Bind --> Disconnect[Service disconnected or destroyed]
+    Disconnect --> Retry{Access still granted?}
+    Retry -->|Yes| Rebind[Bounded rebind requests]
+    Retry -->|No| Stop[Stop retrying]
+    Rebind --> Bind
 ```
 
 Declare [NotificationListenerService](https://developer.android.com/reference/android/service/notification/NotificationListenerService) with the system binding permission and a non-exported service. The user controls [notification listener settings](https://developer.android.com/reference/android/provider/Settings#ACTION_NOTIFICATION_LISTENER_SETTINGS). Check the exact component through [NotificationManager](https://developer.android.com/reference/android/app/NotificationManager#isNotificationListenerAccessGranted(android.content.ComponentName)). A grant does not prove the service is connected. No posting permission, accessibility service, foreground polling daemon or boot receiver is needed.
 
 Callbacks arrive on the main thread. Defer parsing and disk work. Wait for connection, request rebind only when appropriate and listen for new posts after reconnect. Do not replay older active notifications after consent changes. Force-stop, reboot, OEM background policy, low-memory process loss and in-flight work can cause gaps. Low-RAM devices through Android 10 and work profiles have listener restrictions. Some sideloaded installs restrict special settings. Respect policy blocks.
+
+The application owns one recovery sequence on the main looper. A disconnect, service teardown or activity resume while disconnected schedules up to three requests after delays of 1, 4 and 15 seconds. Each attempt checks the exact grant again. A connection callback, revocation or manual retry invalidates pending work. A manual retry makes one immediate request if still allowed and disconnected. No archive queue capacity, React Native timer, persistent job or additional permission is required. After process death Android can bind the service again. Opening the app gives it another opportunity to request a connection.
+
+On API 28 and later, [ActivityManager.isBackgroundRestricted](https://developer.android.com/reference/android/app/ActivityManager#isBackgroundRestricted()) can report an explicit restriction even while the listener is connected. Normal battery optimization alone does not trigger a warning. Manufacturer-specific settings may be invisible to this API. Background help remains available from the saving status sheet. Only the owner can change these settings.
 
 Use [Notification extras](https://developer.android.com/reference/android/app/Notification) and MessagingStyle where available. Skip group summaries to avoid double counts. Preserve child group keys. Custom RemoteViews, attachment URIs, private text and removed media may be unavailable. [Android 15](https://developer.android.com/about/versions/15/behavior-changes-all#otp-redaction) can redact one-time codes. Never infer hidden content.
 

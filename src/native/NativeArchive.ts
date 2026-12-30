@@ -9,6 +9,7 @@ export type Source = {
 };
 export type Status = {
   granted: boolean;
+  backgroundRestricted?: boolean;
   lastSaved?: number;
   connected: boolean;
   failed: boolean;

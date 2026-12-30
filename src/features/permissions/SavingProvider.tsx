@@ -41,6 +41,7 @@ export function SavingProvider({
       {visible && (
         <SavingSheet
           state={state}
+          backgroundRestricted={status.backgroundRestricted}
           count={count}
           lastSaved={status.lastSaved}
           close={close}

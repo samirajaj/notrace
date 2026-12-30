@@ -6,7 +6,8 @@ export function savingState(status: Status, count: number, timedOut: boolean) {
   if (!status.granted) return 'off';
   if (!status.connected) return timedOut ? 'stalled' : 'checking';
   if (status.failed) return 'failure';
-  return count ? 'ready' : 'choose';
+  if (!count) return 'choose';
+  return status.backgroundRestricted ? 'limited' : 'ready';
 }
 export type SavingState = ReturnType<typeof savingState>;
 

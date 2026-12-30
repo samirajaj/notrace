@@ -44,7 +44,7 @@ test.each(['checking', 'ready'] as const)(
   },
 );
 
-test.each(['off', 'failure', 'stalled', 'choose'] as const)(
+test.each(['off', 'failure', 'stalled', 'limited', 'choose'] as const)(
   'a single inbox action addresses %s',
   state => {
     show(state, 'inbox', true);
