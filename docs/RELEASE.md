@@ -3,8 +3,16 @@
 ## Prepare the build
 
 1. Keep the application ID `me.samirajaj.notrace`. Increment versionCode for each distributed build. Match versionName in android/app/build.gradle, package.json, the lockfile and the approved vMAJOR.MINOR.PATCH tag. Update CHANGELOG.md.
-2. Run `npm ci`, `npm run check` and, under android, `./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:lintRelease :app:assembleRelease`.
-3. Check permissions and inspect the unsigned APK for private files and local paths. Preview uses the development key and a separate application ID. Never distribute preview as an official update.
+2. Run `npm ci`, `npm run check` and, under android, `./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:lintRelease :app:assembleRelease :app:bundleRelease`.
+3. From the repository root, run `node scripts/check-android-permissions.mjs android/app/build/outputs/apk/release/app-release-unsigned.apk`. Review the merged service declarations and inspect both outputs for private files and local paths. Preview uses the development key and a separate application ID. Never distribute preview as an official update.
+
+## Store distribution
+
+The unsigned Play input is `android/app/build/outputs/bundle/release/app-release.aab`. Keep it out of APK download links. Sign it with the approved upload key on a trusted machine. Before enrolling in [Play App Signing](https://developer.android.com/studio/publish/app-signing), obtain the owner's approval for key custody and preserve the existing distribution certificate for updates. Check the **app signing** certificate against the production fingerprint below. The upload certificate may differ.
+
+With owner approval, test a store-delivered update over the previous signed APK on a Galaxy and a Redmi. Check archive retention, selected apps, the access switch and synthetic deliveries after screen lock, reboot and a period of inactivity. Record the installer, OS version and exact warning if blocked. Keep device protections enabled.
+
+Samsung [Auto Blocker](https://www.samsung.com/us/support/answer/ANS10003636/) can reject installations from outside trusted stores. In some markets [Play Protect](https://developers.google.com/android/play-protect/warning-dev-guidance) may block internet installs declaring a notification listener. A harmful-app verdict needs separate review. Verify the signed artifact, dependencies, consent flow and permission set before requesting an appeal through Google's guidance. A checksum alone cannot resolve a policy block.
 
 ## Sign on a trusted machine
 

@@ -16,7 +16,8 @@ version=$(node -p "require('./package.json').version")
 badging=$("$tools/aapt" dump badging "$input")
 grep -Fq "package: name='me.samirajaj.notrace'" <<<"$badging"
 grep -Fq "versionName='$version'" <<<"$badging"
-if grep -Eq "application-debuggable|android.permission.(QUERY_ALL_PACKAGES|POST_NOTIFICATIONS)" <<<"$badging"; then
+node scripts/check-android-permissions.mjs "$input"
+if grep -Fq "application-debuggable" <<<"$badging"; then
   echo "Rejected release manifest" >&2
   exit 1
 fi
