@@ -38,10 +38,16 @@ Android screenshots use the separate Demo Inbox emulator fixture. All names and 
 Requires Android 8.1 (API 27) or later. The current build targets API 37.
 
 1. Download the [signed Android APK](https://github.com/samirajaj/notrace/releases/download/v0.5.0/Notrace-0.5.0.apk) and its [SHA-256 checksum](https://github.com/samirajaj/notrace/releases/download/v0.5.0/Notrace-0.5.0.apk.sha256) for [v0.5.0](https://github.com/samirajaj/notrace/releases/tag/v0.5.0). Verify the file digest and compare the [signing certificate fingerprint](docs/RELEASE.md#sign-on-a-trusted-machine) against a trusted record.
-2. Open the APK on your device. Allow installation from that source only if you trust it. The separately identified preview is for testing. Unsigned APKs cannot be installed.
+2. Open the verified APK on your device. For updates, install over the existing version to preserve the local archive. The separately identified preview is for testing. Unsigned APKs cannot be installed.
 3. Tap **Set up saving** and review what Android shares. Open notification access, enable Notrace and return to choose apps. To skip setup, tap **Maybe later**.
 4. If the switch is unavailable, tap **Is the switch unavailable?** for help with [Android restricted settings](https://support.google.com/android/answer/12623953). Only proceed if you trust the installation. Device policies can prevent access.
 5. Check **Settings → Notification saving** for connection status and the last saved notification time. To stop saving, deselect an app or revoke access. Existing records remain until deleted or expired.
+
+### If installation or saving stops
+
+- **Installation blocked.** Keep security protections enabled. [Samsung Auto Blocker](https://www.samsung.com/us/support/answer/ANS10003636/) can block apps from outside trusted stores. [Play Protect](https://developers.google.com/android/play-protect/warning-dev-guidance) can restrict downloaded APKs with notification access in some regions. If a warning appears, stop and report its wording, download source, phone model and Android version. Omit private notification content.
+- **Access is on but delivery stops.** Notrace retries a disconnected listener automatically. Open **Settings → Notification saving** to check the connection and last saved time. Use **Try again** if needed. If Android revoked access, only you can grant it again. Your selected apps stay saved.
+- **Saving stops after locking the phone.** Review **Saving in the background** in the same panel. On Redmi, check [background autostart](https://www.mi.com/global/support/faq/details/KA-497677/) and the app's [battery settings](https://www.mi.com/sg/support/faq/details/KA-538010/). On Galaxy, check [sleeping apps](https://www.samsung.com/us/support/galaxy-battery/optimization/). Menu names vary. Allowing extra background activity may increase battery use.
 
 ## Private dashboard
 

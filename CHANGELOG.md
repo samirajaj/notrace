@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 · Unreleased
+
+- Keep the selected tab rounded when switching between Inbox, Saved and Activity. Keep navigation at the bottom while Activity loads.
+- Retry a disconnected notification listener automatically while access remains granted. Preserve selected apps and stop retrying if access is revoked.
+- Report Android background restrictions separately and offer battery guidance for Redmi, Xiaomi and Galaxy devices in English and Arabic.
+- Build an Android App Bundle for store review and check packaged APK permissions in CI and before local signing.
+
 ## [0.5.0](https://github.com/samirajaj/notrace/releases/tag/v0.5.0) · 2026-12-26
 
 - Set up notification access with illustrated English and Arabic instructions. Open optional help when Android restricts the switch.
