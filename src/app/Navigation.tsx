@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
+import { tokens } from '../../design/tokens';
 import { Glyph, Label, s, useTheme } from '../components/ui';
 
 const main = {
@@ -17,7 +18,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   indicator: {
-    borderRadius: 20,
+    borderRadius: tokens.radius.pill,
     minWidth: 54,
     height: 30,
     alignItems: 'center',
@@ -56,7 +57,10 @@ export function Navigation({
             <View
               style={[
                 styles.indicator,
-                selected && { backgroundColor: colors.selected },
+                // Keep a rounded Android background mounted across tab changes.
+                {
+                  backgroundColor: selected ? colors.selected : colors.surface,
+                },
               ]}
             >
               <Glyph name={main[tab]} color={color} size={22} />
