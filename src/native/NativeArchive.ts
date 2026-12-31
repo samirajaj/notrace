@@ -9,6 +9,7 @@ export type Source = {
 };
 export type Status = {
   incoming?: number;
+  mediaRevision?: number;
   granted: boolean;
   backgroundRestricted?: boolean;
   lastSaved?: number;

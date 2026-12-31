@@ -78,6 +78,7 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
             "failed" to runtime.failed,
             "lastSaved" to lastSaved().toDouble(),
             "revision" to runtime.revision,
+            "mediaRevision" to runtime.mediaRevision,
             "incoming" to runtime.media.incoming,
         )
     }

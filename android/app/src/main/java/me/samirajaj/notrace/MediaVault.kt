@@ -21,11 +21,15 @@ internal class MediaVault(private val context: Context, private val dir: File, p
         private set
 
     fun limits() = db.rows("SELECT * FROM media_limits").single()
-    private fun used() = db.compileStatement("SELECT coalesce(sum(bytes),0) FROM media").use { it.simpleQueryForLong() }
-    fun remaining(): Long {
-        val limits = limits()
-        return minOf(limits.long("perFile") * MIB, limits.long("capacity") * MIB - used())
-    }
+    val queries = MediaQueries(database)
+    // An import retains the epoch from the picker launch or share confirmation,
+    // including the time it spends waiting behind another job.
+    @Volatile var epoch = 0L
+        private set
+
+    fun remaining(): Long = db.compileStatement(
+        "SELECT min(perFile*1048576,capacity*1048576-used) FROM media_limits WHERE singleton=1"
+    ).use { it.simpleQueryForLong() }
 
     fun configure(perFile: Int, capacity: Int, days: Int, protect: Boolean) {
         require(perFile in listOf(16,64,256) && capacity in listOf(256,1024,4096) && days in listOf(0,7,30,90))
@@ -44,17 +48,36 @@ internal class MediaVault(private val context: Context, private val dir: File, p
     }
 
     fun rules() = db.rows("""SELECT pkg,kind,since FROM media_rules r JOIN applications a
-        ON a.packageName=r.pkg WHERE a.enabled=1""")
+        ON a.packageName=r.pkg WHERE a.enabled=1 ORDER BY pkg,kind""")
     fun folders() = db.rows("SELECT tree,pkg,since FROM media_folders")
+
+    fun watches(pkg: String) = db.rows(
+        "SELECT 1 FROM media_rules WHERE pkg=? LIMIT 1",pkg
+    ).isNotEmpty()
+
+    fun resetScans() {
+        db.delete("media_scans",null,null)
+    }
+
+    fun lastScan(volume: String, collection: String, version: String) = db.rows(
+        "SELECT generation FROM media_scans WHERE volume=? AND collection=? AND version=?",
+        volume,collection,version
+    ).firstOrNull()?.long("generation") ?: 0L
+
+    fun scanned(volume: String, collection: String, version: String, generation: Long) =
+        db.execSQL("INSERT OR REPLACE INTO media_scans VALUES(?,?,?,?)",
+            arrayOf<Any>(volume,collection,version,generation))
 
     fun rule(pkg: String, kind: String, enable: Boolean) {
         require(kind in mediaKinds && pkg != context.packageName)
+        resetScans()
         if (enable) db.execSQL("INSERT OR IGNORE INTO media_rules VALUES(?,?,?)",
             arrayOf<Any>(pkg,kind,System.currentTimeMillis()))
         else db.delete("media_rules","pkg=? AND kind=?", arrayOf(pkg,kind))
     }
 
     fun disable(pkg: String) {
+        resetScans()
         db.delete("media_rules","pkg=?",arrayOf(pkg))
         folders().filter { it["pkg"] == pkg }.forEach { forget(it["tree"] as String) }
     }
@@ -76,11 +99,18 @@ internal class MediaVault(private val context: Context, private val dir: File, p
     fun state(): Row {
         val persisted = context.contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri.toString() }
         return limits() + mapOf(
-            "used" to used().toDouble(), "rules" to rules(),
+            "rules" to rules(),
             "folders" to folders().map { it + ("available" to (it["tree"] in persisted)) },
-            "usage" to db.rows("""SELECT pkg,kind,count(*) AS total,sum(bytes) AS bytes
-                FROM media GROUP BY pkg,kind ORDER BY bytes DESC"""),
+            "usage" to db.rows("SELECT * FROM media_usage ORDER BY bytes DESC"),
         )
+    }
+
+    fun seen(stamps: List<String>): Set<String> {
+        if (stamps.isEmpty()) return emptySet()
+        require(stamps.size <= 128)
+        val placeholders = stamps.joinToString(",") { "?" }
+        return db.rows("SELECT stamp FROM media_seen WHERE stamp IN ($placeholders)",*stamps.toTypedArray())
+            .mapTo(hashSetOf()) { it["stamp"] as String }
     }
 
     fun seen(stamp: String) = db.rows("SELECT 1 FROM media_seen WHERE stamp=?",stamp).isNotEmpty()
@@ -92,7 +122,7 @@ internal class MediaVault(private val context: Context, private val dir: File, p
             val duplicate = db.rows("SELECT id FROM media WHERE pkg=? AND ifnull(parent,0)=CAST(? AS INTEGER) AND hash=?",
                 input.pkg,(input.parent ?: 0).toString(),staged.hash).isNotEmpty()
             if (!duplicate) {
-                check(staged.bytes <= remaining())
+                if (staged.bytes > remaining()) throw MediaLimitException()
                 dir.mkdirs()
                 check(staged.file.renameTo(target))
                 val values = ContentValues().apply {
@@ -138,47 +168,8 @@ internal class MediaVault(private val context: Context, private val dir: File, p
     fun item(id: Long) = db.rows("SELECT * FROM media WHERE id=?",id.toString()).single()
     fun reader(row: Row) = MediaReader(File(dir,row["filename"] as String),row.long("bytes"),row["hash"] == null)
 
-    fun page(f: MediaFilter): List<Row> {
-        val args = mutableListOf<String>()
-        val where = mutableListOf("1")
-        fun condition(sql: String, vararg values: Any) {
-            where += sql
-            for (value in values) args += value.toString()
-        }
-        if (f.before > 0) condition("m.id<?",f.before)
-        if (f.kind.isNotEmpty()) condition("m.kind=?",f.kind)
-        if (f.pkg.isNotEmpty() && f.thread.isEmpty()) {
-            condition("m.pkg=?",if (f.pkg == "*") "" else f.pkg)
-        }
-        if (f.parent > 0) condition("n.id=?",f.parent)
-        if (f.thread.isNotEmpty()) condition("n.thread=? AND n.packageName=?",f.thread,f.pkg)
-        if (f.days > 0) condition("m.created>=?",System.currentTimeMillis() - f.days * 86400000L)
-        if (f.favorite) condition("m.starred=1")
-        if (f.unlinked) {
-            condition("n.id IS NULL")
-        }
-        val term = fold(f.query.bounded(128))
-        if (term.isNotEmpty()) condition("(instr(m.terms,?) OR instr(a.terms,?) OR instr(n.author,?))",term,term,term)
-        return db.rows("""SELECT m.id,m.pkg,m.source,m.kind,m.name,m.mime,m.bytes,m.created,m.starred,
-            n.id AS notification,substr(coalesce(n.conversation,n.title,a.label),1,100) AS chat
-            FROM media m LEFT JOIN notifications n ON n.id=coalesce(m.parent,m.linked)
-            LEFT JOIN applications a ON a.packageName=m.pkg
-            WHERE ${where.joinToString(" AND ")} ORDER BY m.id DESC LIMIT 32""",*args.toTypedArray())
-    }
-
-    fun candidates(id: Long, search: String): List<Row> {
-        val row = item(id)
-        require(row["parent"] == null)
-        val pkg = row["pkg"] as String
-        val time = row.long("created")
-        val query = fold(search.bounded(96))
-        return db.rows("""SELECT n.id,a.label,substr(coalesce(n.conversation,n.title,n.body,a.label),1,100) AS title,
-            n.updated FROM notifications n JOIN applications a USING(packageName)
-            WHERE (?='' OR n.packageName=?) AND
-            ((?='' AND n.updated BETWEEN ? AND ?) OR (?<>'' AND (instr(n.author,?) OR instr(a.terms,?))))
-            ORDER BY abs(n.updated-?) LIMIT 20""",pkg,pkg,query,(time-300000).toString(),(time+300000).toString(),
-            query,query,query,time.toString())
-    }
+    fun page(filter: MediaFilter) = queries.page(filter)
+    fun candidates(id: Long, search: String) = queries.candidates(id,search)
 
     fun link(id: Long, parent: Long) {
         val args = arrayOf(id.toString(),parent.toString())
@@ -200,6 +191,9 @@ internal class MediaVault(private val context: Context, private val dir: File, p
     }
 
     fun clear() {
+        epoch++
+        previewFailed = false
+        resetScans()
         val now = System.currentTimeMillis()
         db.delete("media",null,null)
         db.delete("media_seen",null,null)

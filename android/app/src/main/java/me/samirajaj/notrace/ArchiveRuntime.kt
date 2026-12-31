@@ -20,6 +20,7 @@ internal class ArchiveRuntime(context: Context) {
     val worker = ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, ArrayBlockingQueue(128))
     @Volatile var failed = false
     @Volatile var revision = 0
+    @Volatile var mediaRevision = 0
     private val manager = context.getSystemService(NotificationManager::class.java)
     private val activity = context.getSystemService(ActivityManager::class.java)
     val component = ComponentName(context, ArchiveListener::class.java)

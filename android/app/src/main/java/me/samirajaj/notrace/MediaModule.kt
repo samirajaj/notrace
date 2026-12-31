@@ -39,10 +39,10 @@ internal class MediaModule(private val context: ReactApplicationContext) : Nativ
         vault.state() + mapOf("access" to context.mediaAccess(),"failed" to (work.failed || vault.previewFailed))
     }
     override fun page(filter: ReadableMap, promise: Promise) = run(promise) {
-        vault.page(MediaFilter(filter.getString("query").orEmpty(),filter.getString("pkg").orEmpty(),
+        vault.queries.page(MediaFilter(filter.getString("query").orEmpty(),filter.getString("pkg").orEmpty(),
             filter.getString("kind").orEmpty(),filter.getString("thread").orEmpty(),filter.getDouble("parent").toLong(),
             filter.getDouble("days").toInt(),filter.getBoolean("favorite"),filter.getBoolean("unlinked"),
-            filter.getDouble("before").toLong()))
+            filter.getDouble("before").toLong()), lookAhead = true)
     }
     override fun rule(pkg: String, kind: String, on: Boolean, promise: Promise) = run(promise) {
         if (on) require(runtime.granted() && runtime.store.selected(pkg))
@@ -55,7 +55,7 @@ internal class MediaModule(private val context: ReactApplicationContext) : Nativ
         work.schedule()
     }
     override fun forget(tree: String, promise: Promise) = run(promise) { vault.forget(tree) }
-    override fun scan(promise: Promise) = run(promise,work.io) { work.scan() }
+    override fun scan(promise: Promise) = run(promise,work.io) { work.scan(manual=true) }
     override fun remove(id: Double, promise: Promise) = run(promise) { vault.delete(id.toLong()) }
     override fun favorite(id: Double, on: Boolean, promise: Promise) = run(promise) { vault.favorite(id.toLong(),on) }
     override fun candidates(id: Double, query: String, promise: Promise) =
@@ -63,7 +63,7 @@ internal class MediaModule(private val context: ReactApplicationContext) : Nativ
     override fun link(id: Double, parent: Double, promise: Promise) =
         run(promise) { vault.link(id.toLong(),parent.toLong()) }
 
-    override fun image(id: Double, large: Boolean, promise: Promise) = run(promise,work.io) {
+    override fun image(id: Double, large: Boolean, promise: Promise) = run(promise,work.thumbnails) {
         val row = work.query { media.item(id.toLong()) }
         require(row["kind"] in listOf("photo","sticker","gif"))
         vault.reader(row).use { it.preview(large) }
@@ -109,21 +109,27 @@ internal class MediaModule(private val context: ReactApplicationContext) : Nativ
         }
     }
 
-    override fun pick(promise: Promise) = documents(Intent(Intent.ACTION_OPEN_DOCUMENT)
-        .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true),promise) { result ->
-        run(promise,work.io) {
-            val clip = result?.clipData
-            val files = if (clip == null) listOfNotNull(result?.data) else {
-                require(clip.itemCount <= MAX_FILES)
-                (0 until clip.itemCount).map { checkNotNull(clip.getItemAt(it).uri) }
+    override fun pick(promise: Promise) {
+        val epoch = vault.epoch
+        documents(Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true),promise) { result ->
+            run(promise,work.io) {
+                val clip = result?.clipData
+                val files = if (clip == null) listOfNotNull(result?.data) else {
+                    require(clip.itemCount <= MAX_FILES)
+                    (0 until clip.itemCount).map { checkNotNull(clip.getItemAt(it).uri) }
+                }
+                work.manual(files,false,epoch)
             }
-            work.manual(files,false)
         }
     }
 
-    override fun receive(token: Double, accept: Boolean, promise: Promise) = run(promise,work.io) {
-        val files = work.take(token.toInt())
-        if (accept) work.manual(files,true) else ImportCount().result()
+    override fun receive(token: Double, accept: Boolean, promise: Promise) {
+        val epoch = vault.epoch
+        run(promise,work.io) {
+            val files = work.take(token.toInt())
+            if (accept) work.manual(files,true,epoch) else ImportCount().result()
+        }
     }
 
     override fun exportFiles(id: Double, promise: Promise) {
@@ -135,7 +141,7 @@ internal class MediaModule(private val context: ReactApplicationContext) : Nativ
                         .setType(item?.get("mime") as? String ?: "application/zip")
                         .putExtra(Intent.EXTRA_TITLE,item?.get("name") as? String ?: "Notrace.zip")
                     documents(intent,promise) { result ->
-                        run(promise,work.io) {
+                        run(promise,work.exports) {
                             val uri = result?.data ?: return@run false
                             require(uri.scheme == "content")
                             export(uri,item)

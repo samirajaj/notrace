@@ -42,6 +42,22 @@ class MediaSourcesTest {
             scan(owner,start)
             assertEquals("Visible published image",1,found.size)
             assertEquals("photo",found.single().input.kind)
+            if (Build.VERSION.SDK_INT >= 30) {
+                val volume = MediaStore.VOLUME_EXTERNAL_PRIMARY
+                val latest = MediaStore.getGeneration(context,volume)
+                fun contains(after: Long, seen: Set<String>): Boolean {
+                    var matched = false
+                    assertTrue(sources.indexed(mapOf(owner to start),"photo",
+                        LibraryWindow(volume,after=after,through=latest),{ seen },{ true }) {
+                        if (it.uri.lastPathSegment == uri.lastPathSegment) matched = true
+                        true
+                    })
+                    return matched
+                }
+                assertTrue(contains(0,emptySet()))
+                assertFalse(contains(latest,emptySet()))
+                assertFalse(contains(0,setOf(checkNotNull(found.single().input.stamp))))
+            }
         } finally {
             resolver.delete(uri,null,null)
         }

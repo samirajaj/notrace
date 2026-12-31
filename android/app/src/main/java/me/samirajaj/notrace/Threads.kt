@@ -38,16 +38,20 @@ internal fun SQLiteDatabase.threads(
     val appOrder = if (byApp) "a.label COLLATE NOCASE,g.packageName," else ""
     val scope = if (notificationId == null) "" else
         "AND (packageName,thread)=(SELECT packageName,thread FROM notifications WHERE id=?)"
-    val args = mutableListOf(source, source)
+    val sourceFilter = if (source.isEmpty()) "1" else "packageName=?"
+    val search = if (term.isEmpty()) "" else
+        "AND (max(instr(titleKey,?))>0 OR max(instr(senderKey,?))>0 OR max(instr(bodyKey,?))>0)"
+    val args = mutableListOf<String>()
+    if (source.isNotEmpty()) args.add(source)
     notificationId?.let { args.add(it.toString()) }
-    args.addAll(listOf(term, term, term, term, offset.coerceAtLeast(0).toString()))
+    if (term.isNotEmpty()) repeat(3) { args.add(term) }
+    args.add(offset.coerceAtLeast(0).toString())
     // Resolve the latest row with an explicit tie-breaker, including on older SQLite versions.
     return rows("""WITH grouped AS (
         SELECT packageName,thread,count(*) AS total,min(eventTime) AS firstTime,max(eventTime) AS lastTime,
             sum(unseen) AS unread,min(CASE WHEN unseen=1 THEN eventTime END) AS firstUnread
-        FROM inbox WHERE (?='' OR packageName=?) $scope
-        GROUP BY packageName,thread HAVING $predicate AND
-            (?='' OR max(instr(titleKey,?))>0 OR max(instr(senderKey,?))>0 OR max(instr(bodyKey,?))>0))
+        FROM inbox WHERE $sourceFilter $scope
+        GROUP BY packageName,thread HAVING $predicate $search)
         SELECT g.*,a.label,a.appIcon,n.largeIcon,n.smallIcon,n.isGroup,m.portrait,m.sender,
             CASE WHEN m.ordinal IS NULL THEN 1 ELSE 0 END AS alert,
             CASE WHEN m.ordinal IS NULL THEN ${kindSql(false)} ELSE ${kindSql(true)} END AS kind,

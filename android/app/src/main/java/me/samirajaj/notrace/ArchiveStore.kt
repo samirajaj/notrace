@@ -3,10 +3,7 @@ package me.samirajaj.notrace
 import android.content.ContentValues
 import me.samirajaj.notrace.cloud.CloudQueue
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
-import android.util.Base64
 import java.io.File
-import java.security.MessageDigest
 
 internal typealias Row = Map<String, Any?>
 
@@ -100,33 +97,14 @@ internal class ArchiveStore(
 
     fun save(n: Snapshot, now: Long = System.currentTimeMillis()): Boolean {
         if (!selected(n.packageName)) return false
-        val digest = MessageDigest.getInstance("SHA-256")
-        digest.update(n.copy(picture = null).toString().toByteArray())
-        n.picture?.let { digest.update(it) }
-        val fingerprint = Base64.encodeToString(digest.digest(), Base64.NO_WRAP)
+        val fingerprint = n.fingerprint()
         val previous = query("""SELECT id,fingerprint,posted,conversation,thread,title,category FROM notifications
             WHERE packageName=? AND systemKey=? AND active=1""",
             n.packageName, n.systemKey).firstOrNull()
         if (previous?.get("fingerprint") == fingerprint ||
             (previous != null && previous["posted"] as Double > n.posted)) return false
 
-        val previousChat = previous?.get("conversation") as? String
-        val shortcut = when {
-            n.messages.isEmpty() && n.category != "msg" -> "a:${n.shortcut ?: n.channel ?: n.category.orEmpty()}"
-            n.shortcut != null -> "s:${n.shortcut}"
-            n.person != null && !n.group -> "p:${n.person}"
-            else -> null
-        }
-        val former = previous?.get("thread") as? String
-        val changedChat = if (shortcut != null || former?.startsWith("s:") == true || former?.startsWith("p:") == true) {
-            shortcut != former
-        } else if (previousChat != null || n.conversation != null) {
-            previousChat != n.conversation
-        } else {
-            // A plain messaging notification can reuse a key for another person.
-            previous?.get("category") == "msg" && n.category == "msg" &&
-                previous["title"] != null && n.title != null && previous["title"] != n.title
-        }
+        val (shortcut, former, changedChat) = n.identify(previous)
         // Suppress capture only for an exact, app-scoped identity. Names are never exclusion keys.
         val identity = shortcut ?: former?.takeUnless { changedChat }
         if (identity != null && query("""SELECT 1 FROM thread_options
@@ -141,32 +119,7 @@ internal class ArchiveStore(
                     db.execSQL("UPDATE applications SET appIcon=? WHERE packageName=?", arrayOf(it, n.packageName))
                 }
             }
-            val values = ContentValues().apply {
-                put("packageName", n.packageName)
-                put("largeIcon", db.keep(n.large))
-                put("smallIcon", db.keep(n.small))
-                put("isGroup", if (n.group || n.conversation != null) 1 else 0)
-                put("metadata", n.metadata)
-                put("unread", 1)
-                put("systemKey", n.systemKey)
-                put("notificationId", n.notificationId)
-                put("tag", n.tag)
-                put("title", n.title)
-                put("author", terms(n.title,n.conversation))
-                put("terms", terms(n.body,n.expanded,n.summary,n.subtext))
-                put("body", n.body)
-                put("expanded", n.expanded)
-                put("subtext", n.subtext)
-                put("summary", n.summary)
-                put("conversation", n.conversation)
-                put("category", n.category)
-                put("channel", n.channel)
-                put("groupKey", n.groupKey)
-                put("flags", n.flags)
-                put("posted", n.posted)
-                put("updated", now)
-                put("fingerprint", fingerprint)
-            }
+            val values = db.notificationValues(n, now, fingerprint)
             if (changedChat) removed(n.packageName, n.systemKey)
             val id = if (previous == null || changedChat) {
                 values.put("captured", now)

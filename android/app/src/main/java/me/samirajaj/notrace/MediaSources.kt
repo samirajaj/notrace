@@ -76,42 +76,85 @@ internal class MediaSources(private val context: Context) {
         }
     }
 
-    fun indexed(pkg: String, kind: String, since: Long, seen: (String) -> Boolean = { false },
-        visit: (MediaCandidate) -> Boolean) {
-        if (Build.VERSION.SDK_INT < 29) return
-        val collection = when (kind) {
-            "video" -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-            "audio" -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-            else -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+    fun indexed(pkg: String, kind: String, since: Long, visit: (MediaCandidate) -> Boolean) =
+        indexed(mapOf(pkg to since), kind, LibraryWindow(), { emptySet() }, { true }, visit)
+
+    private data class Entry(val id: Long, val pkg: String, val stamp: String)
+
+    // One ownership pass per library, independent of the number of enabled apps.
+    // Request names only after matching the owner, opt-in time and unseen stamp.
+    fun indexed(
+        owners: Map<String, Long>,
+        kind: String,
+        window: LibraryWindow,
+        seen: (List<String>) -> Set<String>,
+        active: () -> Boolean,
+        visit: (MediaCandidate) -> Boolean,
+    ): Boolean {
+        if (Build.VERSION.SDK_INT < 29 || owners.isEmpty()) return true
+        fun collection(volume: String) = when (kind) {
+            "video" -> MediaStore.Video.Media.getContentUri(volume)
+            "audio" -> MediaStore.Audio.Media.getContentUri(volume)
+            else -> MediaStore.Images.Media.getContentUri(volume)
         }
-        // Some providers hide other publishers when OWNER_PACKAGE_NAME is used as a
-        // selection predicate, even if they expose the owner in a projection. Inspect
-        // the owner and file identity first. Read names only for an opted-in match.
+        val library = collection(window.volume)
+        // Keep v10 identity across the move from the merged view to individual volumes.
+        val external = collection("external")
         val fields = arrayOf("_id","owner_package_name","date_added","_size")
         val metadata = arrayOf("_display_name","mime_type","date_added","_size","relative_path","owner_package_name")
-        val where = "date_added>? AND is_pending=0 AND _size>0" +
-            if (Build.VERSION.SDK_INT >= 30) " AND is_trashed=0" else ""
-        val args = arrayOf((since / 1000).toString())
-        checkNotNull(resolver.query(collection,fields,where,args,"date_added DESC, _id DESC")).use { cursor ->
-            while (cursor.moveToNext()) {
-                if (cursor.getString(1) != pkg) continue
-                val uri = ContentUris.withAppendedId(collection,cursor.getLong(0))
-                val stamp = digest("$uri:${cursor.getLong(2) * 1000}:${cursor.getLong(3)}")
-                if (seen(stamp)) continue
-                val candidate = resolver.query(uri,metadata,where,args,null)?.use details@{ row ->
-                    if (!row.moveToFirst() || row.getString(5) != pkg) return@details null
-                    val name = row.getString(0) ?: return@details null
-                    val mime = row.getString(1) ?: return@details null
-                    val path = row.getString(4) ?: return@details null
-                    if (name.startsWith('.') || path.split('/').any { it.startsWith('.') }) return@details null
-                    val date = row.getLong(2) * 1000
-                    val size = row.getLong(3)
-                    if (stamp != digest("$uri:$date:$size")) return@details null
-                    val input = MediaInput("indexed",safeName(name),mime,pkg,stamp=stamp)
-                    MediaCandidate(uri,input,date,size,collection=kind)
-                } ?: continue
-                if (!visit(candidate)) break
+        val args = mutableListOf((owners.values.min() / 1000).toString())
+        val where = buildString {
+            append("date_added>? AND is_pending=0 AND _size>0")
+            if (Build.VERSION.SDK_INT >= 30) append(" AND is_trashed=0")
+            if (window.after > 0) {
+                append(" AND generation_modified>?")
+                args.add(window.after.toString())
             }
         }
+        val selection = args.toTypedArray()
+        fun stamp(id: Long, date: Long, size: Long) =
+            digest(ContentUris.withAppendedId(external,id).toString() + ":$date:$size")
+
+        fun process(batch: List<Entry>): Boolean {
+            if (batch.isEmpty()) return true
+            val known = seen(batch.map { it.stamp })
+            for (file in batch) {
+                if (!active()) return false
+                if (file.stamp in known) continue
+                val uri = ContentUris.withAppendedId(library,file.id)
+                val candidate = resolver.query(uri,metadata,where,selection,null)?.use { row ->
+                    if (!row.moveToFirst() || row.getString(5) != file.pkg) return@use null
+                    val name = row.getString(0) ?: return@use null
+                    val mime = row.getString(1) ?: return@use null
+                    val path = row.getString(4) ?: return@use null
+                    if (name.startsWith('.') || path.split('/').any { it.startsWith('.') }) return@use null
+                    val date = row.getLong(2) * 1000
+                    val size = row.getLong(3)
+                    if (file.stamp != stamp(file.id,date,size)) return@use null
+                    val input = MediaInput("indexed",safeName(name),mime,file.pkg,stamp=file.stamp)
+                    MediaCandidate(uri,input,date,size,collection=kind)
+                } ?: continue
+                if (!visit(candidate)) return false
+            }
+            return true
+        }
+
+        val batch = ArrayList<Entry>(96)
+        checkNotNull(resolver.query(library,fields,where,selection,"date_added DESC, _id DESC")).use { cursor ->
+            while (cursor.moveToNext()) {
+                if (!active()) return false
+                val pkg = cursor.getString(1) ?: continue
+                val since = owners[pkg] ?: continue
+                val date = cursor.getLong(2) * 1000
+                if (date <= since) continue
+                val id = cursor.getLong(0)
+                batch.add(Entry(id,pkg,stamp(id,date,cursor.getLong(3))))
+                if (batch.size == 96) {
+                    if (!process(batch)) return false
+                    batch.clear()
+                }
+            }
+        }
+        return process(batch)
     }
 }

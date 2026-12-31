@@ -20,7 +20,10 @@ internal class ImportCount {
     var saved = 0
     var skipped = 0
     var failed = 0
-    fun result() = mapOf("saved" to saved,"skipped" to skipped,"failed" to failed)
+    var limited = 0
+    var cancelled = false
+    fun result(): Row = mapOf("saved" to saved,"skipped" to skipped,"failed" to failed,
+        "limited" to limited, "cancelled" to cancelled)
 }
 
 private const val PERIODIC = 410
@@ -29,8 +32,14 @@ private const val READ = Intent.FLAG_GRANT_READ_URI_PERMISSION
 internal const val MAX_FILES = 32
 
 internal class MediaWork(private val context: Context, private val runtime: ArchiveRuntime) {
-    val io = ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,ArrayBlockingQueue(48))
+    // Each queue retains a bounded number of lightweight requests. Idle threads exit.
+    private fun serialQueue(capacity: Int) =
+        ThreadPoolExecutor(0,1,30,TimeUnit.SECONDS,ArrayBlockingQueue(capacity))
+    val io = serialQueue(12)
+    val thumbnails = serialQueue(40)
+    val exports = serialQueue(2)
     private val sources = MediaSources(context)
+    private val scanner = MediaScanner(context,runtime,this,sources)
     private val jobs = context.getSystemService(JobScheduler::class.java)
     private val component = ComponentName(context,MediaJobService::class.java)
     private val promptCheck = AtomicBoolean()
@@ -89,99 +98,51 @@ internal class MediaWork(private val context: Context, private val runtime: Arch
         return pending.also { pending = emptyList() }
     }
 
-    private fun copy(uri: Uri, input: MediaInput, limit: Long, size: Long? = null,
+    fun copy(uri: Uri, input: MediaInput, limit: Long, size: Long? = null, active: () -> Boolean,
         allowed: ArchiveStore.() -> Boolean): Boolean {
-        require(limit > 0 && (size == null || size in 1..limit))
+        if (limit <= 0 || (size != null && size > limit)) throw MediaLimitException()
+        check(active())
         val temp = runtime.store.media.temp
         val staged = checkNotNull(context.contentResolver.openInputStream(uri)).use {
-            stageMedia(temp,it,limit)
+            stageMedia(temp,it,limit,active)
         }
         try {
             check(size == null || staged.bytes == size)
             return query {
-                check(allowed())
-                media.save(input,staged).also { saved -> if (saved) runtime.revision++ }
+                check(active() && allowed())
+                media.save(input,staged).also { saved -> if (saved) runtime.mediaRevision++ }
             }
         } finally {
             staged.file.delete()
         }
     }
 
-    fun manual(uris: List<Uri>, shared: Boolean): Row {
+    fun manual(uris: List<Uri>, shared: Boolean, epoch: Long): Row {
         require(uris.size <= MAX_FILES)
         val results = ImportCount()
+        val current = { runtime.store.media.epoch == epoch }
         for (uri in uris.distinct()) {
+            if (!current()) break
             try {
                 check(!shared || granted(uri))
                 val input = sources.manual(uri,if (shared) "share" else "picker")
-                if (copy(uri,input,query { media.remaining() }) { !shared || granted(uri) }) results.saved++
-                else results.skipped++
+                if (copy(uri,input,query { media.remaining() },active=current) {
+                    !shared || granted(uri)
+                }) results.saved++ else results.skipped++
+            } catch (_: MediaLimitException) {
+                results.limited++
+                results.failed++
             } catch (_: Exception) { results.failed++ }
         }
+        results.cancelled = !current()
         return results.result()
     }
 
-    private fun access(candidate: MediaCandidate): Boolean {
-        val category = candidate.collection
-        if (category == null) return context.contentResolver.persistedUriPermissions.any {
-            it.isReadPermission && it.uri.toString() == candidate.tree
-        }
-        val allowed = context.mediaAccess()
-        // MediaStore filters both the query and stream to Android's selected visual items.
-        return category in allowed || category != "audio" && "partial" in allowed
-    }
-
-    fun scan(active: () -> Boolean = { true }): Row {
-        val count = ImportCount()
-        val rules = query { cleanup(); media.rules() }
-        if (!runtime.granted() || rules.isEmpty()) return count.result()
-        var budget = 24
-        fun running() = budget > 0 && active() && runtime.granted()
-        fun visit(candidate: MediaCandidate): Boolean {
-            val input = candidate.input
-            fun optedIn(current: List<Row>) = current.any {
-                it["pkg"] == input.pkg && it["kind"] == input.kind && it.long("since") < candidate.date
-            }
-            if (!active() || budget <= 0) return false
-            if (!optedIn(rules) || candidate.date > System.currentTimeMillis()) return true
-            val limit = query { if (candidate.tree != null && media.seen(checkNotNull(input.stamp))) null else media.remaining() }
-                ?: return true
-            if (!running()) return false
-            if (candidate.size > limit) {
-                count.failed++
-                return true
-            }
-            budget--
-            try {
-                fun approved(store: ArchiveStore) = with(store) {
-                    active() && runtime.granted() && access(candidate) && optedIn(media.rules()) &&
-                        (candidate.tree == null || media.folders().any {
-                            it["tree"] == candidate.tree && it.long("since") < candidate.date
-                        })
-                }
-                check(query { approved(this) })
-                if (copy(candidate.uri,input,limit,candidate.size,::approved)) count.saved++ else count.skipped++
-            } catch (_: Exception) { count.failed++ }
-            return running()
-        }
-        val access = context.mediaAccess()
-        for ((pkg, entries) in rules.groupBy { it["pkg"] as String }) {
-            val types = entries.map { it["kind"] }
-            val since = entries.minOf { it.long("since") }
-            for ((type, kinds) in mapOf("photo" to listOf("photo","sticker","gif"),
-                "video" to listOf("video"), "audio" to listOf("audio","voice"))) {
-                if (type !in access && (type == "audio" || "partial" !in access)) continue
-                if (running() && kinds.any { it in types }) {
-                    try {
-                        sources.indexed(pkg,type,since,{ stamp -> query { media.seen(stamp) } },::visit)
-                    } catch (_: Exception) { count.failed++ }
-                }
-            }
-            for (folder in query { media.folders() }.filter { it["pkg"] == pkg }) {
-                if (running()) try { sources.folder(folder,::visit) } catch (_: Exception) { count.failed++ }
-            }
-        }
-        failed = count.failed > 0
+    fun scan(manual: Boolean = false, active: () -> Boolean = { true }): Row {
+        val epoch = runtime.store.media.epoch
+        val count = scanner.scan(manual) { active() && runtime.store.media.epoch == epoch }
+        count.cancelled = runtime.store.media.epoch != epoch || !active()
+        failed = !count.cancelled && count.failed > 0
         return count.result()
     }
 }

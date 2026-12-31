@@ -40,6 +40,8 @@ private fun cipher(name: String, index: Long, iv: ByteArray? = null) =
         updateAAD("$name:$index".toByteArray())
     }
 
+internal class MediaLimitException : IllegalArgumentException()
+
 internal data class StagedMedia(val file: File, val bytes: Long, val hash: String)
 
 internal fun stageMedia(temp: File, input: InputStream, limit: Long, active: () -> Boolean = { true }): StagedMedia {
@@ -59,10 +61,10 @@ internal fun stageMedia(temp: File, input: InputStream, limit: Long, active: () 
                     if (count < 0) break
                     check(count > 0)
                     length += count
-                    require(size + length <= limit)
+                    if (size + length > limit) throw MediaLimitException()
                 }
                 if (length == 0) break
-                check(temp.usableSpace > 16 * MIB + length)
+                if (temp.usableSpace <= 16 * MIB + length) throw MediaLimitException()
                 hash.update(block, 0, length)
                 val enc = cipher(file.name, size / BLOCK)
                 check(enc.iv.size == IV)

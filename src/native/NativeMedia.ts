@@ -43,7 +43,13 @@ export type Candidate = {
   title: string;
   updated: number;
 };
-export type ImportResult = { saved: number; skipped: number; failed: number };
+export type ImportResult = {
+  saved: number;
+  skipped: number;
+  failed: number;
+  limited?: number;
+  cancelled?: boolean;
+};
 
 export interface Spec extends TurboModule {
   state(): Promise<MediaState>;

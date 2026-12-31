@@ -40,7 +40,9 @@ class MediaVaultTest {
         vault.link(id,1)
         assertEquals(3,vault.page(MediaFilter(parent=1)).size)
         assertEquals(3,vault.page(MediaFilter(thread="a:",pkg=pkg)).size)
+        assertEquals(5L,vault.limits().long("used"))
         store.delete(1)
+        assertEquals(1L,vault.limits().long("used"))
         assertEquals(id,vault.page(MediaFilter(unlinked=true)).single().long("id"))
     }
 
@@ -80,6 +82,7 @@ class MediaVaultTest {
         repeat(35) { assertTrue(vault.save(input,stage(byteArrayOf(it.toByte())),1)) }
         val page = vault.page(MediaFilter(query="test",kind="voice"))
         assertEquals(32,page.size)
+        assertEquals(33,vault.queries.page(MediaFilter(),lookAhead=true).size)
         assertEquals(3,vault.page(MediaFilter(before=page.last().long("id"))).size)
         vault.favorite(2,true)
         vault.configure(16,256,7,true)
@@ -96,6 +99,55 @@ class MediaVaultTest {
         assertFalse(localMediaFolder(tree("data/$pkg"),pkg))
         assertFalse(localMediaFolder(tree("media/$pkg/.hidden"),pkg))
         assertFalse(localMediaFolder(tree("media/$pkg/../demo.two"),pkg))
+    }
+
+    @Test fun totalsMigrateAndRollBackWithMedia() {
+        helper.close()
+        context.deleteDatabase(name)
+        context.openOrCreateDatabase(name,0,null).use { db ->
+            helper.onUpgrade(db,0,10)
+            for (file in listOf("first","second")) {
+                db.execSQL("""INSERT INTO media(pkg,source,name,mime,kind,created,filename,bytes,terms)
+                    VALUES('','picker','sample','audio/ogg','voice',1,?,7,'')""",arrayOf(file))
+            }
+            db.version = 10
+        }
+        assertEquals(14L,vault.limits().long("used"))
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL("UPDATE media SET bytes=11,kind='audio' WHERE id=1")
+            assertEquals(18L,vault.limits().long("used"))
+            assertEquals(2,db.rows("SELECT * FROM media_usage").size)
+        } finally { db.endTransaction() }
+        assertEquals(14L,vault.limits().long("used"))
+        assertEquals(2L,db.rows("SELECT total FROM media_usage").single().long("total"))
+        assertTrue(vault.save(input,stage(byteArrayOf(7))))
+        assertFalse(vault.save(input,stage(byteArrayOf(7))))
+        assertEquals(15L,vault.limits().long("used"))
+        store.delete(null)
+        assertEquals(0L,vault.limits().long("used"))
+        assertTrue(db.rows("SELECT * FROM media_usage").isEmpty())
+    }
+
+    @Test fun clearCancelsStagingAndConsentChangesResetScanPosition() {
+        vault.scanned("volume","photo","v1",27)
+        assertEquals(27L,vault.lastScan("volume","photo","v1"))
+        assertEquals(0L,vault.lastScan("volume","photo","v2"))
+        vault.rule(pkg,"photo",true)
+        assertEquals(0L,vault.lastScan("volume","photo","v1"))
+        vault.scanned("volume","photo","v1",30)
+        val start = vault.epoch
+        var blocks = 0
+        assertThrows(IllegalStateException::class.java) {
+            stageMedia(vault.temp,ByteArray(600000).inputStream(),MIB) {
+                if (++blocks == 2) store.delete(null)
+                vault.epoch == start
+            }
+        }
+        assertTrue(vault.temp.listFiles().isNullOrEmpty())
+        assertEquals(0L,vault.lastScan("volume","photo","v1"))
+        assertEquals(0L,vault.limits().long("used"))
     }
 
     @Test fun upgradeFromNineKeepsPreviewAndText() {
