@@ -2,6 +2,9 @@
 
 ## 0.6.0 · Unreleased
 
+- Review notification access, selected apps, optional media types and background restrictions during first setup. Existing installations retain their choices.
+- Switch between Inbox, Media, Saved and Activity without losing the inbox filter or the current media and saved searches.
+- Track storage usage as files change. Skip unchanged media libraries during eligible automatic scans and cancel pending imports when the archive is cleared.
 - Keep successive embedded notification pictures, including Android 12 bitmap picture icons, through text-only updates.
 - Import local files from the system picker or confirm a share. Opt into new shared files separately for each monitored app and file type.
 - Browse media by source, type, age, favorite or conversation. Review suggested notification links, play supported audio and video, export individual files or create a ZIP.

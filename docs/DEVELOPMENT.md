@@ -21,3 +21,13 @@ Use an isolated Android emulator containing no personal data. Build `:fixture:as
 Launch the fixture with `--ez history true` to deliver 50 messages in three overlapping updates. On API 28 and later, use `--ez inbox true` for two direct conversations and a group with synthetic sender portraits. Verify that opening a thread leaves the unread count unchanged by default. Include history and icons only when pairing with an isolated test dashboard. Check that unlinking removes hosted rows and thumbnails without deleting the local archive.
 
 If Gradle has cached missing lint artifacts, check Google's Maven repository and use a fresh cache or `--refresh-dependencies`. During validation the default endpoint cached misses for 32.2.1. An untracked Gradle init script sourced the affected lint, IntelliJ, UAST and play-sdk-proto groups directly from Google's alternate official Maven URL `https://dl.google.com/android/maven2/`. No versions, artifact contents or lint checks were changed.
+
+## Synthetic archive measurement
+
+Install the debug app and its Android test APK on an isolated emulator. Run the same archive workload on each build with a consistent emulator configuration, after other builds have finished.
+
+```sh
+adb shell am instrument -w -e profileArchive yes -e class me.samirajaj.notrace.ArchiveLoadTest me.samirajaj.notrace.debug.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+The test seeds a separate database with 10,000 synthetic notifications in 250 threads and 10,000 media metadata rows. It checks totals and bounded pages, warms each query and reports median elapsed and thread CPU times across five trials in microseconds. The quota and media state measurements run 100 and 10 operations per trial respectively. The two PSS readings cover the test process in KiB. File decoding, network activity and battery life require separate measurements.

@@ -1,5 +1,7 @@
 # Local media in 0.6.0
 
+Open the **Media** tab for the gallery. Use its gear or **Settings → Media settings** to change automatic copies and storage limits. The optional media step in first setup uses the same per-app switches. Leaving them off requires no library permission. A file search matches names, apps and linked conversations.
+
 ## Sources
 
 - **Notification preview** keeps supported, embedded JPEG previews for allowed notification sources. Each distinct image belongs to its notification. The latest one remains available through text updates. This path never opens an attachment URI or executes a notification action.
@@ -10,6 +12,10 @@
 The automatic paths work at app scope. They can include outgoing or unrelated files and files from excluded conversations. If this is unsuitable, leave the switches off and import individual files. Disable types, release folder access or stop monitoring the app to stop new copies. Disabling monitoring resets its file choices. Revoking listener access suspends automatic copies. Revoking library access leaves independent folder grants in effect.
 
 ## Timing and storage
+
+With full access to a library on Android 11 or later, background checks use [MediaStore generations](https://developer.android.com/reference/android/provider/MediaStore#getGeneration(android.content.Context,%20java.lang.String)) per volume. A completed scan records the generation observed at its start. Changes to consent, a replaced library or a reset generation trigger a new check. Partial access, Android 10 and **Check now** use the post-consent time window. Folder checks remain limited to direct children of the selected directory.
+
+Clearing the archive invalidates unfinished picker, share and automatic imports. It also resets the start time for future automatic copies. Gallery pages display 32 files and request one extra row to determine whether another page exists.
 
 The native listener groups bursts and requests a check after four seconds. Android jobs check again for delayed downloads and about every 15 minutes while needed. Android can delay or stop jobs. A check attempts up to 24 new candidates. Use **Check now** to request another batch. No scan can guarantee a copy before a file disappears. Background restrictions, missing metadata, unselected media, unavailable files and low storage can prevent capture.
 
