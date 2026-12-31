@@ -41,6 +41,7 @@ class ArchiveListener : NotificationListenerService() {
                 runtime.failed = false
                 runtime.revision++
                 cleanup()
+                if (media.rules().any { it["pkg"] == pkg }) runtime.media.kick()
                 runtime.cloud.changed()
             }
         }

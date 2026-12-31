@@ -21,6 +21,7 @@ internal class ScreenLock(private val activity: MainActivity) {
     }
 
     private var unlocked = false
+    val accessible get() = !enabled(activity) || unlocked
     private var pending: ((Boolean) -> Unit)? = null
     private var cancellation: CancellationSignal? = null
     private val credentials = activity.registerForActivityResult(

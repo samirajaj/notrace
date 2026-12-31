@@ -5,6 +5,8 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import org.json.JSONObject
 import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.notification.StatusBarNotification
 import java.io.ByteArrayOutputStream
@@ -72,7 +74,12 @@ internal fun parseNotification(sbn: StatusBarNotification, context: Context? = n
     }.getOrNull()
     val lines = linesOf(notification)
     val picture = runCatching {
-        val bitmap = extras?.get(Notification.EXTRA_PICTURE) as? Bitmap ?: return@runCatching null
+        val bitmap = extras?.get(Notification.EXTRA_PICTURE) as? Bitmap ?: run {
+            if (context == null || Build.VERSION.SDK_INT < 31) return@runCatching null
+            val icon = extras?.get(Notification.EXTRA_PICTURE_ICON) as? Icon ?: return@runCatching null
+            if (icon.type != Icon.TYPE_BITMAP) return@runCatching null
+            (icon.loadDrawable(context) as? BitmapDrawable)?.bitmap ?: return@runCatching null
+        }
         if (!safeBitmap(bitmap)) return@runCatching null
         val bytes = ByteArrayOutputStream()
         if (bitmap.compress(Bitmap.CompressFormat.JPEG, 80, bytes) && bytes.size() <= 524288)

@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit
 
 internal class ArchiveRuntime(context: Context) {
     val store = ArchiveStore(context)
+    val media by lazy { MediaWork(context, this) }
     val cloud by lazy { CloudSync(context, this) }
     val worker = ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, ArrayBlockingQueue(128))
     @Volatile var failed = false

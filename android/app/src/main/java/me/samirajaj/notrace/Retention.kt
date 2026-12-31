@@ -25,7 +25,7 @@ internal fun SQLiteDatabase.expires(now: Long, preferences: Map<String, String>)
         if (delete("notifications","id IN ($oldCode) AND NOT EXISTS(SELECT 1 FROM messages WHERE parent=id)",
                 arrayOf(cutoff))>0) deleted = true
         // A mixed notification can still own unrelated messages. Clear its code preview only.
-        if (delete("attachments","parent IN ($oldCode)",arrayOf(cutoff))>0) deleted = true
+        if (delete("media","parent IN ($oldCode)",arrayOf(cutoff))>0) deleted = true
         execSQL("""UPDATE notifications SET title=NULL,body=NULL,expanded=NULL,summary=NULL,
             subtext=NULL,conversation=NULL,metadata=NULL,largeIcon=NULL,terms='',author='',updated=updated WHERE id IN ($oldCode)""",
             arrayOf(cutoff))

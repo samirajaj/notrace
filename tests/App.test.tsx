@@ -15,6 +15,7 @@ jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,
 );
+jest.mock('../src/native/NativeMedia', () => ({}));
 jest.mock('../src/native/NativeCloud', () => ({
   state: jest.fn(async () => ({ origin: '' })),
   pair: jest.fn(),

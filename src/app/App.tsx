@@ -28,6 +28,8 @@ import { Archive } from '../features/notifications/Archive';
 import { DetailView } from '../features/notifications/Detail';
 import { Statistics } from '../features/statistics/Statistics';
 import { Settings } from '../features/settings/Settings';
+import { MediaRoute, Scope } from '../features/media/MediaRoute';
+import { Gallery } from '../features/media/Gallery';
 
 import { Navigation, Tab, Primary } from './Navigation';
 
@@ -45,6 +47,10 @@ function Root() {
   const [status, setStatus] = useState<Status>();
   const [failed, fail] = useState(false);
   const [tab, navigate] = useState<Tab>('inbox');
+  const [media, showMedia] = useState<Scope>();
+  const [handled, acknowledge] = useState(0);
+  const incoming =
+    status?.incoming && status.incoming !== handled ? status.incoming : 0;
   const [entry, open] = useState<Entry>();
   const id = entry?.id;
   const [match, focus] = useState<{ item: Entry; query: string }>();
@@ -114,6 +120,7 @@ function Root() {
   }, [active, readStatus]);
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (media || incoming) return false;
       if (id !== undefined) {
         back();
         return true;
@@ -130,7 +137,7 @@ function Root() {
       return false;
     });
     return () => sub.remove();
-  }, [id, tab, thread, secondary, goBack, closeThread]);
+  }, [id, tab, thread, secondary, goBack, closeThread, media, incoming]);
   const finish = (selectApps: boolean) =>
     task(async () => {
       await Native.preference('onboarded', 'yes');
@@ -161,8 +168,27 @@ function Root() {
           finish={finish}
         />
       );
+    if (media || incoming)
+      return (
+        <Gallery
+          scope={media || {}}
+          sources={config.sources}
+          granted={status.granted}
+          revision={revision + status.revision}
+          incoming={incoming}
+          acknowledge={() => {
+            acknowledge(incoming);
+            readStatus();
+            showMedia({});
+          }}
+          close={() => {
+            showMedia(undefined);
+            changed();
+          }}
+        />
+      );
     return (
-      <>
+      <MediaRoute.Provider value={showMedia}>
         {(!thread || entry) && (
           <Header
             page={tab}
@@ -259,7 +285,7 @@ function Root() {
         {!secondary && !thread && id === undefined && (
           <Navigation current={tab} change={navigate} />
         )}
-      </>
+      </MediaRoute.Provider>
     );
   }
   return (

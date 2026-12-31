@@ -8,6 +8,7 @@ export type Source = {
   enabled: number;
 };
 export type Status = {
+  incoming?: number;
   granted: boolean;
   backgroundRestricted?: boolean;
   lastSaved?: number;
@@ -64,6 +65,7 @@ export type Options = {
   score: number;
 };
 export type Entry = {
+  hasMedia?: number;
   appIcon?: string | null;
   largeIcon?: string | null;
   smallIcon?: string | null;
@@ -125,6 +127,7 @@ export type Detail = {
   flags: number;
   groupKey: string | null;
   picture: string | null;
+  mediaCount?: number;
   messages: Chat[];
 };
 export type Counts = {
@@ -133,11 +136,11 @@ export type Counts = {
   threads: number;
   messages: number;
   unread: number;
-  pictures: number;
+  mediaCount: number;
   icons: number;
   iconBytes: number;
   databaseBytes: number;
-  pictureBytes: number;
+  mediaBytes: number;
   freeBytes: number;
   apps: {
     packageName: string;

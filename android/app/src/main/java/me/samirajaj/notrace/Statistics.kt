@@ -11,13 +11,13 @@ internal fun SQLiteDatabase.statistics(database: File, images: File): Row {
         (SELECT count(*) FROM messages) AS messages,
         (SELECT count(*) FROM inbox WHERE unseen=1) AS unread,
         (SELECT count(*) FROM (SELECT packageName,thread FROM inbox GROUP BY packageName,thread)) AS threads,
-        (SELECT count(*) FROM attachments) AS pictures,
+        (SELECT count(*) FROM media) AS mediaCount,
         (SELECT count(*) FROM icons) AS icons,
         (SELECT coalesce(sum(length(png)),0) FROM icons) AS iconBytes""").single()
     return summary + mapOf(
         "bytes" to (dbBytes + pictures).toDouble(),
         "databaseBytes" to dbBytes.toDouble(),
-        "pictureBytes" to pictures.toDouble(),
+        "mediaBytes" to pictures.toDouble(),
         "freeBytes" to database.usableSpace.toDouble(),
         "apps" to rows("""SELECT a.packageName,a.label,a.appIcon,count(*) AS total,sum(i.unseen) AS unread
             FROM inbox i JOIN applications a USING(packageName)

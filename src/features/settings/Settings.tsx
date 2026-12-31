@@ -1,7 +1,17 @@
 import React from 'react';
 import { ScrollView, View, StyleSheet, Pressable } from 'react-native';
 import Native, { Config } from '../../native/NativeArchive';
-import { Card, Glyph, Label, s, useTheme, useTask } from '../../components/ui';
+import {
+  Action,
+  Card,
+  Glyph,
+  Label,
+  s,
+  useTheme,
+  useTask,
+} from '../../components/ui';
+import { MediaRoute } from '../media/MediaRoute';
+import { mediaCopy } from '../media/copy';
 import { Disclosure } from '../../components/Disclosure';
 import { Privacy } from './Privacy';
 import { Storage } from './Storage';
@@ -27,6 +37,7 @@ export function Settings({
 }) {
   const { t, locale, rtl, colors } = useTheme();
   const task = useTask();
+  const media = React.useContext(MediaRoute);
   const [revision, updated] = React.useReducer(n => n + 1, 0);
   function save(key: string, value: string) {
     task(async () => {
@@ -62,6 +73,11 @@ export function Settings({
           </View>
         </Pressable>
       </Card>
+      <Action
+        icon="folder"
+        label={mediaCopy(rtl).title}
+        onPress={() => media({})}
+      />
       <Disclosure title={t.theme} icon="moon" initial>
         <Choice
           title={t.language}

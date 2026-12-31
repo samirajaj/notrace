@@ -22,6 +22,8 @@ import {
   useTheme,
 } from '../../components/ui';
 import Native from '../../native/NativeArchive';
+import { MediaRoute } from '../media/MediaRoute';
+import { mediaCopy } from '../media/copy';
 
 const styles = StyleSheet.create({
   picture: { width: '100%', height: 240 },
@@ -47,7 +49,8 @@ export function DetailView({
   back: () => void;
   changed: () => void;
 }) {
-  const { t, locale } = useTheme();
+  const { t, locale, rtl } = useTheme();
+  const media = React.useContext(MediaRoute);
   const task = useTask();
   const [organize, showFolders] = useState(false);
   const {
@@ -213,6 +216,15 @@ export function DetailView({
       <Label muted style={s.caption}>
         {message ? t.messageScope : t.disclaimer}
       </Label>
+      {!!n.mediaCount && (
+        <Action
+          icon="folder"
+          label={
+            mediaCopy(rtl).title + ' · ' + n.mediaCount.toLocaleString(locale)
+          }
+          onPress={() => media({ parent: id })}
+        />
+      )}
       {(preview.length > 0 || n.picture) && (
         <Card>
           {message && <Label style={s.heading}>{t.latestPreview}</Label>}

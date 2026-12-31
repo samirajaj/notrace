@@ -25,6 +25,7 @@ internal class ArchivePackage : BaseReactPackage() {
     override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? =
         when (name) {
             NativeArchiveSpec.NAME -> ArchiveModule(reactContext)
+            NativeMediaSpec.NAME -> MediaModule(reactContext)
             NativeCloudSpec.NAME -> CloudModule(reactContext)
             else -> null
         }
@@ -32,6 +33,7 @@ internal class ArchivePackage : BaseReactPackage() {
     override fun getReactModuleInfoProvider() = ReactModuleInfoProvider {
         mapOf(
             NativeArchiveSpec.NAME to ArchiveModule::class.java.name,
+            NativeMediaSpec.NAME to MediaModule::class.java.name,
             NativeCloudSpec.NAME to CloudModule::class.java.name,
         ).mapValues { (name, type) -> ReactModuleInfo(name, type, false, false, false, true) }
     }
@@ -76,6 +78,7 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
             "failed" to runtime.failed,
             "lastSaved" to lastSaved().toDouble(),
             "revision" to runtime.revision,
+            "incoming" to runtime.media.incoming,
         )
     }
 
@@ -148,6 +151,7 @@ internal class ArchiveModule(private val context: ReactApplicationContext) : Nat
         val label = if (enabled) installedApps().getValue(packageName)
             else sources().first { it["packageName"] == packageName }["label"] as String
         monitor(packageName, label, enabled)
+        if (!enabled) runtime.media.schedule()
     }
 
     override fun preference(key: String, value: String, promise: Promise) =

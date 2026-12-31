@@ -7,7 +7,6 @@ import android.database.sqlite.SQLiteDatabase
 import android.util.Base64
 import java.io.File
 import java.security.MessageDigest
-import java.util.UUID
 
 internal typealias Row = Map<String, Any?>
 
@@ -19,6 +18,7 @@ internal class ArchiveStore(
     val collections = Collections { db }
     val cloud = CloudQueue { db }
     private val images = File(context.filesDir, helper.databaseName + "-pictures")
+    val media = MediaVault(context, images) { db }
     private var swept = false
 
     private inline fun <T> transaction(block: () -> T): T {
@@ -52,7 +52,10 @@ internal class ArchiveStore(
             values.put("packageName", pkg)
             db.insertOrThrow("applications", null, values)
         }
-        if (!enabled) db.execSQL("UPDATE notifications SET active=0 WHERE packageName=?", arrayOf(pkg))
+        if (!enabled) {
+            db.execSQL("UPDATE notifications SET active=0 WHERE packageName=?", arrayOf(pkg))
+            media.disable(pkg)
+        }
     }
 
     fun preferences(): Map<String, String> = query("SELECT key,value FROM preferences")
@@ -101,8 +104,8 @@ internal class ArchiveStore(
         digest.update(n.copy(picture = null).toString().toByteArray())
         n.picture?.let { digest.update(it) }
         val fingerprint = Base64.encodeToString(digest.digest(), Base64.NO_WRAP)
-        val previous = query("""SELECT id,fingerprint,posted,filename,conversation,thread,title,category FROM notifications
-            LEFT JOIN attachments ON parent=id WHERE packageName=? AND systemKey=? AND active=1""",
+        val previous = query("""SELECT id,fingerprint,posted,conversation,thread,title,category FROM notifications
+            WHERE packageName=? AND systemKey=? AND active=1""",
             n.packageName, n.systemKey).firstOrNull()
         if (previous?.get("fingerprint") == fingerprint ||
             (previous != null && previous["posted"] as Double > n.posted)) return false
@@ -130,72 +133,58 @@ internal class ArchiveStore(
                 WHERE packageName=? AND thread=? AND excluded=1""",n.packageName,identity).isNotEmpty()) return false
         val current = if (changedChat) null else (previous?.get("id") as? Double)?.toLong()
         val window = db.newWindow(n, shortcut, current) ?: return false
-        val file = n.picture?.takeIf { it.size in 1..524288 }?.let { bytes ->
-            images.mkdirs()
-            val target = File(images, UUID.randomUUID().toString() + ".jpg")
-            runCatching { target.writeBytes(bytes); target }.getOrElse { target.delete(); null }
-        }
-        try {
-            transaction {
-                if (query("SELECT appIcon FROM applications WHERE packageName=?", n.packageName)
-                        .single()["appIcon"] == null) {
-                    val icon = runCatching { context.packageManager.getApplicationIcon(n.packageName) }.getOrNull()
-                    db.keep(thumbnail(icon))?.let {
-                        db.execSQL("UPDATE applications SET appIcon=? WHERE packageName=?", arrayOf(it, n.packageName))
-                    }
-                }
-                val values = ContentValues().apply {
-                    put("packageName", n.packageName)
-                    put("largeIcon", db.keep(n.large))
-                    put("smallIcon", db.keep(n.small))
-                    put("isGroup", if (n.group || n.conversation != null) 1 else 0)
-                    put("metadata", n.metadata)
-                    put("unread", 1)
-                    put("systemKey", n.systemKey)
-                    put("notificationId", n.notificationId)
-                    put("tag", n.tag)
-                    put("title", n.title)
-                    put("author", terms(n.title,n.conversation))
-                    put("terms", terms(n.body,n.expanded,n.summary,n.subtext))
-                    put("body", n.body)
-                    put("expanded", n.expanded)
-                    put("subtext", n.subtext)
-                    put("summary", n.summary)
-                    put("conversation", n.conversation)
-                    put("category", n.category)
-                    put("channel", n.channel)
-                    put("groupKey", n.groupKey)
-                    put("flags", n.flags)
-                    put("posted", n.posted)
-                    put("updated", now)
-                    put("fingerprint", fingerprint)
-                }
-                if (changedChat) removed(n.packageName, n.systemKey)
-                val id = if (previous == null || changedChat) {
-                    values.put("captured", now)
-                    db.insertOrThrow("notifications", null, values).also { inserted ->
-                        db.execSQL("UPDATE notifications SET thread=? WHERE id=?",
-                            arrayOf<Any>(shortcut ?: "n:$inserted", inserted))
-                    }
-                } else {
-                    val id = (previous["id"] as Double).toLong()
-                    val where = arrayOf(id.toString())
-                    db.update("notifications", values, "id=?", where)
-                    db.delete("attachments", "parent=?", where)
-                    id
-                }
-                db.appendMessages(id, window, now)
-                file?.let {
-                    db.execSQL("INSERT INTO attachments VALUES(?,?,?)", arrayOf<Any>(id, it.name, it.length()))
+        val savedId = transaction {
+            if (query("SELECT appIcon FROM applications WHERE packageName=?", n.packageName)
+                    .single()["appIcon"] == null) {
+                val icon = runCatching { context.packageManager.getApplicationIcon(n.packageName) }.getOrNull()
+                db.keep(thumbnail(icon))?.let {
+                    db.execSQL("UPDATE applications SET appIcon=? WHERE packageName=?", arrayOf(it, n.packageName))
                 }
             }
-        } catch (error: Exception) {
-            file?.delete()
-            throw error
+            val values = ContentValues().apply {
+                put("packageName", n.packageName)
+                put("largeIcon", db.keep(n.large))
+                put("smallIcon", db.keep(n.small))
+                put("isGroup", if (n.group || n.conversation != null) 1 else 0)
+                put("metadata", n.metadata)
+                put("unread", 1)
+                put("systemKey", n.systemKey)
+                put("notificationId", n.notificationId)
+                put("tag", n.tag)
+                put("title", n.title)
+                put("author", terms(n.title,n.conversation))
+                put("terms", terms(n.body,n.expanded,n.summary,n.subtext))
+                put("body", n.body)
+                put("expanded", n.expanded)
+                put("subtext", n.subtext)
+                put("summary", n.summary)
+                put("conversation", n.conversation)
+                put("category", n.category)
+                put("channel", n.channel)
+                put("groupKey", n.groupKey)
+                put("flags", n.flags)
+                put("posted", n.posted)
+                put("updated", now)
+                put("fingerprint", fingerprint)
+            }
+            if (changedChat) removed(n.packageName, n.systemKey)
+            val id = if (previous == null || changedChat) {
+                values.put("captured", now)
+                db.insertOrThrow("notifications", null, values).also { inserted ->
+                    db.execSQL("UPDATE notifications SET thread=? WHERE id=?",
+                        arrayOf<Any>(shortcut ?: "n:$inserted", inserted))
+                }
+            } else {
+                val id = (previous["id"] as Double).toLong()
+                val where = arrayOf(id.toString())
+                db.update("notifications", values, "id=?", where)
+                id
+            }
+            db.appendMessages(id, window, now)
+            id
         }
-        if (!changedChat) {
-            (previous?.get("filename") as? String)?.let { File(images, it).delete() }
-        }
+        // A quota, unavailable key or malformed image must never cost a text record.
+        n.picture?.let { media.preview(savedId,n.packageName,it,now) }
         return true
     }
 
@@ -238,15 +227,15 @@ internal class ArchiveStore(
 
     fun detail(id: Long, ordinal: Long = -1): Row {
         val key = id.toString()
-        val row = query("""SELECT notifications.*,label,appIcon,filename FROM notifications JOIN applications
-            USING(packageName) LEFT JOIN attachments ON parent=id WHERE id=?""", key).single()
-        val picture = (row["filename"] as? String)?.let { File(images, it) }?.takeIf { it.exists() }
+        val row = query("""SELECT notifications.*,label,appIcon FROM notifications JOIN applications
+            USING(packageName) WHERE id=?""", key).single()
         val messages = if (ordinal < 0) emptyList() else query(
             "SELECT sender,body,sent,captured,starred,portrait,mime,unread FROM messages WHERE parent=? AND ordinal=?", key, ordinal.toString()
         ).also { check(it.size == 1) }
-        return row.minus(listOf("filename", "fingerprint", "active", "terms", "author", "thread")) + mapOf(
+        return row.minus(listOf("fingerprint", "active", "terms", "author", "thread")) + mapOf(
             "messages" to messages,
-            "picture" to picture?.toURI()?.toString(),
+            "picture" to media.latest(id),
+            "mediaCount" to query("SELECT count(*) AS total FROM media WHERE parent=? OR linked=?",key,key).single()["total"],
         )
     }
 
@@ -255,7 +244,10 @@ internal class ArchiveStore(
     }
 
     fun delete(id: Long?) {
-        if (id == null) db.delete("notifications", null, null)
+        if (id == null) transaction {
+            db.delete("notifications", null, null)
+            media.clear()
+        }
         else db.delete("notifications", "id=?", arrayOf(id.toString()))
         sweep()
     }
@@ -265,13 +257,12 @@ internal class ArchiveStore(
         val needed = prefs["expireCodes"] == "yes" || (prefs["retention"] ?: "0") != "0" ||
             prefs.keys.any { it.startsWith("keep:") }
         val deleted = needed && transaction { db.expires(now,prefs) }
-        if (!swept || deleted) sweep()
+        if (media.expire(now) || !swept || deleted) sweep()
     }
 
     internal fun sweep() {
         db.sweepIcons()
-        val kept = query("SELECT filename FROM attachments").map { it["filename"] }.toHashSet()
-        images.listFiles()?.filterNot { it.name in kept }?.forEach { it.delete() }
+        media.sweep()
         swept = true
     }
 

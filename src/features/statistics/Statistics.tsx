@@ -158,8 +158,8 @@ export function Statistics({
         {row(t.database, size(value.databaseBytes))}
         {row(t.iconsSize + ' · ' + fmt(value.icons), size(value.iconBytes))}
         {row(
-          t.imageSize + ' · ' + fmt(value.pictures),
-          size(value.pictureBytes),
+          t.imageSize + ' · ' + fmt(value.mediaCount),
+          size(value.mediaBytes),
         )}
         {row(t.available, size(value.freeBytes))}
       </Card>

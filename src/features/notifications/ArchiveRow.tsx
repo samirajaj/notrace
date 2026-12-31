@@ -6,6 +6,7 @@ import { Entry } from '../../native/NativeArchive';
 import { hiddenPreview } from './Categories';
 import { Highlight } from './Highlight';
 import { dayLabel } from './dates';
+import { mediaCopy } from '../media/copy';
 
 const styles = StyleSheet.create({
   group: { gap: 6 },
@@ -61,8 +62,13 @@ export function ArchiveRow({
   firstUnread?: boolean;
   open: (entry: Entry) => void;
 }) {
-  const { t, locale, colors, compact, privateMode } = useTheme();
+  const { t, locale, colors, compact, privateMode, rtl } = useTheme();
   const hidden = hiddenPreview(item.kind, privateMode);
+  const media = !!item.hasMedia && !hidden && (
+    <View accessible accessibilityLabel={mediaCopy(rtl).title}>
+      <Glyph name="folder" size={16} />
+    </View>
+  );
   const day = dayLabel(item.posted, locale, t);
   const title = hidden
     ? item.label
@@ -146,6 +152,7 @@ export function ArchiveRow({
                 />
               </Label>
               <View style={[s.row, styles.stamp]}>
+                {media}
                 {unseen && (
                   <View
                     accessible
@@ -180,6 +187,7 @@ export function ArchiveRow({
                 <Label numberOfLines={1} style={[s.bold, s.fill]}>
                   <Highlight text={title || item.label} query={query} />
                 </Label>
+                {media}
                 {!!item.favorite && (
                   <View accessible accessibilityLabel={t.favorites}>
                     <Glyph name="bookmark" size={16} />

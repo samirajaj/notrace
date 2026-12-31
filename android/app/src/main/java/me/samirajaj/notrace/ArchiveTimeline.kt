@@ -68,7 +68,7 @@ internal fun SQLiteDatabase.timeline(filter: Filter): List<Row> {
             "links" -> where("($body LIKE '%https://%' OR $body LIKE '%http://%' OR $body LIKE '%www.%')")
             "codes", "payments", "orders", "mail", "system", "other" -> where("($kind)=?",filter.content)
             "numbers" -> where("$body GLOB '*[0-9]*'")
-            "picture" -> where("EXISTS(SELECT 1 FROM attachments WHERE parent=n.id)")
+            "picture" -> where("EXISTS(SELECT 1 FROM media WHERE (parent=n.id OR linked=n.id) AND kind IN ('photo','gif','sticker'))")
         }
         if (sender.isNotEmpty()) {
             if (chat) where("instr(m.author,?)>0", sender) else where("0")
@@ -107,7 +107,12 @@ internal fun SQLiteDatabase.timeline(filter: Filter): List<Row> {
         "SELECT * FROM ($union)$cursor"
     }
     val priority = if (ranked) "score DESC," else ""
-    val page = rows("$sql ORDER BY ${priority}posted $order,id $order,ordinal $order LIMIT 40",*args.toTypedArray())
+    val bounded = "$sql ORDER BY ${priority}posted $order,id $order,ordinal $order LIMIT 40"
+    // A picture belongs to the notification window, never to an inferred individual message.
+    val page = rows("""SELECT p.*, CASE WHEN p.ordinal=-1 OR
+        p.ordinal=(SELECT max(ordinal) FROM messages WHERE parent=p.id)
+        THEN EXISTS(SELECT 1 FROM media WHERE parent=p.id OR linked=p.id) ELSE 0 END AS hasMedia
+        FROM ($bounded) p ORDER BY ${priority}posted $order,id $order,ordinal $order""",*args.toTypedArray())
     if (filter.beforeId != 0L || page.isEmpty()) return page
     val count = if (page.size < 40) page.size.toDouble() else
         rows("SELECT count(*) AS total FROM ($sql)",*args.toTypedArray()).single()["total"]
