@@ -20,7 +20,15 @@ const styles = StyleSheet.create({
   group: { paddingHorizontal: 16, minHeight: 56, paddingTop: 6, gap: 12 },
   end: { paddingBottom: 12 },
 });
+export function useInboxView() {
+  const [filter, apply] = useState<InboxFilter>('all');
+  const [folded, fold] = useState<string[]>([]);
+  const [source, select] = useState('');
+  return { filter, apply, folded, fold, source, select };
+}
+
 type Props = {
+  view: ReturnType<typeof useInboxView>;
   sources: Source[];
   choose: () => void;
   open: (thread: Thread) => void;
@@ -56,6 +64,7 @@ function EmptyInbox({ filtered }: { filtered: boolean }) {
 }
 
 export function Threads({
+  view,
   sources,
   choose,
   open,
@@ -66,9 +75,7 @@ export function Threads({
   order,
 }: Props) {
   const { t, colors } = useTheme();
-  const [filter, apply] = useState<InboxFilter>('all');
-  const [folded, fold] = useState<string[]>([]);
-  const [source, select] = useState('');
+  const { filter, apply, folded, fold, source, select } = view;
   const [offset, next] = useState(0);
   const [items, setItems] = useState<Thread[]>([]);
   const [more, setMore] = useState(false);

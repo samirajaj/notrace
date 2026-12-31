@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   art: { width: 116, height: 116 },
   smallArt: { width: 70, height: 70 },
-  language: { alignSelf: 'flex-end' },
+
   line: { alignItems: 'flex-start' },
   name: { fontSize: 34, fontWeight: '700' },
 });
@@ -28,7 +28,7 @@ export function Onboarding({
   finish: (selectApps: boolean) => void;
   language: () => void;
 }) {
-  const { dark, t, rtl } = useTheme();
+  const { dark, t, rtl, locale } = useTheme();
   const saving = useSavingControls();
   const c = savingCopy(rtl);
   const canChoose = status.granted && status.connected;
@@ -41,7 +41,11 @@ export function Onboarding({
   ] as const;
   return (
     <ScrollView contentContainerStyle={[s.inset, s.grow, styles.page]}>
-      <View style={styles.language}>
+      <View style={s.row}>
+        <Label muted style={[s.fill, s.caption]}>
+          {t.setupProgress} {Number(1).toLocaleString(locale)} /{' '}
+          {Number(4).toLocaleString(locale)}
+        </Label>
         <Action
           kind="plain"
           icon="globe"

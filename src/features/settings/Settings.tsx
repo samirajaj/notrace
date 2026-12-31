@@ -1,15 +1,7 @@
 import React from 'react';
 import { ScrollView, View, StyleSheet, Pressable } from 'react-native';
 import Native, { Config } from '../../native/NativeArchive';
-import {
-  Action,
-  Card,
-  Glyph,
-  Label,
-  s,
-  useTheme,
-  useTask,
-} from '../../components/ui';
+import { Card, Glyph, Label, s, useTheme, useTask } from '../../components/ui';
 import { MediaRoute } from '../media/MediaRoute';
 import { mediaCopy } from '../media/copy';
 import { Disclosure } from '../../components/Disclosure';
@@ -57,6 +49,7 @@ export function Settings({
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={s.inset}
     >
+      <Label style={s.heading}>{t.manageSaving}</Label>
       <Card style={styles.links}>
         <Access placement="settings" />
         <View style={[styles.separator, { backgroundColor: colors.border }]} />
@@ -72,11 +65,25 @@ export function Settings({
             <Glyph name="back" size={18} color={colors.textSecondary} />
           </View>
         </Pressable>
+        <View style={[styles.separator, { backgroundColor: colors.border }]} />
+        <Pressable
+          accessibilityRole="button"
+          style={[s.row, styles.link]}
+          onPress={() => media({ settings: true })}
+        >
+          <Glyph name="folder" />
+          <Label style={[s.fill, s.bold]}>{mediaCopy(rtl).settings}</Label>
+          <View style={styles.next}>
+            <Glyph name="back" size={18} color={colors.textSecondary} />
+          </View>
+        </Pressable>
       </Card>
-      <Action
-        icon="folder"
-        label={mediaCopy(rtl).title}
-        onPress={() => media({})}
+      <Privacy config={config} refresh={refresh} save={save} />
+      <Storage
+        revision={revision}
+        config={config}
+        refresh={refresh}
+        save={save}
       />
       <Disclosure title={t.theme} icon="moon" initial>
         <Choice
@@ -114,13 +121,6 @@ export function Settings({
           change={on => save('categories', on ? 'yes' : 'no')}
         />
       </Disclosure>
-      <Privacy config={config} refresh={refresh} save={save} />
-      <Storage
-        revision={revision}
-        config={config}
-        refresh={refresh}
-        save={save}
-      />
       <Disclosure icon="cloud" title={copy(rtl).title}>
         <CloudSettings />
       </Disclosure>

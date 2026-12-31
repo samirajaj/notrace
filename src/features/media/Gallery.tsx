@@ -1,59 +1,38 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  Alert,
-  BackHandler,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
-import Media, {
-  MediaFilter,
-  MediaItem,
-  ImportResult,
-} from '../../native/NativeMedia';
+import { Alert, BackHandler, FlatList, StyleSheet, View } from 'react-native';
+import Media, { MediaItem, ImportResult } from '../../native/NativeMedia';
 import type { Source } from '../../native/NativeArchive';
 import {
   Action,
   Busy,
   Card,
   Failure,
-  Glyph,
   Label,
-  Search,
   s,
   useResource,
   useTask,
   useTheme,
 } from '../../components/ui';
-import { Choice, Toggle } from '../settings/Preference';
-import { formatSize } from '../statistics/Statistics';
-import { Artwork, MediaDetail } from './MediaDetail';
+import { MediaDetail } from './MediaDetail';
 import { MediaSettings } from './MediaSettings';
 import type { Scope } from './MediaRoute';
-import { kindName, mediaCopy, originName } from './copy';
+import { mediaCopy } from './copy';
+
+import { GalleryRow } from './GalleryRow';
+import { GalleryControls } from './GalleryControls';
+import { useGalleryView, useMediaPage } from './useGalleryView';
 
 const styles = StyleSheet.create({
+  indent: { marginStart: 10 },
   header: { paddingHorizontal: 6, minHeight: 60 },
-  tools: { gap: 4 },
-  item: { paddingVertical: 12 },
   list: { gap: 8 },
   rule: { borderBottomWidth: StyleSheet.hairlineWidth },
 });
-const defaults: MediaFilter = {
-  query: '',
-  pkg: '',
-  kind: '',
-  thread: '',
-  parent: 0,
-  favorite: false,
-  unlinked: false,
-  days: 0,
-  before: 0,
-};
 
 export function Gallery({
   scope,
+  footer,
+  view: stored,
   sources,
   granted,
   revision,
@@ -62,6 +41,8 @@ export function Gallery({
   acknowledge,
 }: {
   scope: Scope;
+  footer?: React.ReactElement;
+  view?: ReturnType<typeof useGalleryView>;
   sources: Source[];
   granted: boolean;
   revision: number;
@@ -69,45 +50,66 @@ export function Gallery({
   incoming: number;
   acknowledge: () => void;
 }) {
-  const { t, rtl, locale, colors, privateMode } = useTheme();
+  const { t, rtl, colors, privateMode } = useTheme();
   const copy = mediaCopy(rtl);
   const task = useTask();
   const [item, open] = useState<MediaItem>();
-  const [settings, configure] = useState(false);
-  const [filters, expand] = useState(false);
-  const [filter, set] = useState<MediaFilter>({ ...defaults, ...scope });
+  const local = useGalleryView(scope);
+  const view = stored ?? local;
+  const {
+    filter,
+    settings,
+    configure,
+    filters,
+    expand,
+    update,
+    reset,
+    narrowed,
+    previous,
+  } = view;
   const [busy, working] = useState(false);
-  const [page, go] = useState<number[]>([]);
+  const listing = !item && !settings && !incoming;
+  const list = React.useRef<FlatList<MediaItem>>(null);
+  useEffect(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [filter.before]);
   const state = useResource(
     useCallback(() => Media.state(), []),
     revision,
   );
-  const rows = useResource(
-    useCallback(() => Media.page(filter), [filter]),
-    revision,
-  );
-  const update = (patch: Partial<MediaFilter>) => {
-    set({ ...filter, ...patch, before: 0 });
-    go([]);
-  };
+  const rows = useMediaPage(filter, revision, listing);
   const back = useCallback(() => {
     if (incoming) {
+      if (busy) return;
       acknowledge();
       task(() => Media.receive(incoming, false));
       return;
     }
     if (item) open(undefined);
-    else if (settings) configure(false);
+    else if (settings && !scope.settings) configure(false);
     else if (filters) expand(false);
     else close();
-  }, [acknowledge, close, incoming, item, settings, filters, task]);
+  }, [
+    busy,
+    scope.settings,
+    configure,
+    expand,
+    acknowledge,
+    close,
+    incoming,
+    item,
+    settings,
+    filters,
+    task,
+  ]);
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-      back();
+      if (listing && !filters && filter.before > 0) previous();
+      else back();
       return true;
     });
     return () => listener.remove();
-  }, [back]);
+  }, [back, listing, filters, filter.before, previous]);
   const refresh = () => {
     state.refresh();
     rows.refresh();
@@ -128,7 +130,11 @@ export function Gallery({
       }
     });
   }
-  function report({ saved, skipped, failed }: ImportResult, always = false) {
+  function report(
+    { saved, skipped, failed, limited, cancelled }: ImportResult,
+    always = false,
+  ) {
+    if (cancelled) return Alert.alert(copy.title, copy.cancelled);
     if (always || saved + skipped + failed)
       Alert.alert(
         copy.title,
@@ -136,7 +142,7 @@ export function Gallery({
           copy.saved + ' · ' + saved,
           copy.skipped + ' · ' + skipped,
           copy.errors + ' · ' + failed,
-          failed ? copy.failed : '',
+          limited ? copy.quotaError : failed ? copy.failed : '',
         ]
           .filter(Boolean)
           .join('\n'),
@@ -165,123 +171,22 @@ export function Gallery({
     sources.find(a => a.packageName === pkg)?.label || copy.manual;
   const config = state.value;
   const controls = (
-    <View style={s.stack}>
-      <View style={[s.row, styles.tools]}>
-        <View style={s.fill}>
-          <Search
-            value={filter.query}
-            set={query => update({ query })}
-            placeholder={copy.search}
-          />
-        </View>
-        <Action
-          kind="icon"
-          icon="filter"
-          label={t.filter}
-          selected={filters}
-          onPress={() => expand(!filters)}
-        />
-        <Action
-          kind="icon"
-          icon="star"
-          label={t.favorites}
-          selected={filter.favorite}
-          onPress={() => update({ favorite: !filter.favorite })}
-        />
-      </View>
-      {filters && (
-        <Card>
-          {!scoped && (
-            <Choice
-              icon="apps"
-              title={t.appFilter}
-              value={filter.pkg}
-              options={{
-                '': t.allApps,
-                '*': copy.manual,
-                ...Object.fromEntries(
-                  sources.map(a => [a.packageName, a.label]),
-                ),
-              }}
-              change={pkg => update({ pkg })}
-            />
-          )}
-          <Choice
-            icon="folder"
-            title={t.mediaType}
-            value={filter.kind}
-            options={{ '': t.all, ...copy.kinds }}
-            change={kind => update({ kind })}
-          />
-          <Choice
-            icon="calendar"
-            title={copy.recent}
-            value={String(filter.days)}
-            options={{
-              '0': t.anytime,
-              ...Object.fromEntries(
-                [1, 7, 30, 90].map(n => [
-                  n,
-                  n.toLocaleString(locale) + ' ' + t.days,
-                ]),
-              ),
-            }}
-            change={days => update({ days: Number(days) })}
-          />
-          {!scoped && (
-            <Toggle
-              label={copy.unlinked}
-              checked={filter.unlinked}
-              change={unlinked => update({ unlinked })}
-            />
-          )}
-          <Action
-            label={t.reset}
-            icon="reset"
-            onPress={() => update({ ...defaults, ...scope })}
-          />
-        </Card>
-      )}
-      {!scoped && (
-        <View style={[s.row, s.wrap]}>
-          <Action
-            label={copy.import}
-            disabled={busy}
-            icon="plus"
-            onPress={() =>
-              run(async () => {
-                report(await Media.pick());
-                update(defaults);
-              })
-            }
-          />
-          {granted && !!config?.rules.length && (
-            <Action
-              label={copy.scan}
-              disabled={busy}
-              icon="reset"
-              onPress={() =>
-                run(async () => {
-                  report(await Media.scan(), true);
-                  update({});
-                })
-              }
-            />
-          )}
-        </View>
-      )}
-      {config?.failed && <Label muted>{copy.failed}</Label>}
-      {page.length > 0 && (
-        <Action
-          label={t.back}
-          icon="back"
-          onPress={() => {
-            set({ ...filter, before: page[page.length - 1] || 0 });
-            go(page.slice(0, -1));
-          }}
-        />
-      )}
-    </View>
+    <GalleryControls
+      {...{ view, config, scoped, sources, granted, busy }}
+      pick={() =>
+        run(async () => {
+          const result = await Media.pick();
+          report(result);
+          if (result.saved) reset();
+        })
+      }
+      scan={() =>
+        run(async () => {
+          report(await Media.scan(), true);
+          update({});
+        })
+      }
+    />
   );
   return (
     <View style={s.fill}>
@@ -293,10 +198,16 @@ export function Gallery({
           { borderColor: colors.border, backgroundColor: colors.surface },
         ]}
       >
-        <Action icon="back" kind="icon" label={t.back} onPress={back} />
+        {(!footer || !listing) && (
+          <Action icon="back" kind="icon" label={t.back} onPress={back} />
+        )}
         <Label
           accessibilityRole="header"
-          style={[s.fill, s.heading]}
+          style={[
+            s.fill,
+            footer && listing ? s.title : s.heading,
+            footer && listing && styles.indent,
+          ]}
           numberOfLines={2}
         >
           {title}
@@ -325,7 +236,7 @@ export function Gallery({
                   const result = await Media.receive(incoming, true);
                   acknowledge();
                   report(result);
-                  update(defaults);
+                  if (result.saved) reset();
                 })
               }
             />
@@ -348,7 +259,8 @@ export function Gallery({
         />
       ) : (
         <FlatList
-          data={rows.error ? [] : rows.value || []}
+          ref={list}
+          data={rows.error ? [] : rows.value?.slice(0, 32) || []}
           keyExtractor={row => String(row.id)}
           contentContainerStyle={[s.inset, styles.list]}
           keyboardShouldPersistTaps="handled"
@@ -356,10 +268,19 @@ export function Gallery({
           ListEmptyComponent={
             rows.error ? (
               <Failure retry={refresh} />
+            ) : rows.value &&
+              (narrowed ||
+                filter.query ||
+                filter.favorite ||
+                filter.before > 0) ? (
+              <Card>
+                <Label>{t.noResults}</Label>
+                <Action label={t.reset} icon="reset" onPress={reset} />
+              </Card>
             ) : rows.value ? (
               <Card>
                 <Label style={s.heading}>{copy.empty}</Label>
-                {!scoped && (
+                {!scoped && !config.rules.length && (
                   <>
                     <Label muted>{copy.intro}</Label>
                     <Action
@@ -375,39 +296,20 @@ export function Gallery({
             )
           }
           renderItem={({ item: row }) => (
-            <Pressable accessibilityRole="button" onPress={() => open(row)}>
-              <Card style={[s.row, styles.item]}>
-                <Artwork item={row} />
-                <View style={s.fill}>
-                  <Label numberOfLines={1} style={s.bold}>
-                    {privateMode ? kindName(copy, row.kind) : row.name}
-                  </Label>
-                  <Label numberOfLines={2} style={s.caption}>
-                    {label(row.pkg)} · {originName(copy, row.source)}
-                  </Label>
-                  <Label muted style={s.caption}>
-                    {formatSize(row.bytes, locale)} ·{' '}
-                    {new Date(row.created).toLocaleDateString(locale)}
-                  </Label>
-                </View>
-                {!!row.starred && <Glyph name="star" size={18} />}
-              </Card>
-            </Pressable>
+            <GalleryRow row={row} open={open} label={label(row.pkg)} />
           )}
           ListFooterComponent={
-            rows.value?.length === 32 ? (
+            rows.value?.length === 33 ? (
               <Action
                 label={t.more}
                 icon="down"
-                onPress={() => {
-                  go([...page, filter.before]);
-                  set({ ...filter, before: rows.value![31]!.id });
-                }}
+                onPress={() => view.next(rows.value![31]!.id)}
               />
             ) : undefined
           }
         />
       )}
+      {listing && footer}
     </View>
   );
 }

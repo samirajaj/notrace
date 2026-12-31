@@ -1,4 +1,4 @@
-import { Disclosure } from '../../components/Disclosure';
+import { DetailMetadata } from './DetailMetadata';
 import { Avatar } from '../../components/Avatar';
 import { FolderPicker } from './FolderPicker';
 import React, { useCallback, useState } from 'react';
@@ -77,39 +77,6 @@ export function DetailView({
     : [];
   const time = (ms: number) => new Date(ms).toLocaleString(locale);
   const unread = Boolean(message?.unread ?? n.unread);
-  const extra: Record<string, string | number> = JSON.parse(n.metadata || '{}');
-  const fields = [
-    'ticker',
-    'bigTitle',
-    'lines',
-    'eventTime',
-    'badge',
-    'progress',
-    'buttons',
-    'timeout',
-    'visibility',
-    'priority',
-  ] as const;
-  const metadata = [
-    [t.mediaType, message?.mime],
-    [t.flags, String(n.flags)],
-    ...fields.flatMap(key => {
-      const value = extra[key];
-      return value == null ||
-        text.includes(String(value)) ||
-        preview.includes(String(value))
-        ? []
-        : [[t[key], key === 'eventTime' ? time(Number(value)) : String(value)]];
-    }),
-    [t.posted, time(message?.sent ?? n.posted)],
-    [t.captured, time(message?.captured ?? n.captured)],
-    [t.updated, time(n.updated)],
-    [t.channel, n.channel],
-    [t.category, n.category],
-    [t.group, n.groupKey],
-    ['ID', String(n.notificationId)],
-    [t.metadata, n.tag],
-  ];
   return (
     <ScrollView contentContainerStyle={s.inset}>
       <Card>
@@ -241,31 +208,7 @@ export function DetailView({
           )}
         </Card>
       )}
-      <Disclosure title={t.moreDetails} icon="info">
-        {(
-          [
-            ['smallIcon', n.smallIcon],
-            ['largeIcon', n.largeIcon],
-          ] as const
-        ).map(([field, key]) =>
-          key && key !== message?.portrait ? (
-            <View key={field} style={s.row}>
-              <Avatar image={key} size={36} />
-              <Label muted>{t[field]}</Label>
-            </View>
-          ) : null,
-        )}
-        {metadata.map(([key, value]) =>
-          value ? (
-            <View key={key}>
-              <Label muted style={s.caption}>
-                {key}
-              </Label>
-              <Label>{value}</Label>
-            </View>
-          ) : null,
-        )}
-      </Disclosure>
+      <DetailMetadata n={n} text={text} preview={preview} />
       <Action
         kind="icon"
         icon="trash"

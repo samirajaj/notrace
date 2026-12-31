@@ -9,13 +9,32 @@ import { Toggle } from '../src/features/settings/Preference';
 import { Apps } from '../src/features/applications/Apps';
 import { Action, Search } from '../src/components/ui';
 import App from '../src/app/App';
+import { InboxTools } from '../src/features/notifications/InboxTools';
+import Media from '../src/native/NativeMedia';
+import { sameStatus } from '../src/app/useArchiveSession';
 import Native from '../src/native/NativeArchive';
 
 jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,
 );
-jest.mock('../src/native/NativeMedia', () => ({}));
+jest.mock('../src/native/NativeMedia', () => ({
+  state: jest.fn(async () => ({
+    used: 0,
+    perFile: 64,
+    capacity: 1024,
+    rules: [],
+    folders: [],
+    usage: [],
+    access: [],
+    days: 0,
+    protect: 1,
+    failed: false,
+  })),
+  page: jest.fn(async () => []),
+  rule: jest.fn(),
+  scan: jest.fn(),
+}));
 jest.mock('../src/native/NativeCloud', () => ({
   state: jest.fn(async () => ({ origin: '' })),
   pair: jest.fn(),
@@ -139,7 +158,7 @@ test('opening privacy preferences does not opt into capture, transfers or auto-r
   await act(() => app.unmount());
 });
 
-test('owners search from the inbox and navigate between three primary destinations', async () => {
+test('owners search from the inbox and navigate between four primary destinations', async () => {
   const config = await Native.config();
   jest
     .mocked(Native.config)
@@ -180,6 +199,21 @@ test('owners search from the inbox and navigate between three primary destinatio
     app.root.findByProps({ accessibilityRole: 'search' }).props
       .accessibilityLabel,
   ).toBe('Search people or messages');
+  await act(async () =>
+    app.root.findByType(InboxTools).props.setFilter('unread'),
+  );
+  await act(async () => tab('Media').props.onPress());
+  expect(tab('Media').props.accessibilityState.selected).toBe(true);
+  await act(async () => app.root.findByType(Search).props.set('sample'));
+  await act(async () => tab('Inbox').props.onPress());
+  expect(app.root.findByType(InboxTools).props.filter).toBe('unread');
+  await act(async () => tab('Media').props.onPress());
+  expect(app.root.findByType(Search).props.value).toBe('sample');
+  await act(async () => tab('Saved').props.onPress());
+  await act(async () => app.root.findByType(Search).props.set('archived'));
+  await act(async () => tab('Inbox').props.onPress());
+  await act(async () => tab('Saved').props.onPress());
+  expect(app.root.findByType(Search).props.value).toBe('archived');
   expect(tab('Search')).toBeUndefined();
   expect(tab('Settings')).toBeUndefined();
   expect(tab('Activity')).toBeDefined();
@@ -190,4 +224,76 @@ test('owners search from the inbox and navigate between three primary destinatio
   expect(tab('Activity').props.accessibilityState.selected).toBe(true);
   expect(Native.mark).not.toHaveBeenCalled();
   await act(() => app.unmount());
+});
+
+test('the setup review preserves opt-in and reports a background restriction', async () => {
+  const config = await Native.config();
+  const enabled = {
+    ...config,
+    sources: [{ packageName: 'demo.one', label: 'Example', enabled: 1 }],
+  };
+  jest
+    .mocked(Native.config)
+    .mockResolvedValueOnce(enabled)
+    .mockResolvedValueOnce({ ...enabled, onboarded: true });
+  const status = {
+    granted: true,
+    connected: true,
+    failed: false,
+    revision: 0,
+    backgroundRestricted: true,
+  };
+  jest
+    .mocked(Native.status)
+    .mockResolvedValueOnce(status)
+    .mockResolvedValueOnce(status);
+  let app!: ReactTestRenderer;
+  await act(async () => {
+    app = create(<App />);
+  });
+  const press = (label: string) =>
+    act(async () => {
+      app.root
+        .findAllByType(Action)
+        .find(el => el.props.label === label)!
+        .props.onPress();
+    });
+  await press('Choose apps');
+  expect(app.root.findByType(Apps)).toBeDefined();
+  await press('Continue');
+  expect(app.root.findAllByType(Toggle).every(row => !row.props.checked)).toBe(
+    true,
+  );
+  await press('Check saving');
+  expect(JSON.stringify(app.toJSON())).toContain(
+    'Background activity is restricted',
+  );
+  expect(Media.rule).not.toHaveBeenCalled();
+  expect(Media.scan).not.toHaveBeenCalled();
+  await press('Finish');
+  expect(Native.preference).toHaveBeenCalledWith('onboarded', 'yes');
+  expect(app.root.findByType(InboxTools)).toBeDefined();
+  await act(() => app.unmount());
+});
+
+test('status updates include new shares, media, permission and delivery changes', () => {
+  const status = {
+    granted: true,
+    connected: true,
+    failed: false,
+    revision: 2,
+    mediaRevision: 0,
+    lastSaved: 1,
+    backgroundRestricted: false,
+    incoming: 0,
+  };
+  expect(sameStatus(status, { ...status })).toBe(true);
+  for (const [key, value] of Object.entries(status)) {
+    expect(
+      sameStatus(status, {
+        ...status,
+        [key]: typeof value === 'boolean' ? !value : value + 1,
+      }),
+    ).toBe(false);
+  }
 });

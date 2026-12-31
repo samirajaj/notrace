@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Text,
   View,
@@ -7,17 +7,18 @@ import {
   StyleSheet,
   Image,
   ActivityIndicator,
-  Alert,
   ToastAndroid,
 } from 'react-native';
 import type { TextProps, ViewProps } from 'react-native';
 import { tokens } from '../../design/tokens';
-import { appearance, layout } from '../theme/theme';
+import { layout } from '../theme/theme';
 import { icons } from '../theme/icons';
 import Native from '../native/NativeArchive';
 
-export const Theme = createContext(appearance('system', 'en', null));
-export const useTheme = () => useContext(Theme);
+import { useTheme } from './Theme';
+export { Theme, useTheme } from './Theme';
+export { useTask, useResource } from './useResource';
+
 export const s = StyleSheet.create({
   fill: { flex: 1 },
   rtl: { direction: 'rtl' },
@@ -47,6 +48,7 @@ export const s = StyleSheet.create({
   body: { fontSize: tokens.typography.body },
   enlarged: { fontSize: tokens.typography.body + 3 },
   bold: { fontWeight: '600' },
+  shrink: { flexShrink: 1 },
   centered: { textAlign: 'center' },
   control: {
     minHeight: layout.target,
@@ -166,7 +168,7 @@ export function Action({
     >
       {icon && <Glyph name={icon} color={color} />}
       {kind !== 'icon' && (
-        <Label style={[s.bold, s.centered, { color }]}>{label}</Label>
+        <Label style={[s.bold, s.centered, s.shrink, { color }]}>{label}</Label>
       )}
     </Pressable>
   );
@@ -279,30 +281,4 @@ export function Failure({ retry }: { retry: () => void }) {
       <Action kind="icon" icon="reset" label={t.retry} onPress={retry} />
     </View>
   );
-}
-export function useTask() {
-  const { t } = useTheme();
-  return (task: () => Promise<unknown>) => {
-    task().catch(() => Alert.alert(t.error));
-  };
-}
-export function useResource<T>(load: () => Promise<T>, revision = 0) {
-  const [value, setValue] = useState<T>();
-  const [error, setError] = useState(false);
-  const [attempt, refresh] = React.useReducer((n: number) => n + 1, 0);
-  useEffect(() => {
-    let live = true;
-    setError(false);
-    load()
-      .then(data => {
-        if (live) setValue(data);
-      })
-      .catch(() => {
-        if (live) setError(true);
-      });
-    return () => {
-      live = false;
-    };
-  }, [load, attempt, revision]);
-  return { value, error, refresh };
 }

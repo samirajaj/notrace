@@ -2,8 +2,6 @@ import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Action, Label, s, useTheme } from '../components/ui';
 import type { Tab } from './Navigation';
-import { MediaRoute } from '../features/media/MediaRoute';
-import { mediaCopy } from '../features/media/copy';
 
 const styles = StyleSheet.create({
   header: { minHeight: 60, paddingHorizontal: 8, gap: 4 },
@@ -18,8 +16,7 @@ type Props = {
   togglePrivacy: () => void;
 };
 export function Header({ page, detail, back, settings, togglePrivacy }: Props) {
-  const { t, colors, privateMode, rtl } = useTheme();
-  const media = React.useContext(MediaRoute);
+  const { t, colors, privateMode } = useTheme();
   const title = detail ? t.detail : page === 'home' ? t.archive : t[page];
   return (
     <View
@@ -44,14 +41,6 @@ export function Header({ page, detail, back, settings, togglePrivacy }: Props) {
       <Label accessibilityRole="header" style={[s.fill, s.title]}>
         {title}
       </Label>
-      {!back && page === 'inbox' && (
-        <Action
-          kind="icon"
-          icon="folder"
-          label={mediaCopy(rtl).title}
-          onPress={() => media({})}
-        />
-      )}
       {!back && page !== 'stats' && (
         <Action
           kind="icon"

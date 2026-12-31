@@ -5,6 +5,7 @@ import { Glyph, Label, s, useTheme } from '../components/ui';
 
 const main = {
   inbox: 'chat',
+  media: 'folder',
   saved: 'bookmark',
   stats: 'stats',
 } as const;

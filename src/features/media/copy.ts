@@ -1,7 +1,11 @@
 const en = {
   title: 'Media',
   settings: 'Media settings',
-  search: 'Search files, apps or conversations',
+  search: 'Search',
+  previous: 'Previous page',
+  quotaError:
+    'Some files exceed the file limit or available space. Review storage in Media settings.',
+  cancelled: 'Import stopped after the archive was cleared.',
   kinds: {
     photo: 'Photos',
     gif: 'GIFs',
@@ -79,7 +83,11 @@ const en = {
 const ar: typeof en = {
   title: 'الوسائط',
   settings: 'إعدادات الوسائط',
-  search: 'بحث بالملف أو التطبيق أو المحادثة',
+  search: 'بحث',
+  previous: 'الصفحة السابقة',
+  quotaError:
+    'تجاوزت بعض الملفات حد الحجم أو المساحة المتاحة. راجع التخزين في إعدادات الوسائط.',
+  cancelled: 'توقف الاستيراد بعد مسح الأرشيف.',
   kinds: {
     photo: 'الصور',
     gif: 'صور GIF',

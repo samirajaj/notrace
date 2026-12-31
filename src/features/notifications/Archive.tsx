@@ -19,6 +19,7 @@ import Native, {
   Thread,
 } from '../../native/NativeArchive';
 import { Timeline } from './Timeline';
+import { useArchiveFilters } from './useArchiveFilters';
 import { initial, SearchFilters } from './SearchFilters';
 import { useArchivePages } from './useArchivePages';
 
@@ -28,6 +29,7 @@ const styles = StyleSheet.create({
 });
 export function Archive({
   mode,
+  savedFilters,
   context,
   target,
   close,
@@ -40,6 +42,7 @@ export function Archive({
   choose,
   revision,
 }: {
+  savedFilters?: ReturnType<typeof useArchiveFilters>;
   mode: 'home' | 'find' | 'saved' | 'chats';
   thread?: Thread;
   target?: { item: Entry; query: string };
@@ -75,14 +78,22 @@ export function Archive({
       edit({ ...options, range: 'anytime', from: day, to: day });
     }
   }
-  const [query, setQuery] = useState('');
-
-  const [options, edit] = useState(initial);
+  const localFilters = useArchiveFilters();
+  const {
+    query,
+    setQuery,
+    options,
+    edit,
+    filters,
+    expand,
+    filtered,
+    hasFilters,
+    reset,
+  } = savedFilters ?? localFilters;
   const selection = useSelection(mode === 'saved');
   const favorites =
     (mode === 'saved' && !selection.folder) || options.favorites;
   const [first, begin] = useState(thread?.firstUnread || 0);
-  const [filters, expand] = useState(false);
   const list = useRef<FlatList<Entry>>(null);
   const normal =
     !!thread &&
@@ -125,20 +136,6 @@ export function Archive({
     browsing.current = false;
     refresh();
   }
-  const hasFilters = Boolean(
-    options.source ||
-      options.favorites ||
-      options.from ||
-      options.range !== 'anytime' ||
-      options.sender ||
-      options.content ||
-      options.sort !== 'newest',
-  );
-  const filtered = !!query || hasFilters;
-  const reset = () => {
-    setQuery('');
-    edit(initial);
-  };
   const edge = since > 0 || inverted;
   function latest() {
     if (since) {

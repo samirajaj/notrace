@@ -25,12 +25,12 @@ test.each([
   act(() => {
     app = create(<Tabs />);
   });
-  for (const index of [0, 1, 2, 0]) {
+  for (const index of [0, 1, 2, 3, 0]) {
     const tabs = app.root.findAll(
       node => node.props.accessibilityRole === 'tab',
       { deep: false },
     );
-    expect(tabs).toHaveLength(3);
+    expect(tabs).toHaveLength(4);
     act(() => tabs[index]!.props.onPress());
     tabs.forEach((tab, i) => {
       expect(tab.props.accessibilityState.selected).toBe(i === index);
