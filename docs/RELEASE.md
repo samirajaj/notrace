@@ -8,6 +8,8 @@
 
 ## Store distribution
 
+The 0.6.0 manifest includes READ_MEDIA_IMAGES and READ_MEDIA_VIDEO for optional, recurring copies from explicitly selected apps. Before submitting to Google Play, review the [photo and video permission policy](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en) and complete the Play Console declaration. Document why a single selection cannot perform recurring imports. Approval is separate from build, signature and permission checks. Manual imports use the system picker without library access.
+
 The unsigned Play input is `android/app/build/outputs/bundle/release/app-release.aab`. Keep it out of APK download links. Sign it with the approved upload key on a trusted machine. Before enrolling in [Play App Signing](https://developer.android.com/studio/publish/app-signing), obtain the owner's approval for key custody and preserve the existing distribution certificate for updates. Check the **app signing** certificate against the production fingerprint below. The upload certificate may differ.
 
 With owner approval, test a store-delivered update over the previous signed APK on a Galaxy and a Redmi. Check archive retention, selected apps, the access switch and synthetic deliveries after screen lock, reboot and a period of inactivity. Record the installer, OS version and exact warning if blocked. Keep device protections enabled.

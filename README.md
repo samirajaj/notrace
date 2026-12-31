@@ -29,6 +29,7 @@ Android screenshots use the separate Demo Inbox emulator fixture. All names and 
 - Opening a thread leaves it unread by default. Change one item from its details or confirm **Mark all as read**. **Settings → Privacy → Mark visible messages as read** is optional. These controls affect only Notrace.
 - Pin conversations, pause capture for a chat, save messages to folders or open the chronological archive. Search by sender, content, application or date range in Arabic or English.
 - Inspect available conversation fields, messages, timestamps and supported inline pictures.
+- In the 0.6.0 development build, open **Media** from the inbox or Settings to import files, configure automatic copies, review attachments and export local copies. See [media access and limits](docs/MEDIA.md).
 - See seven days of activity, notification and message counts, unread totals, thumbnail and picture usage and free space.
 - Set default and per-app retention, hide previews, enable device authentication and optionally expire recognized verification codes.
 - Switch between English and Arabic, including RTL layouts, and use light, dark or system appearance.

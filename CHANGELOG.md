@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 · Unreleased
+
+- Keep successive embedded notification pictures, including Android 12 bitmap picture icons, through text-only updates.
+- Import local files from the system picker or confirm a share. Opt into new shared files separately for each monitored app and file type.
+- Browse media by source, type, age, favorite or conversation. Review suggested notification links, play supported audio and video, export individual files or create a ZIP.
+- Encrypt new media copies on the device. Configure file limits, archive capacity and age-based cleanup separately from notification retention. Media files stay out of dashboard sync.
+
 ## [0.5.1](https://github.com/samirajaj/notrace/releases/tag/v0.5.1) · 2026-12-30
 
 - Keep the selected tab rounded when switching between Inbox, Saved and Activity. Keep navigation at the bottom while Activity loads.
