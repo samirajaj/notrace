@@ -1,25 +1,33 @@
 <p align="center">
-  <img src="assets/branding/app-icon.svg" width="104" alt="Notrace">
+  <img src="assets/branding/app-icon.svg" width="104" height="104" alt="">
 </p>
-
-# Notrace
-
-[![Latest release](https://img.shields.io/github/v/release/samirajaj/notrace?color=5941cc)](https://github.com/samirajaj/notrace/releases/latest)
-[![Release downloads](https://img.shields.io/github/downloads/samirajaj/notrace/total?label=release%20downloads)](https://github.com/samirajaj/notrace/releases)
-[![Open issues](https://img.shields.io/github/issues/samirajaj/notrace)](https://github.com/samirajaj/notrace/issues)
-[![GitHub stars](https://img.shields.io/github/stars/samirajaj/notrace)](https://github.com/samirajaj/notrace/stargazers)
-
-A private notification archive for Android. Choose the apps you want to remember, then search their saved previews without opening the original apps. Use it offline or pair it with your own private dashboard. No ads or analytics.
-
-[Download APK](https://github.com/samirajaj/notrace/releases/latest) · [Report a bug](https://github.com/samirajaj/notrace/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/samirajaj/notrace/issues/new?template=feature_request.yml) · [Ask a question](https://github.com/samirajaj/notrace/discussions/categories/q-a)
+<h1 align="center">Notrace</h1>
+<p align="center">
+  A searchable archive for your Android notifications and media.<br>
+  Offline by default. No ads or analytics.
+</p>
+<p align="center">
+  <a href="https://github.com/samirajaj/notrace/releases/download/v0.6.0/Notrace-0.6.0.apk"><strong>Download Android APK</strong></a> ·
+  <a href="https://github.com/samirajaj/notrace/releases/download/v0.6.0/Notrace-0.6.0.apk.sha256">SHA-256</a> ·
+  <a href="https://github.com/samirajaj/notrace/releases/tag/v0.6.0">Release notes</a> ·
+  <a href="README.ar.md" lang="ar">الدليل العربي</a>
+</p>
+<p align="center">
+  <a href="https://github.com/samirajaj/notrace/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/samirajaj/notrace?color=5929e7"></a>
+  <a href="#install-and-start"><img alt="Android 8.1 or later" src="https://img.shields.io/badge/Android-8.1%2B-187965"></a>
+  <a href="https://github.com/samirajaj/notrace/actions/workflows/android.yml"><img alt="Android checks" src="https://github.com/samirajaj/notrace/actions/workflows/android.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-514780"></a>
+</p>
 
 <p align="center">
-  <img src="assets/screenshots/archive.png" width="30%" alt="Inbox with synthetic conversations, app icons and unread counts">
+  <img src="assets/screenshots/archive.png" width="30%" alt="English inbox with conversations, app icons and unread counts">
+  <img src="assets/screenshots/media.png" width="30%" alt="Local media gallery and import controls">
   <img src="assets/screenshots/arabic.png" width="30%" alt="Arabic inbox in dark mode">
-  <img src="assets/screenshots/activity.png" width="30%" alt="Seven-day activity and storage breakdown">
 </p>
 
-Android screenshots use the separate Demo Inbox emulator fixture. All names and messages are synthetic.
+Choose which apps to save, then find a message by sender, text or date. Import files from the Android picker or enable automatic copies for specific apps and file types. The optional [private dashboard](#private-dashboard) syncs selected notification data. Your media library stays on the phone.
+
+Screenshots use synthetic conversations and files. [First setup](assets/screenshots/setup.png) · [Conversation](assets/screenshots/detail.png) · [Activity](assets/screenshots/activity.png)
 
 ## What you can do
 
@@ -29,7 +37,7 @@ Android screenshots use the separate Demo Inbox emulator fixture. All names and 
 - Opening a thread leaves it unread by default. Change one item from its details or confirm **Mark all as read**. **Settings → Privacy → Mark visible messages as read** is optional. These controls affect only Notrace.
 - Pin conversations, pause capture for a chat, save messages to folders or open the chronological archive. Search by sender, content, application or date range in Arabic or English.
 - Inspect available conversation fields, messages, timestamps and supported inline pictures.
-- In the 0.6.0 development build, use **Media** in the bottom bar to import files, review attachments and export local copies. Open **Settings → Media settings** to configure automatic copies. See [media access and limits](docs/MEDIA.md).
+- Use **Media** in the bottom bar to import files, review attachments and export local copies. Open **Settings → Media settings** to configure automatic copies. See [media access and limits](docs/MEDIA.md).
 - See seven days of activity, notification and message counts, unread totals, thumbnail and picture usage and free space.
 - Set default and per-app retention, hide previews, enable device authentication and optionally expire recognized verification codes.
 - Switch between English and Arabic, including RTL layouts, and use light, dark or system appearance.
@@ -38,9 +46,9 @@ Android screenshots use the separate Demo Inbox emulator fixture. All names and 
 
 Requires Android 8.1 (API 27) or later. The current build targets API 37.
 
-1. Download the [signed Android APK](https://github.com/samirajaj/notrace/releases/download/v0.5.1/Notrace-0.5.1.apk) and its [SHA-256 checksum](https://github.com/samirajaj/notrace/releases/download/v0.5.1/Notrace-0.5.1.apk.sha256) for [v0.5.1](https://github.com/samirajaj/notrace/releases/tag/v0.5.1). Verify the file digest and compare the [signing certificate fingerprint](docs/RELEASE.md#sign-on-a-trusted-machine) against a trusted record.
+1. Download the [signed Android APK](https://github.com/samirajaj/notrace/releases/download/v0.6.0/Notrace-0.6.0.apk) and its [SHA-256 checksum](https://github.com/samirajaj/notrace/releases/download/v0.6.0/Notrace-0.6.0.apk.sha256) for [v0.6.0](https://github.com/samirajaj/notrace/releases/tag/v0.6.0). Verify the file digest and compare the [signing certificate fingerprint](docs/RELEASE.md#sign-on-a-trusted-machine) against a trusted record.
 2. Open the verified APK on your device. **Updating from a previous official version?** Choose **Update** to keep your archive and selected apps. Uninstalling erases the local archive. Check **Settings → Notification saving** after the update. If saving is on, setup is complete.
-3. Tap **Set up saving** and review what Android shares. Open notification access, enable Notrace and return to choose apps. To skip setup, tap **Maybe later**.
+3. Tap **Set up saving** and review what Android shares. Open notification access, enable Notrace and return to choose apps. Review the optional media step and check that saving is on. To skip setup, tap **Maybe later**.
 4. If the switch is unavailable, tap **Is the switch unavailable?** for help with [Android restricted settings](https://support.google.com/android/answer/12623953). Only proceed if you trust the installation. Device policies can prevent access.
 5. Check **Settings → Notification saving** for connection status and the last saved notification time. To stop saving, deselect an app or revoke access. Existing records remain until deleted or expired.
 
@@ -90,6 +98,8 @@ For a local preview on an isolated Android test device, run `adb reverse tcp:878
 
 ## Privacy and limitations
 
+New media copies use an Android Keystore key. Files exported to a folder or ZIP are unencrypted. Automatic copying requires opt-in and Android access. It can include outgoing files from the selected app. Protected view-once items and remote stories that have not been downloaded are unavailable. See [sources and limits](docs/MEDIA.md).
+
 Android grants broad notification access. Notrace checks the selected package before saving content. Cloud sync is disabled until you pair. The server can read synced app labels and packages, titles, preview text, times and favorites. With detailed sync enabled, the server also receives individual messages, sender names, initial read status, conversation identifiers and thumbnails. Full-size attachments and folders stay local. The server has access to the uploaded content. Use only a host you trust. Captured data is stored in private SQLite tables and files with backup exclusions. Device authentication on return is optional. SQLite has no additional passphrase. Anyone able to use the unlocked device and app may read the archive. Copying text transfers it to the system clipboard.
 
 Opening a record does not launch a source activity, invoke an action or cancel the source notification. Conversation grouping uses app-provided identifiers when available. Without them, new notifications can appear as separate threads to avoid combining different people with the same name. The archive cannot recover hidden text, deleted history or unavailable attachments. Android may redact sensitive information, restrict work profiles or delay the listener. Force-stop and process interruptions can create gaps. Retention runs during use and capture, including favorites. See [privacy details](docs/SECURITY_AND_PRIVACY.md).
@@ -110,6 +120,8 @@ Use `gradlew.bat` in Windows PowerShell. The standalone test APK is in `android/
 React Native and strict TypeScript handle the interface. Kotlin owns the Android listener, serialized SQLite writes and a Codegen module. Capture does not require an open JavaScript interface. Explore the [architecture](docs/ARCHITECTURE.md), [schema](docs/DATABASE.md), [roadmap](docs/ROADMAP.md) and [changes](CHANGELOG.md).
 
 ## Contribute
+
+[Report a bug](https://github.com/samirajaj/notrace/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/samirajaj/notrace/issues/new?template=feature_request.yml) · [Ask a question](https://github.com/samirajaj/notrace/discussions/categories/q-a)
 
 English and Arabic contributions are welcome. Read the [contribution guide](.github/CONTRIBUTING.md) and [community guidelines](.github/CODE_OF_CONDUCT.md) to get started.
 

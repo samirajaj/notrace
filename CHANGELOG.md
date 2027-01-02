@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.6.0 · Unreleased
+## [0.6.0](https://github.com/samirajaj/notrace/releases/tag/v0.6.0) · 2027-01-02
 
+- Recognize Notrace by the new message and archive icon on the Android launcher, launch screen, setup screens, inbox and web dashboard.
 - Review notification access, selected apps, optional media types and background restrictions during first setup. Existing installations retain their choices.
 - Switch between Inbox, Media, Saved and Activity without losing the inbox filter or the current media and saved searches.
 - Track storage usage as files change. Skip unchanged media libraries during eligible automatic scans and cancel pending imports when the archive is cleared.
