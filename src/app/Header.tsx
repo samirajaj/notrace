@@ -5,7 +5,7 @@ import type { Tab } from './Navigation';
 
 const styles = StyleSheet.create({
   header: { minHeight: 60, paddingHorizontal: 8, gap: 4 },
-  mark: { width: 34, height: 34, borderRadius: 10, marginHorizontal: 8 },
+  mark: { width: 34, height: 34, marginHorizontal: 8 },
   indent: { paddingStart: 16 },
 });
 type Props = {
